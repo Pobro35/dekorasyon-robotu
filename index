@@ -1,317 +1,1522 @@
-/* =====================================================================
-   ROBOT DÜZELTMELERİ (tek dosya)
-   Kullanım: Ana HTML dosyanızın en altında, mevcut <script> bloğunun
-   HEMEN ALTINA <script> ... </script> içine yapıştırın.
-   İçerik:
-   1) Mutfak/Banyo için derinlik + modül alanları (otomatik eklenir)
-   2) Gövde: yan + taban + tavan/kuşak + arka panel (tek parça listesi)
-   3) Fiyat ve kesim listesi AYNI parça listesinden üretilir
-   4) Plakaya sığmayan parça uyarısı
-   5) Maliyet gizleme: bulanık, fare üzerine gelince / dokununca görünür
-   ===================================================================== */
-(function () {
-  const KUSAK = 10;                 // kuşak genişliği (cm)
-  const GOV = 'MDFLAM / Suntalam';
-  const DEFAULTS = {
-    'm-alt-k1-der': 56, 'm-alt-k1-modul': 4, 'm-alt-k2-der': 56, 'm-alt-k2-modul': 2,
-    'm-ust-k1-der': 32, 'm-ust-k1-modul': 4, 'm-ust-k2-der': 32, 'm-ust-k2-modul': 2,
-    'b-ust-der': 15
-  };
-
-  // ---------- 1) Eksik alanları forma ekle ----------
-  function field(afterId, id, label) {
-    const ref = document.getElementById(afterId);
-    if (!ref || document.getElementById(id)) return;
-    const grid = ref.closest('.grid');
-    grid.className = grid.className.replace('sm:grid-cols-5', 'sm:grid-cols-4');
-    const d = document.createElement('div');
-    d.innerHTML = `<label class="block text-[11px] font-semibold text-slate-600 mb-1">${label}</label>
-      <input type="number" min="0" id="${id}" value="${DEFAULTS[id]}" oninput="calculateAll()"
-      class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none">`;
-    grid.appendChild(d);
-  }
-  function applyDefaults() {
-    Object.keys(DEFAULTS).forEach(id => { const e = document.getElementById(id); if (e) e.value = DEFAULTS[id]; });
-  }
-
-  // ---------- 2-3) Tek kaynaklı hesap motoru ----------
-  window.calculateAll = function () {
-    const P = [];
-    const add = (grp, room, name, mat, cat, en, boy, adet, pvc) => {
-      if (en > 0 && boy > 0 && adet > 0) P.push({ grp, room, name, material: mat, category: cat, en, boy, adet, pvcEdges: pvc });
-    };
-    const body = (grp, room, label, en, yuk, der, modul, top, mat) => {
-      if (en <= 0 || yuk <= 0 || der <= 0) return;
-      add(grp, room, label + ' Yan Dikme', mat, 'body', der, yuk, modul + 1, 2);
-      add(grp, room, label + ' Taban', mat, 'body', en, der, 1, 2);
-      if (top === 'kusak') add(grp, room, label + ' Kuşak (Ön/Arka)', mat, 'body', en, KUSAK, 2, 2);
-      else add(grp, room, label + ' Tavan', mat, 'body', en, der, 1, 2);
-      add(grp, room, label + ' Arka Panel', 'Arka Panel 5mm', 'back', en, yuk, 1, 0);
-    };
-    const shelf = (grp, room, name, pre, mat) =>
-      add(grp, room, name, mat, 'body', num(pre + '-en'), num(pre + '-boy'), num(pre + '-adet'), 2);
-    const drawer = (grp, room, name, pre, mat) =>
-      add(grp, room, name, mat, 'body', num(pre + '-en'), num(pre + '-yuk'), num(pre + '-adet'), 4);
-    const g = grp => P.filter(x => x.grp === grp && x.category !== 'back')
-      .reduce((s, x) => s + x.en * x.boy * x.adet / 10000, 0);
-    const badge = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v.toFixed(2) + ' m²'; };
-    const hw = list => list.reduce((s, [a, f]) => s + num(a) * num(f), 0);
-    const doors = (key, room, label) => appState.rows[key].forEach((r, i) =>
-      add('door', room, `${label} Kapağı (Tip ${i + 1})`, appState.materials[key], 'door', r.width, r.height, r.count, 4));
-
-    // ---- MUTFAK ----
-    body('mAlt1', 'Mutfak', 'Alt Dolap 1.K', num('m-alt-k1-en'), num('m-alt-k1-yuk'), num('m-alt-k1-der'), num('m-alt-k1-modul') || 1, 'kusak', GOV);
-    shelf('mAlt1', 'Mutfak', 'Alt Dolap 1.K Rafı', 'm-alt-k1-raf', GOV);
-    if (appState.mutfakAltType === 'L') {
-      body('mAlt2', 'Mutfak', 'Alt Dolap 2.K', num('m-alt-k2-en'), num('m-alt-k2-yuk'), num('m-alt-k2-der'), num('m-alt-k2-modul') || 1, 'kusak', GOV);
-      shelf('mAlt2', 'Mutfak', 'Alt Dolap 2.K Rafı', 'm-alt-k2-raf', GOV);
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dekorasyon m² Fiyatlandırma & Atölye Robotu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .print-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
-    drawer('mAltCek', 'Mutfak', 'Alt Dolap Çekmece', 'm-alt-cek', GOV);
-    add('mAltBuz', 'Mutfak', 'Buzdolabı Kabin Rafı', GOV, 'body', num('m-alt-buz-raf-en'), num('m-alt-buz-raf-boy'), 1, 2);
-    add('mAltBuz', 'Mutfak', 'Buzdolabı Üst Raf', GOV, 'body', num('m-alt-buz-ust-en'), num('m-alt-buz-ust-boy'), 1, 2);
-    body('mUst1', 'Mutfak', 'Üst Dolap 1.K', num('m-ust-k1-en'), num('m-ust-k1-yuk'), num('m-ust-k1-der'), num('m-ust-k1-modul') || 1, 'tavan', GOV);
-    shelf('mUst1', 'Mutfak', 'Üst Dolap 1.K Rafı', 'm-ust-k1-raf', GOV);
-    if (appState.mutfakUstType === 'L') {
-      body('mUst2', 'Mutfak', 'Üst Dolap 2.K', num('m-ust-k2-en'), num('m-ust-k2-yuk'), num('m-ust-k2-der'), num('m-ust-k2-modul') || 1, 'tavan', GOV);
-      shelf('mUst2', 'Mutfak', 'Üst Dolap 2.K Rafı', 'm-ust-k2-raf', GOV);
+    .cost-mask {
+      filter: blur(6px);
+      transition: filter .15s;
+      cursor: pointer;
+      user-select: none;
     }
-    doors('mutfakKapak', 'Mutfak', 'Mutfak');
+    .cost-mask:hover,
+    .cost-mask.revealed {
+      filter: none;
+      user-select: auto;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen">
+  <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+    <!-- Üst Başlık ve Proje / Hafıza Barı -->
+    <header class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <h1 class="text-xl md:text-2xl font-bold tracking-tight">
+            Dekorasyon m² Fiyatlandırma & Atölye Robotu
+          </h1>
+          <p class="text-xs md:text-sm text-slate-300 mt-1">
+            Mutfak, Banyo, Vestiyer, Gardırop • KDV & Proforma Fatura • Atölye Kesim Listesi & Plaka/PVC Hesabı
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="project-name-input" type="text" placeholder="Müşteri / Proje Adı"
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 outline-none" />
+          <button type="button" onclick="saveCurrentProject()"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">
+            Projeyi Kaydet
+          </button>
+          <select id="saved-projects-select" onchange="loadSavedProject(this.value)"
+            class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-200 outline-none">
+            <option value="">Kayıtlı Projeler...</option>
+          </select>
+          <button type="button" onclick="saveDefaultPrices()"
+            class="px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold">
+            Fiyatları Varsayılan Yap
+          </button>
+          <button type="button" onclick="resetAllFields()"
+            class="px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-xs font-semibold">
+            Sıfırla
+          </button>
+        </div>
+      </div>
 
-    const mAltK1 = g('mAlt1'), mAltK2 = g('mAlt2'), mAltCek = g('mAltCek'), mAltBuz = g('mAltBuz');
-    badge('mutfak-alt-k1-badge', mAltK1); badge('mutfak-alt-k2-badge', mAltK2);
-    badge('mutfak-alt-cek-badge', mAltCek); badge('mutfak-alt-buz-badge', mAltBuz);
-    const mAltTotalM2 = mAltK1 + mAltK2 + mAltCek + mAltBuz;
-    document.getElementById('m-alt-total-m2').textContent = mAltTotalM2.toFixed(2);
-    const mAltCost = mAltTotalM2 * num('m-alt-m2-price');
+      <!-- Oda ve Atölye Sekmeleri -->
+      <nav class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-800">
+        <button type="button" onclick="switchTab('mutfak')" id="tab-mutfak"
+          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+          1. Mutfak Dolabı <span id="badge-tab-mutfak" class="ml-1 opacity-80">0.00 m²</span>
+        </button>
+        <button type="button" onclick="switchTab('banyo')" id="tab-banyo"
+          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          2. Banyo Dolabı <span id="badge-tab-banyo" class="ml-1 opacity-80">0.00 m²</span>
+        </button>
+        <button type="button" onclick="switchTab('vestiyer')" id="tab-vestiyer"
+          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          3. Vestiyer <span id="badge-tab-vestiyer" class="ml-1 opacity-80">0.00 m²</span>
+        </button>
+        <button type="button" onclick="switchTab('gardirop')" id="tab-gardirop"
+          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          4. Gardırop <span id="badge-tab-gardirop" class="ml-1 opacity-80">0.00 m²</span>
+        </button>
+        <button type="button" onclick="switchTab('atolye')" id="tab-atolye"
+          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
+          5. Atölye & Kesim Listesi <span id="badge-tab-atolye" class="ml-1">0 Parça</span>
+        </button>
+      </nav>
+    </header>
 
-    const mUstK1 = g('mUst1'), mUstK2 = g('mUst2');
-    badge('mutfak-ust-k1-badge', mUstK1); badge('mutfak-ust-k2-badge', mUstK2);
-    const mUstTotalM2 = mUstK1 + mUstK2;
-    document.getElementById('m-ust-total-m2').textContent = mUstTotalM2.toFixed(2);
-    const mUstCost = mUstTotalM2 * num('m-ust-m2-price');
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <!-- Sol / Ana Çalışma Alanı -->
+      <main class="xl:col-span-8 space-y-6">
+        <!-- 1. MUTFAK DOLABI -->
+        <section id="panel-mutfak" class="room-panel bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 class="text-lg font-bold text-slate-900">1. Mutfak Dolabı Hesabı</h2>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
+              Alt + Üst + Kapak + Tezgah
+            </span>
+          </div>
 
-    const mKapakRes = calcDynamicGroup('mutfakKapak');
-    const mKapakCost = mKapakRes.totalM2 * num('m-kapak-m2-price');
-    document.getElementById('m-kapak-total-m2').textContent = mKapakRes.totalM2.toFixed(2);
-    const mTezgahRes = calcDynamicGroup('mutfakTezgah');
-    const mTezgahCost = mTezgahRes.totalM2 * num('m-tezgah-m2-price');
-    document.getElementById('m-tezgah-total-m2').textContent = mTezgahRes.totalM2.toFixed(2);
+          <!-- Alt Dolap -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800">Alt Dolap</h3>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="mutfakAltType" value="Duz" checked onchange="setMutfakAltType('Duz')" /> Düz Mutfak
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="mutfakAltType" value="L" onchange="setMutfakAltType('L')" /> L Mutfak
+                </label>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white">
+                  Alt Toplam: <strong id="m-alt-total-m2">0.00</strong> m²
+                </span>
+              </div>
+            </div>
 
-    const mHardware = hw([
-      ['m-alt-mentese-adet', 'm-alt-mentese-fiyat'], ['m-alt-deve-adet', 'm-alt-deve-fiyat'],
-      ['m-alt-ray-adet', 'm-alt-ray-fiyat'], ['m-alt-kasiklik-adet', 'm-alt-kasiklik-fiyat'],
-      ['m-alt-kulp-adet', 'm-alt-kulp-fiyat'], ['m-ust-mentese-adet', 'm-ust-mentese-fiyat'],
-      ['m-ust-deve-adet', 'm-ust-deve-fiyat'], ['m-ust-kulp-adet', 'm-ust-kulp-fiyat'],
-      ['m-ust-piston-adet', 'm-ust-piston-fiyat']]);
-    const mMat = mAltCost + mUstCost + mKapakCost + mTezgahCost + mHardware;
-    const mLabor = calcLabor('mutfak', mMat);
-    appState.computed.mutfak = {
-      title: '1. Mutfak Dolabı Özeti', shortName: 'Mutfak Dolabı',
-      totalM2: mAltTotalM2 + mUstTotalM2 + mKapakRes.totalM2 + mTezgahRes.totalM2,
-      matSubtotal: mMat, labor: mLabor, grand: mMat + mLabor,
-      items: [
-        { name: `Alt Dolap (${appState.mutfakAltType === 'L' ? 'L Mutfak' : 'Düz'})`, desc: `${mAltTotalM2.toFixed(2)} m² Gövde & Raf`, cost: mAltCost },
-        { name: `Üst Dolap (${appState.mutfakUstType === 'L' ? 'L Mutfak' : 'Düz'})`, desc: `${mUstTotalM2.toFixed(2)} m² Gövde & Raf`, cost: mUstCost },
-        { name: `Kapaklar (${appState.materials.mutfakKapak})`, desc: `${mKapakRes.totalM2.toFixed(2)} m² (${mKapakRes.totalCount} Adet)`, cost: mKapakCost },
-        { name: `Tezgah (${appState.materials.mutfakTezgah})`, desc: `${mTezgahRes.totalM2.toFixed(2)} m² Yüzey`, cost: mTezgahCost },
-        { name: 'Mutfak Hırdavat & Aksesuar', desc: 'Menteşe, Ray, Kaşıklık, Kulp, Piston', cost: mHardware }
+            <!-- 1. Kısım -->
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>1. Kısım Ölçüleri (cm)</span>
+                <span id="mutfak-alt-k1-badge" class="text-indigo-600">0.00 m²</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">En (cm)</label>
+                  <input id="m-alt-k1-en" type="number" min="0" value="300" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Yükseklik (cm)</label>
+                  <input id="m-alt-k1-yuk" type="number" min="0" value="72" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Adet</label>
+                  <input id="m-alt-k1-raf-adet" type="number" min="0" value="3" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf En (cm)</label>
+                  <input id="m-alt-k1-raf-en" type="number" min="0" value="56" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Boy (cm)</label>
+                  <input id="m-alt-k1-raf-boy" type="number" min="0" value="50" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- 2. Kısım (L Mutfak) -->
+            <div id="m-alt-k2-box" class="hidden p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>2. Kısım Ölçüleri (L Mutfak - cm)</span>
+                <span id="mutfak-alt-k2-badge" class="text-indigo-600">0.00 m²</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">En (cm)</label>
+                  <input id="m-alt-k2-en" type="number" min="0" value="180" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Yükseklik (cm)</label>
+                  <input id="m-alt-k2-yuk" type="number" min="0" value="72" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Adet</label>
+                  <input id="m-alt-k2-raf-adet" type="number" min="0" value="2" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf En (cm)</label>
+                  <input id="m-alt-k2-raf-en" type="number" min="0" value="56" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Boy (cm)</label>
+                  <input id="m-alt-k2-raf-boy" type="number" min="0" value="50" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              </div>
+            </div>
+
+            <!-- Çekmece & Buzdolabı -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>Çekmece Ölçüleri</span>
+                  <span id="mutfak-alt-cek-badge" class="text-indigo-600">0.00 m²</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Adet</label>
+                    <input id="m-alt-cek-adet" type="number" min="0" value="4" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">En (cm)</label>
+                    <input id="m-alt-cek-en" type="number" min="0" value="60" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Yükseklik (cm)</label>
+                    <input id="m-alt-cek-yuk" type="number" min="0" value="18" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>Buzdolabı Kabin / Üst Raf</span>
+                  <span id="mutfak-alt-buz-badge" class="text-indigo-600">0.00 m²</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf En (cm)</label>
+                    <input id="m-alt-buz-raf-en" type="number" min="0" value="70" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Boy (cm)</label>
+                    <input id="m-alt-buz-raf-boy" type="number" min="0" value="56" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Üst Raf En (cm)</label>
+                    <input id="m-alt-buz-ust-en" type="number" min="0" value="70" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                  <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Üst Raf Boy (cm)</label>
+                    <input id="m-alt-buz-ust-boy" type="number" min="0" value="40" oninput="calculateAll()" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Alt Dolap m² Birim Fiyatı (₺)</label>
+                <input id="m-alt-m2-price" type="number" min="0" step="10" value="2200" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <!-- Üst Dolap -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800">Üst Dolap</h3>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="mutfakUstType" value="Duz" checked onchange="setMutfakUstType('Duz')" /> Düz Mutfak
+                </label>
+                <label class="flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="mutfakUstType" value="L" onchange="setMutfakUstType('L')" /> L Mutfak
+                </label>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white">
+                  Üst Toplam: <strong id="m-ust-total-m2">0.00</strong> m²
+                </span>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>1. Kısım Üst Dolap (cm)</span>
+                <span id="mutfak-ust-k1-badge" class="text-indigo-600">0.00 m²</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">En (cm)</label>
+                  <input id="m-ust-k1-en" type="number" min="0" value="300" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Yükseklik (cm)</label>
+                  <input id="m-ust-k1-yuk" type="number" min="0" value="75" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Adet</label>
+                  <input id="m-ust-k1-raf-adet" type="number" min="0" value="2" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf En (cm)</label>
+                  <input id="m-ust-k1-raf-en" type="number" min="0" value="32" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Boy (cm)</label>
+                  <input id="m-ust-k1-raf-boy" type="number" min="0" value="58" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              </div>
+            </div>
+
+            <div id="m-ust-k2-box" class="hidden p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>2. Kısım Üst Dolap (L Mutfak - cm)</span>
+                <span id="mutfak-ust-k2-badge" class="text-indigo-600">0.00 m²</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">En (cm)</label>
+                  <input id="m-ust-k2-en" type="number" min="0" value="160" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Yükseklik (cm)</label>
+                  <input id="m-ust-k2-yuk" type="number" min="0" value="75" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Adet</label>
+                  <input id="m-ust-k2-raf-adet" type="number" min="0" value="2" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf En (cm)</label>
+                  <input id="m-ust-k2-raf-en" type="number" min="0" value="32" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+                <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Raf Boy (cm)</label>
+                  <input id="m-ust-k2-raf-boy" type="number" min="0" value="58" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" /></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-xs font-bold text-slate-700 mb-1">Üst Dolap m² Birim Fiyatı (₺)</label>
+                <input id="m-ust-m2-price" type="number" min="0" step="10" value="2100" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <!-- Mutfak Kapak -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800">Mutfak Kapakları</h3>
+              <div class="flex items-center gap-2">
+                <select id="mat-mutfakKapak" onchange="setGroupMaterial('mutfakKapak', this.value)"
+                  class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                  <option value="MDF">MDF</option>
+                  <option value="Balon">Balon</option>
+                  <option value="Lake">Lake</option>
+                  <option value="High Gloss">High Gloss</option>
+                  <option value="Akrilik">Akrilik</option>
+                </select>
+                <button type="button" onclick="addDynamicRow('mutfakKapak')"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Kapak Satırı</button>
+              </div>
+            </div>
+            <div id="rows-mutfakKapak" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
+              <span>Toplam Kapak: <strong id="m-kapak-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2">
+                <label class="font-semibold text-slate-700">Kapak m² Fiyatı (₺):</label>
+                <input id="m-kapak-m2-price" type="number" min="0" step="10" value="2800" oninput="calculateAll()"
+                  class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mutfak Tezgah -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800">Mutfak Tezgahı</h3>
+              <div class="flex items-center gap-2">
+                <select id="mat-mutfakTezgah" onchange="setGroupMaterial('mutfakTezgah', this.value)"
+                  class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                  <option value="Granit">Granit</option>
+                  <option value="Mermerit">Mermerit</option>
+                  <option value="Melamin">Melamin</option>
+                  <option value="Çimstone">Çimstone</option>
+                </select>
+                <button type="button" onclick="addDynamicRow('mutfakTezgah')"
+                  class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Tezgah Satırı</button>
+              </div>
+            </div>
+            <div id="rows-mutfakTezgah" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
+              <span>Toplam Tezgah: <strong id="m-tezgah-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2">
+                <label class="font-semibold text-slate-700">Tezgah m² Fiyatı (₺):</label>
+                <input id="m-tezgah-m2-price" type="number" min="0" step="10" value="4500" oninput="calculateAll()"
+                  class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mutfak Hırdavat -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="font-bold text-sm text-slate-800">Mutfak Hırdavat & Aksesuar</h3>
+            <div id="mutfak-hw-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 2. BANYO DOLABI -->
+        <section id="panel-banyo" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 class="text-lg font-bold text-slate-900">2. Banyo Dolabı Hesabı</h2>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="banyoMount" value="Duvara Asma" checked onchange="appState.banyoMount=this.value;calculateAll()" /> Duvara Asma
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="banyoMount" value="Ayaklı" onchange="appState.banyoMount=this.value;calculateAll()" /> Ayaklı
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-slate-800">Alt Lavabo & Üst Dolap / Ayna</h3>
+              <select id="mat-banyoGovde" onchange="setGroupMaterial('banyoGovde', this.value)"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
+                <option value="MDFLAM">MDFLAM</option>
+                <option value="Lake">Lake</option>
+                <option value="PVC">PVC</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex justify-between text-xs font-bold"><span>Alt Lavabo</span><span id="banyo-alt-badge" class="text-indigo-600">0.00 m²</span></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block text-[11px]">En (cm)</label><input id="b-alt-en" type="number" value="100" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Yükseklik</label><input id="b-alt-yuk" type="number" value="55" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Derinlik</label><input id="b-alt-derinlik" type="number" value="48" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf Adet</label><input id="b-alt-raf-adet" type="number" value="1" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf En</label><input id="b-alt-raf-en" type="number" value="45" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf Boy</label><input id="b-alt-raf-boy" type="number" value="44" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Çekmece Adet</label><input id="b-alt-cek-adet" type="number" value="2" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Çekmece En</label><input id="b-alt-cek-en" type="number" value="48" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Çekmece Yük.</label><input id="b-alt-cek-yuk" type="number" value="18" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
+                <div class="flex justify-between text-xs font-bold"><span>Üst Dolap & Ayna</span><span id="banyo-ust-badge" class="text-indigo-600">0.00 m²</span></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div><label class="block text-[11px]">En (cm)</label><input id="b-ust-en" type="number" value="60" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Yükseklik</label><input id="b-ust-yuk" type="number" value="70" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf Adet</label><input id="b-ust-raf-adet" type="number" value="2" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf En</label><input id="b-ust-raf-en" type="number" value="14" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Raf Boy</label><input id="b-ust-raf-boy" type="number" value="56" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Ayna En</label><input id="b-ayna-en" type="number" value="50" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                  <div><label class="block text-[11px]">Ayna Boy</label><input id="b-ayna-yuk" type="number" value="70" oninput="calculateAll()" class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+              <span>Toplam Gövde: <strong id="b-govde-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2"><label class="font-semibold">Gövde m² Fiyatı (₺):</label>
+                <input id="b-govde-m2-price" type="number" value="2300" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800">Banyo Kapakları</h3>
+              <div class="flex items-center gap-2">
+                <select id="mat-banyoKapak" onchange="setGroupMaterial('banyoKapak', this.value)" class="px-3 py-1.5 rounded-xl border bg-white text-xs font-semibold">
+                  <option value="Lake">Lake</option><option value="MDF">MDF</option><option value="Balon">Balon</option><option value="Akrilik">Akrilik</option>
+                </select>
+                <button type="button" onclick="addDynamicRow('banyoKapak')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Satır</button>
+              </div>
+            </div>
+            <div id="rows-banyoKapak" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+              <span>Kapak: <strong id="b-kapak-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+                <input id="b-kapak-m2-price" type="number" value="2900" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800">Banyo Tezgah & Lavabo</h3>
+              <select id="mat-banyoTezgah" onchange="appState.materials.banyoTezgah=this.value;calculateAll()" class="px-3 py-1.5 rounded-xl border bg-white text-xs font-semibold">
+                <option value="Mermerit">Mermerit</option><option value="Çimstone">Çimstone</option><option value="Granit">Granit</option><option value="Seramik">Seramik</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><label class="block mb-1">Tezgah En (cm)</label><input id="b-tez-en" type="number" value="105" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Tezgah Boy (cm)</label><input id="b-tez-boy" type="number" value="50" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Tezgah m² Fiyatı (₺)</label><input id="b-tez-m2-price" type="number" value="3800" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Lavabo Bedeli (₺)</label><input id="b-lavabo-fixed" type="number" value="2500" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="font-bold text-sm text-slate-800">Banyo Hırdavat</h3>
+            <div id="banyo-hw-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 3. VESTİYER -->
+        <section id="panel-vestiyer" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 class="text-lg font-bold text-slate-900">3. Vestiyer Hesabı</h2>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="vestiyerDoor" value="Menteşeli" checked onchange="appState.vestiyerDoor=this.value;calculateAll()" /> Menteşeli
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="vestiyerDoor" value="Sürgülü" onchange="appState.vestiyerDoor=this.value;calculateAll()" /> Sürgülü
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex justify-between text-xs font-bold">
+              <span>Ana Gövde, Raflar, Ayakkabılık & Bank</span>
+              <span>Gövde: <span id="vestiyer-govde-badge" class="text-indigo-600">0.00 m²</span> • Bank/Lambri: <span id="vestiyer-bench-badge" class="text-indigo-600">0.00 m²</span></span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><label class="block mb-1">En (cm)</label><input id="v-en" type="number" value="180" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Yükseklik (cm)</label><input id="v-yuk" type="number" value="240" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Derinlik (cm)</label><input id="v-derinlik" type="number" value="40" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf Adet</label><input id="v-raf-adet" type="number" value="4" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf En (cm)</label><input id="v-raf-en" type="number" value="36" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf Boy (cm)</label><input id="v-raf-boy" type="number" value="85" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Ayakkabılık Raf Adet</label><input id="v-ayak-raf-adet" type="number" value="5" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Ayakkabılık En (cm)</label><input id="v-ayak-raf-en" type="number" value="35" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Ayakkabılık Boy (cm)</label><input id="v-ayak-raf-boy" type="number" value="85" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Çekmece Adet</label><input id="v-cek-adet" type="number" value="2" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Çekmece En (cm)</label><input id="v-cek-en" type="number" value="80" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Çekmece Yük. (cm)</label><input id="v-cek-yuk" type="number" value="18" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Bank En (cm)</label><input id="v-bank-en" type="number" value="90" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Bank Boy (cm)</label><input id="v-bank-boy" type="number" value="40" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Lambri En (cm)</label><input id="v-lambri-en" type="number" value="90" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Lambri Yük. (cm)</label><input id="v-lambri-yuk" type="number" value="120" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Minder Bedeli (₺)</label><input id="v-minder-fiyat" type="number" value="1200" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="v-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            </div>
+            <div class="text-xs">Toplam Gövde: <strong id="v-govde-total-m2">0.00</strong> m²</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800">Vestiyer Kapakları</h3>
+              <div class="flex items-center gap-2">
+                <select id="mat-vestiyerKapak" onchange="setGroupMaterial('vestiyerKapak', this.value)" class="px-3 py-1.5 rounded-xl border bg-white text-xs font-semibold">
+                  <option value="MDF">MDF</option><option value="Balon">Balon</option><option value="Lake">Lake</option><option value="High Gloss">High Gloss</option><option value="Akrilik">Akrilik</option>
+                </select>
+                <button type="button" onclick="addDynamicRow('vestiyerKapak')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Satır</button>
+              </div>
+            </div>
+            <div id="rows-vestiyerKapak" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+              <span>Kapak: <strong id="v-kapak-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+                <input id="v-kapak-m2-price" type="number" value="2600" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="font-bold text-sm text-slate-800">Vestiyer Hırdavat</h3>
+            <div id="vestiyer-hw-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 4. GARDIROP -->
+        <section id="panel-gardirop" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <h2 class="text-lg font-bold text-slate-900">4. Gardırop Hesabı</h2>
+            <div class="flex items-center gap-3 text-xs font-semibold">
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="gardiropType" value="Düz" checked onchange="setGardiropType('Düz')" /> Düz Gardırop
+              </label>
+              <label class="flex items-center gap-1 cursor-pointer">
+                <input type="radio" name="gardiropType" value="L" onchange="setGardiropType('L')" /> Köşe (L) Gardırop
+              </label>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex justify-between text-xs font-bold">
+              <span>1. Kısım Gövde & Raflar</span>
+              <span id="gardirop-k1-badge" class="text-indigo-600">0.00 m²</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><label class="block mb-1">En (cm)</label><input id="g-k1-en" type="number" value="240" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Yükseklik (cm)</label><input id="g-k1-yuk" type="number" value="240" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Derinlik (cm)</label><input id="g-k1-derinlik" type="number" value="60" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf Adet</label><input id="g-k1-raf-adet" type="number" value="5" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf En (cm)</label><input id="g-k1-raf-en" type="number" value="56" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Raf Boy (cm)</label><input id="g-k1-raf-boy" type="number" value="110" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            </div>
+
+            <div id="g-k2-box" class="hidden pt-3 border-t border-slate-200 space-y-2">
+              <div class="flex justify-between text-xs font-bold">
+                <span>2. Kısım Gövde & Raflar (L Gardırop)</span>
+                <span id="gardirop-k2-badge" class="text-indigo-600">0.00 m²</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div><label class="block mb-1">En (cm)</label><input id="g-k2-en" type="number" value="150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <div><label class="block mb-1">Yükseklik (cm)</label><input id="g-k2-yuk" type="number" value="240" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <div><label class="block mb-1">Derinlik (cm)</label><input id="g-k2-derinlik" type="number" value="60" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <div><label class="block mb-1">Raf Adet</label><input id="g-k2-raf-adet" type="number" value="4" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <div><label class="block mb-1">Raf En (cm)</label><input id="g-k2-raf-en" type="number" value="56" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <div><label class="block mb-1">Raf Boy (cm)</label><input id="g-k2-raf-boy" type="number" value="90" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div><label class="block mb-1">İç Çekmece Adet</label><input id="g-cek-adet" type="number" value="3" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Çekmece En (cm)</label><input id="g-cek-en" type="number" value="70" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Çekmece Yük. (cm)</label><input id="g-cek-yuk" type="number" value="18" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="g-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            </div>
+            <div class="text-xs">Toplam Gövde: <strong id="g-govde-total-m2">0.00</strong> m²</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800">Gardırop Kapakları</h3>
+              <div class="flex items-center gap-2">
+                <select id="mat-gardiropKapak" onchange="setGroupMaterial('gardiropKapak', this.value)" class="px-3 py-1.5 rounded-xl border bg-white text-xs font-semibold">
+                  <option value="MDF">MDF</option><option value="Balon">Balon</option><option value="Lake">Lake</option><option value="High Gloss">High Gloss</option><option value="Akrilik">Akrilik</option>
+                </select>
+                <button type="button" onclick="addDynamicRow('gardiropKapak')" class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Satır</button>
+              </div>
+            </div>
+            <div id="rows-gardiropKapak" class="space-y-2"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+              <span>Kapak: <strong id="g-kapak-total-m2">0.00</strong> m²</span>
+              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+                <input id="g-kapak-m2-price" type="number" value="2700" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h3 class="font-bold text-sm text-slate-800">Gardırop Hırdavat & Aydınlatma</h3>
+            <div id="gardirop-hw-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs"></div>
+          </div>
+        </section>
+
+        <!-- 5. ATÖLYE & KESİM LİSTESİ -->
+        <section id="panel-atolye" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 no-print">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">5. Atölye Kesim Listesi & Plaka Optimizasyonu</h2>
+              <p class="text-xs text-slate-500">Fiyatlandırma ile aynı tek parça listesinden üretilir.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <select id="plate-size-select" onchange="buildWorkshopCutList()" class="px-3 py-2 rounded-xl border bg-slate-50 font-semibold">
+                <option value="6.6978">Plaka: 183 × 366 cm (6.70 m²)</option>
+                <option value="5.88">Plaka: 210 × 280 cm (5.88 m²)</option>
+              </select>
+              <label class="flex items-center gap-1 bg-slate-50 px-3 py-2 rounded-xl border font-semibold">
+                Fire %:
+                <input type="number" min="0" max="50" value="10" oninput="appState.wastePercent=numVal(this.value);buildWorkshopCutList()" class="w-14 bg-white px-1.5 py-0.5 rounded border text-center" />
+              </label>
+              <button type="button" onclick="exportCutListCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">CSV İndir</button>
+              <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-semibold">Yazdır</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border">
+              <div class="text-[11px] text-slate-500 font-semibold">Gövde Plaka İhtiyacı</div>
+              <div id="opt-body-plates" class="text-lg font-extrabold text-slate-900 mt-0.5">0 Plaka</div>
+              <div id="opt-body-m2-detail" class="text-[11px] text-slate-600 mt-1">Fire dahil: 0.00 m²</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-[11px] text-amber-800 font-semibold">Kapak Plaka İhtiyacı</div>
+              <div id="opt-door-plates" class="text-lg font-extrabold text-amber-950 mt-0.5">0 Plaka</div>
+              <div id="opt-door-m2-detail" class="text-[11px] text-amber-800 mt-1">Fire dahil: 0.00 m²</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-cyan-50 border border-cyan-200">
+              <div class="text-[11px] text-cyan-800 font-semibold">PVC Kenar Bandı</div>
+              <div id="opt-pvc-meters" class="text-lg font-extrabold text-cyan-950 mt-0.5">0.0 m</div>
+              <div id="opt-pvc-rolls" class="text-[11px] text-cyan-800 mt-1">~0 Top (100m)</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-[11px] text-indigo-800 font-semibold">Toplam Kesim Parçası</div>
+              <div id="opt-total-pieces" class="text-lg font-extrabold text-indigo-950 mt-0.5">0 Adet</div>
+              <div class="text-[11px] text-indigo-700 mt-1">Gövde + Kapak + Arkalık</div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2.5 px-3">Oda</th>
+                  <th class="py-2.5 px-3">Parça Adı</th>
+                  <th class="py-2.5 px-3">Malzeme</th>
+                  <th class="py-2.5 px-3 text-right">En (cm)</th>
+                  <th class="py-2.5 px-3 text-right">Boy (cm)</th>
+                  <th class="py-2.5 px-3 text-center">Adet</th>
+                  <th class="py-2.5 px-3 text-right">Alan (m²)</th>
+                  <th class="py-2.5 px-3 text-right">PVC (m)</th>
+                </tr>
+              </thead>
+              <tbody id="cutlist-table-body" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Sağ Özet Paneli -->
+      <aside class="xl:col-span-4 space-y-4 print-box">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <h2 id="summary-room-title" class="text-base font-bold text-slate-900">1. Mutfak Dolabı Özeti</h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+              <span id="summary-room-m2">0.00</span> m²
+            </span>
+          </div>
+
+          <!-- Aktif Oda Kalemleri -->
+          <div id="active-room-breakdown" class="space-y-2 text-xs"></div>
+
+          <div id="hidden-price-notice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+            <span>Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.</span>
+          </div>
+
+          <!-- Aktif Oda İşçilik -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+            <div class="flex items-center justify-between font-bold text-slate-800">
+              <span>Aktif Oda İşçilik</span>
+              <span id="summary-active-labor-total" class="material-price-col">0,00 ₺</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="labor-mode-select" onchange="setLaborMode(this.value)" class="px-2 py-1.5 rounded-lg border bg-white text-xs font-semibold">
+                <option value="fixed">Sabit Tutar (₺)</option>
+                <option value="percent">Malzeme Yüzdesi (%)</option>
+              </select>
+              <input id="labor-value-input" type="number" min="0" value="15000" oninput="setLaborValue(this.value)"
+                class="flex-1 px-3 py-1.5 rounded-lg border bg-white text-sm font-semibold" />
+            </div>
+          </div>
+
+          <!-- Aktif Oda Toplamları -->
+          <div class="space-y-1.5 pt-2 border-t text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-600">Malzeme Ara Toplam:</span>
+              <strong id="summary-active-mat-total" class="material-price-col">0,00 ₺</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">KDV Hariç Oda Toplamı:</span>
+              <strong id="summary-active-net">0,00 ₺</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">KDV (<span id="summary-vat-rate-label">20</span>%):</span>
+              <strong id="summary-active-vat">0,00 ₺</strong>
+            </div>
+            <div class="flex justify-between text-sm font-extrabold text-indigo-700 pt-1 border-t">
+              <span>KDV Dahil Oda Toplamı:</span>
+              <span id="summary-active-gross">0,00 ₺</span>
+            </div>
+          </div>
+
+          <!-- KDV ve Görünüm Ayarları -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs no-print">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-slate-700">KDV Oranı:</span>
+              <select id="vat-rate-select" onchange="updateVatSettings()" class="px-2.5 py-1 rounded-lg border bg-white font-semibold">
+                <option value="20" selected>%20</option>
+                <option value="10">%10</option>
+                <option value="0">%0</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+              <input id="vat-inclusive-checkbox" type="checkbox" onchange="updateVatSettings()" />
+              <span>Girilen fiyatlar KDV dahil</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
+              <input id="toggle-material-prices" type="checkbox" onchange="togglePriceVisibility()" />
+              <span>Malzeme Fiyatlarını Sabit Göster</span>
+            </label>
+            <div id="visibility-hint" class="text-[11px] text-slate-500"></div>
+          </div>
+
+          <!-- Tüm Odalar / Proje Genel Toplam -->
+          <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-slate-200">Tüm Odalar Genel Toplam</span>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 font-semibold">
+                <span id="summary-all-m2">0.00</span> m²
+              </span>
+            </div>
+            <div id="all-rooms-mini-list" class="space-y-1 text-slate-300 border-t border-slate-800 pt-2"></div>
+            <div class="flex justify-between pt-2 border-t border-slate-800">
+              <span class="text-slate-300">Genel KDV Hariç:</span>
+              <strong id="summary-all-net">0,00 ₺</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-300">Genel KDV:</span>
+              <strong id="summary-all-vat">0,00 ₺</strong>
+            </div>
+            <div class="flex justify-between text-base font-extrabold text-emerald-400 pt-1 border-t border-slate-800">
+              <span>Genel KDV Dahil:</span>
+              <span id="summary-all-gross">0,00 ₺</span>
+            </div>
+          </div>
+
+          <!-- Hızlı İşlemler -->
+          <div class="grid grid-cols-2 gap-2 text-xs no-print">
+            <input id="wa-phone-input" type="text" placeholder="Tel: 05xx..."
+              class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+            <button type="button" onclick="sendWhatsAppQuote()"
+              class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+              WhatsApp Teklif
+            </button>
+            <button type="button" onclick="window.print()"
+              class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold">
+              Yazdır / PDF
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_PROJECTS = 'dekorasyon_robot_projeler_v1';
+    const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v1';
+
+    const appState = {
+      activeTab: 'mutfak',
+      mutfakAltType: 'Duz',
+      mutfakUstType: 'Duz',
+      banyoMount: 'Duvara Asma',
+      vestiyerDoor: 'Menteşeli',
+      gardiropType: 'Düz',
+      wastePercent: 10,
+      showMaterialPrices: false,
+      vatRate: 20,
+      vatInclusive: false,
+      materials: {
+        mutfakKapak: 'MDF',
+        mutfakTezgah: 'Granit',
+        banyoGovde: 'MDFLAM',
+        banyoKapak: 'Lake',
+        banyoTezgah: 'Mermerit',
+        vestiyerKapak: 'MDF',
+        gardiropKapak: 'MDF'
+      },
+      rows: {
+        mutfakKapak: [{ width: 45, height: 72, count: 6 }],
+        mutfakTezgah: [{ width: 60, height: 300, count: 1 }],
+        banyoKapak: [{ width: 45, height: 55, count: 2 }],
+        vestiyerKapak: [{ width: 45, height: 220, count: 4 }],
+        gardiropKapak: [{ width: 60, height: 220, count: 4 }]
+      },
+      labor: {
+        mutfak: { mode: 'fixed', value: 15000 },
+        banyo: { mode: 'fixed', value: 6000 },
+        vestiyer: { mode: 'fixed', value: 5000 },
+        gardirop: { mode: 'fixed', value: 7000 }
+      },
+      computed: {},
+      partsByRoom: [],
+      cutList: []
+    };
+
+    const HW_CONFIG = {
+      mutfak: [
+        ['m-alt-mentese-adet', 'Menteşe Adet', 20, 'm-alt-mentese-fiyat', 'Menteşe Fiyat (₺)', 35],
+        ['m-alt-deve-adet', 'Deve Menteşe Adet', 4, 'm-alt-deve-fiyat', 'Deve Fiyat (₺)', 45],
+        ['m-alt-ray-adet', 'Frenli Ray Adet', 4, 'm-alt-ray-fiyat', 'Ray Fiyat (₺)', 180],
+        ['m-alt-kasiklik-adet', 'Kaşıklık Adet', 1, 'm-alt-kasiklik-fiyat', 'Kaşıklık Fiyat (₺)', 250],
+        ['m-alt-kulp-adet', 'Alt Kulp Adet', 12, 'm-alt-kulp-fiyat', 'Kulp Fiyat (₺)', 65],
+        ['m-ust-mentese-adet', 'Üst Menteşe Adet', 16, 'm-ust-mentese-fiyat', 'Üst Menteşe Fiyat (₺)', 35],
+        ['m-ust-deve-adet', 'Üst Deve Menteşe', 2, 'm-ust-deve-fiyat', 'Üst Deve Fiyat (₺)', 45],
+        ['m-ust-kulp-adet', 'Üst Kulp Adet', 10, 'm-ust-kulp-fiyat', 'Üst Kulp Fiyat (₺)', 65],
+        ['m-ust-piston-adet', 'Piston Adet', 2, 'm-ust-piston-fiyat', 'Piston Fiyat (₺)', 140]
+      ],
+      banyo: [
+        ['b-mentese-adet', 'Menteşe Adet', 6, 'b-mentese-fiyat', 'Menteşe Fiyat (₺)', 45],
+        ['b-ray-adet', 'Frenli Ray Adet', 2, 'b-ray-fiyat', 'Ray Fiyat (₺)', 180],
+        ['b-kulp-adet', 'Kulp Adet', 4, 'b-kulp-fiyat', 'Kulp Fiyat (₺)', 70],
+        ['b-ayak-adet', 'Ayak Adet', 4, 'b-ayak-fiyat', 'Ayak Fiyat (₺)', 80]
+      ],
+      vestiyer: [
+        ['v-boru-metre', 'Askı Borusu (m)', 2, 'v-boru-fiyat', 'Boru m Fiyat (₺)', 120],
+        ['v-kanca-adet', 'Kanca Adet', 6, 'v-kanca-fiyat', 'Kanca Fiyat (₺)', 50],
+        ['v-surgu-adet', 'Sürgü Takım', 0, 'v-surgu-fiyat', 'Sürgü Fiyat (₺)', 1200],
+        ['v-mentese-adet', 'Menteşe Adet', 12, 'v-mentese-fiyat', 'Menteşe Fiyat (₺)', 35],
+        ['v-ray-adet', 'Ray Adet', 2, 'v-ray-fiyat', 'Ray Fiyat (₺)', 180],
+        ['v-kulp-adet', 'Kulp Adet', 8, 'v-kulp-fiyat', 'Kulp Fiyat (₺)', 65]
+      ],
+      gardirop: [
+        ['g-surgu-adet', 'Sürgü Takım', 0, 'g-surgu-fiyat', 'Sürgü Fiyat (₺)', 1400],
+        ['g-boru-metre', 'Askı Borusu (m)', 3, 'g-boru-fiyat', 'Boru m Fiyat (₺)', 120],
+        ['g-led-metre', 'LED Şerit (m)', 3, 'g-led-fiyat', 'LED m Fiyat (₺)', 220],
+        ['g-mentese-adet', 'Menteşe Adet', 16, 'g-mentese-fiyat', 'Menteşe Fiyat (₺)', 35],
+        ['g-ray-adet', 'Ray Adet', 3, 'g-ray-fiyat', 'Ray Fiyat (₺)', 180],
+        ['g-kulp-adet', 'Kulp Adet', 10, 'g-kulp-fiyat', 'Kulp Fiyat (₺)', 70],
+        ['g-pantolon-adet', 'Pantolonluk Adet', 1, 'g-pantolon-fiyat', 'Pantolonluk (₺)', 650]
       ]
     };
 
-    // ---- BANYO (asma: taban + kuşak) ----
-    const bMat = appState.materials.banyoGovde;
-    body('bAlt', 'Banyo', 'Alt Lavabo', num('b-alt-en'), num('b-alt-yuk'), num('b-alt-derinlik'), 1, 'kusak', bMat);
-    shelf('bAlt', 'Banyo', 'Alt Lavabo Rafı', 'b-alt-raf', bMat);
-    drawer('bAlt', 'Banyo', 'Banyo Çekmece', 'b-alt-cek', bMat);
-    body('bUst', 'Banyo', 'Üst Dolap', num('b-ust-en'), num('b-ust-yuk'), num('b-ust-der'), 1, 'tavan', bMat);
-    shelf('bUst', 'Banyo', 'Üst Dolap Rafı', 'b-ust-raf', bMat);
-    doors('banyoKapak', 'Banyo', 'Banyo');
-
-    const bAlt = g('bAlt');
-    const bUst = g('bUst') + (num('b-ayna-en') * num('b-ayna-yuk')) / 10000;
-    badge('banyo-alt-badge', bAlt); badge('banyo-ust-badge', bUst);
-    const bGovdeM2 = bAlt + bUst;
-    document.getElementById('b-govde-total-m2').textContent = bGovdeM2.toFixed(2);
-    const bGovdeCost = bGovdeM2 * num('b-govde-m2-price');
-    const bKapakRes = calcDynamicGroup('banyoKapak');
-    const bKapakCost = bKapakRes.totalM2 * num('b-kapak-m2-price');
-    document.getElementById('b-kapak-total-m2').textContent = bKapakRes.totalM2.toFixed(2);
-    const bTezM2 = (num('b-tez-en') * num('b-tez-boy')) / 10000;
-    const bTezCost = bTezM2 * num('b-tez-m2-price') + num('b-lavabo-fixed');
-    const bHardware = hw([['b-mentese-adet', 'b-mentese-fiyat'], ['b-ray-adet', 'b-ray-fiyat'],
-      ['b-kulp-adet', 'b-kulp-fiyat'], ['b-ayak-adet', 'b-ayak-fiyat']]);
-    const bMatSub = bGovdeCost + bKapakCost + bTezCost + bHardware;
-    const bLabor = calcLabor('banyo', bMatSub);
-    appState.computed.banyo = {
-      title: '2. Banyo Dolabı Özeti', shortName: 'Banyo Dolabı',
-      totalM2: bGovdeM2 + bKapakRes.totalM2 + bTezM2, matSubtotal: bMatSub, labor: bLabor, grand: bMatSub + bLabor,
-      items: [
-        { name: `Banyo Gövde (${appState.banyoMount} • ${bMat})`, desc: `${bGovdeM2.toFixed(2)} m² Alt/Üst Gövde & Ayna`, cost: bGovdeCost },
-        { name: `Banyo Kapaklar (${appState.materials.banyoKapak})`, desc: `${bKapakRes.totalM2.toFixed(2)} m² (${bKapakRes.totalCount} Adet)`, cost: bKapakCost },
-        { name: `Tezgah & Lavabo (${appState.materials.banyoTezgah})`, desc: `${bTezM2.toFixed(2)} m² Yüzey + Lavabo`, cost: bTezCost },
-        { name: 'Banyo Hırdavat & Aksesuar', desc: 'Paslanmaz Menteşe, Ray, Kulp, Ayak', cost: bHardware }
-      ]
-    };
-
-    // ---- VESTİYER ----
-    body('vAna', 'Vestiyer', 'Vestiyer', num('v-en'), num('v-yuk'), num('v-derinlik'), 1, 'tavan', GOV);
-    shelf('vAna', 'Vestiyer', 'Vestiyer Rafı', 'v-raf', GOV);
-    shelf('vAna', 'Vestiyer', 'Ayakkabılık Rafı', 'v-ayak-raf', GOV);
-    drawer('vAna', 'Vestiyer', 'Vestiyer Çekmecesi', 'v-cek', GOV);
-    add('vBench', 'Vestiyer', 'Oturma Bankı Tablası', GOV, 'body', num('v-bank-en'), num('v-bank-boy'), 1, 4);
-    add('vBench', 'Vestiyer', 'Açık Askılık Lambri', GOV, 'body', num('v-lambri-en'), num('v-lambri-yuk'), 1, 4);
-    doors('vestiyerKapak', 'Vestiyer', 'Vestiyer');
-
-    const vAna = g('vAna'), vBench = g('vBench');
-    badge('vestiyer-govde-badge', vAna); badge('vestiyer-bench-badge', vBench);
-    const vGovdeM2 = vAna + vBench;
-    document.getElementById('v-govde-total-m2').textContent = vGovdeM2.toFixed(2);
-    const vGovdeCost = vGovdeM2 * num('v-govde-m2-price') + num('v-minder-fiyat');
-    const vKapakRes = calcDynamicGroup('vestiyerKapak');
-    const vKapakCost = vKapakRes.totalM2 * num('v-kapak-m2-price');
-    document.getElementById('v-kapak-total-m2').textContent = vKapakRes.totalM2.toFixed(2);
-    const vHardware = hw([['v-boru-metre', 'v-boru-fiyat'], ['v-kanca-adet', 'v-kanca-fiyat'],
-      ['v-surgu-adet', 'v-surgu-fiyat'], ['v-mentese-adet', 'v-mentese-fiyat'],
-      ['v-ray-adet', 'v-ray-fiyat'], ['v-kulp-adet', 'v-kulp-fiyat']]);
-    const vMatSub = vGovdeCost + vKapakCost + vHardware;
-    const vLabor = calcLabor('vestiyer', vMatSub);
-    appState.computed.vestiyer = {
-      title: '3. Vestiyer Özeti', shortName: 'Vestiyer',
-      totalM2: vGovdeM2 + vKapakRes.totalM2, matSubtotal: vMatSub, labor: vLabor, grand: vMatSub + vLabor,
-      items: [
-        { name: 'Vestiyer Gövde, Ayakkabılık & Bank', desc: `${vGovdeM2.toFixed(2)} m² + Minder/Lambri`, cost: vGovdeCost },
-        { name: `Kapaklar (${appState.vestiyerDoor} • ${appState.materials.vestiyerKapak})`, desc: `${vKapakRes.totalM2.toFixed(2)} m² (${vKapakRes.totalCount} Adet)`, cost: vKapakCost },
-        { name: 'Vestiyer Hırdavat & Aksesuar', desc: 'Askı Borusu, Kanca, Sürgü, Menteşe, Kulp', cost: vHardware }
-      ]
-    };
-
-    // ---- GARDIROP ----
-    body('gK1', 'Gardırop', 'Gardırop 1.K', num('g-k1-en'), num('g-k1-yuk'), num('g-k1-derinlik'), 1, 'tavan', GOV);
-    shelf('gK1', 'Gardırop', 'Gardırop 1.K Rafı', 'g-k1-raf', GOV);
-    if (appState.gardiropType === 'L') {
-      body('gK2', 'Gardırop', 'Gardırop 2.K', num('g-k2-en'), num('g-k2-yuk'), num('g-k2-derinlik'), 1, 'tavan', GOV);
-      shelf('gK2', 'Gardırop', 'Gardırop 2.K Rafı', 'g-k2-raf', GOV);
+    function num(id) {
+      const el = document.getElementById(id);
+      return el ? numVal(el.value) : 0;
     }
-    drawer('gCek', 'Gardırop', 'Gardırop İç Çekmece', 'g-cek', GOV);
-    doors('gardiropKapak', 'Gardırop', 'Gardırop');
-
-    const gK1 = g('gK1'), gK2 = g('gK2'), gCek = g('gCek');
-    badge('gardirop-k1-badge', gK1); badge('gardirop-k2-badge', gK2);
-    const gGovdeM2 = gK1 + gK2 + gCek;
-    document.getElementById('g-govde-total-m2').textContent = gGovdeM2.toFixed(2);
-    const gGovdeCost = gGovdeM2 * num('g-govde-m2-price');
-    const gKapakRes = calcDynamicGroup('gardiropKapak');
-    const gKapakCost = gKapakRes.totalM2 * num('g-kapak-m2-price');
-    document.getElementById('g-kapak-total-m2').textContent = gKapakRes.totalM2.toFixed(2);
-    const gHardware = hw([['g-surgu-adet', 'g-surgu-fiyat'], ['g-boru-metre', 'g-boru-fiyat'],
-      ['g-led-metre', 'g-led-fiyat'], ['g-mentese-adet', 'g-mentese-fiyat'],
-      ['g-ray-adet', 'g-ray-fiyat'], ['g-kulp-adet', 'g-kulp-fiyat']]);
-    const gMatSub = gGovdeCost + gKapakCost + gHardware;
-    const gLabor = calcLabor('gardirop', gMatSub);
-    appState.computed.gardirop = {
-      title: '4. Gardırop Özeti', shortName: 'Gardırop',
-      totalM2: gGovdeM2 + gKapakRes.totalM2, matSubtotal: gMatSub, labor: gLabor, grand: gMatSub + gLabor,
-      items: [
-        { name: `Gardırop Gövde (${appState.gardiropType} Model)`, desc: `${gGovdeM2.toFixed(2)} m² Gövde, Raf & İç Çekmece`, cost: gGovdeCost },
-        { name: `Gardırop Kapaklar (${appState.materials.gardiropKapak})`, desc: `${gKapakRes.totalM2.toFixed(2)} m² (${gKapakRes.totalCount} Adet)`, cost: gKapakCost },
-        { name: 'Gardırop Hırdavat & Aydınlatma', desc: `Sürgü, Boru, LED, Ray, Kulp (${num('g-pantolon-adet')} Pantolonluk)`, cost: gHardware }
-      ]
-    };
-
-    appState.partsByRoom = P;
-    buildWorkshopCutList();
-    updateSummaryPanel();
-  };
-
-  // ---------- Kesim listesi: aynı parça listesinden ----------
-  window.buildWorkshopCutList = function () {
-    const list = (appState.partsByRoom || []).map(x => {
-      const m2 = x.en * x.boy / 10000 * x.adet;
-      const pvcM = x.pvcEdges === 4 ? 2 * (x.en + x.boy) / 100 * x.adet
-        : x.pvcEdges === 2 ? (2 * x.en + x.boy) / 100 * x.adet : 0;
-      return { ...x, m2, pvcM };
-    });
-    appState.cutList = list;
-    const plateArea = parseFloat(document.getElementById('plate-size-select').value) || 6.6978;
-    const wf = 1 + appState.wastePercent / 100;
-    let bodyM2 = 0, doorM2 = 0, pvc = 0, pieces = 0, backM2 = 0;
-    const tb = document.getElementById('cutlist-table-body');
-    tb.innerHTML = '';
-    if (!list.length) {
-      tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Henüz ölçü girilmedi.</td></tr>';
+    function numVal(v) {
+      const n = parseFloat(v);
+      return Number.isFinite(n) && n > 0 ? n : 0;
     }
-    list.forEach(it => {
-      if (it.category === 'door') doorM2 += it.m2; else if (it.category === 'back') backM2 += it.m2; else bodyM2 += it.m2;
-      pvc += it.pvcM; pieces += it.adet;
-      const tooLong = Math.max(it.en, it.boy) > 366 || Math.min(it.en, it.boy) > 183;
-      const tr = document.createElement('tr');
-      tr.className = 'hover:bg-slate-50';
-      const cls = it.category === 'door' ? 'bg-amber-100 text-amber-900' : it.category === 'back' ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-700';
-      tr.innerHTML = `<td class="py-2 px-3 font-bold text-slate-700">${it.room}</td>
-        <td class="py-2 px-3 font-medium text-slate-900">${it.name}${tooLong ? ' <span class="text-rose-600 font-bold">⚠ Plakaya sığmaz</span>' : ''}</td>
-        <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${cls}">${it.material}</span></td>
-        <td class="py-2 px-3 text-right font-semibold">${it.en}</td><td class="py-2 px-3 text-right font-semibold">${it.boy}</td>
-        <td class="py-2 px-3 text-center font-extrabold text-slate-900">${it.adet}</td>
-        <td class="py-2 px-3 text-right font-bold text-slate-800">${it.m2.toFixed(2)}</td>
-        <td class="py-2 px-3 text-right text-cyan-700 font-semibold">${it.pvcM.toFixed(1)}</td>`;
-      tb.appendChild(tr);
-    });
-    const bW = bodyM2 * wf, dW = doorM2 * wf;
-    const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
-    set('badge-tab-atolye', `${pieces} Parça`);
-    set('opt-body-plates', `${bW > 0 ? Math.ceil(bW / plateArea) : 0} Plaka`);
-    set('opt-body-m2-detail', `Fire dahil: ${bW.toFixed(2)} m² • Arka panel: ${backM2.toFixed(2)} m²`);
-    set('opt-door-plates', `${dW > 0 ? Math.ceil(dW / plateArea) : 0} Plaka`);
-    set('opt-door-m2-detail', `Fire dahil: ${dW.toFixed(2)} m²`);
-    set('opt-pvc-meters', `${pvc.toFixed(1)} m`);
-    set('opt-pvc-rolls', `~${pvc > 0 ? Math.ceil(pvc / 100) : 0} Top (100m)`);
-    set('opt-total-pieces', `${pieces} Adet`);
-  };
+    function formatTL(val) {
+      return (Number.isFinite(val) ? val : 0).toLocaleString('tr-TR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' ₺';
+    }
 
-  // ---------- 5) Maliyet: bulanık, üzerine gelince göster ----------
-  const css = document.createElement('style');
-  css.textContent = `.cost-mask{filter:blur(6px);transition:filter .15s;cursor:pointer;user-select:none}
-    .cost-mask:hover,.cost-mask.revealed{filter:none;user-select:auto}`;
-  document.head.appendChild(css);
-
-  function applyMask() {
-    const on = !appState.showMaterialPrices;
-    document.querySelectorAll('#active-room-breakdown .material-price-col, #summary-active-mat-total, #summary-active-labor-total')
-      .forEach(el => {
-        el.classList.remove('hidden');
-        el.classList.toggle('cost-mask', on);
-        if (!el.dataset.maskBound) { el.dataset.maskBound = 1; el.addEventListener('click', () => el.classList.toggle('revealed')); }
+    function renderHardwareInputs() {
+      Object.entries(HW_CONFIG).forEach(([room, items]) => {
+        const container = document.getElementById(`${room}-hw-grid`);
+        if (!container) return;
+        container.innerHTML = '';
+        items.forEach(([aId, aLbl, aDef, fId, fLbl, fDef]) => {
+          container.insertAdjacentHTML('beforeend', `
+            <div class="p-2.5 rounded-xl bg-white border border-slate-200 space-y-1.5">
+              <div class="font-semibold text-slate-700">${aLbl}</div>
+              <input id="${aId}" type="number" min="0" value="${aDef}" oninput="calculateAll()"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm" />
+              <div class="text-[11px] text-slate-500">${fLbl}</div>
+              <input id="${fId}" type="number" min="0" value="${fDef}" oninput="calculateAll()"
+                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+            </div>
+          `);
+        });
       });
-    const n = document.getElementById('hidden-price-notice');
-    if (n) { n.classList.toggle('hidden', !on); const s = n.querySelector('span'); if (s) s.textContent = 'Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.'; }
-    const h = document.getElementById('visibility-hint');
-    if (h) h.textContent = on ? 'Kapalı: maliyetler bulanık, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
-  }
-  window.togglePriceVisibility = function () {
-    appState.showMaterialPrices = document.getElementById('toggle-material-prices').checked;
-    updateSummaryPanel();
-  };
-  const origSummary = window.updateSummaryPanel;
-  window.updateSummaryPanel = function () {
-    const s = appState.showMaterialPrices; appState.showMaterialPrices = true;
-    origSummary(); appState.showMaterialPrices = s; applyMask();
-  };
+    }
 
-  // Sıfırlamada varsayılan derinlikleri geri yükle
-  const origReset = window.resetAllFields;
-  window.resetAllFields = function (k) { origReset(k); applyDefaults(); calculateAll(); };
+    function renderDynamicRows(key) {
+      const box = document.getElementById(`rows-${key}`);
+      if (!box) return;
+      box.innerHTML = '';
+      (appState.rows[key] || []).forEach((r, idx) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'grid grid-cols-4 gap-2 items-center bg-white p-2 rounded-xl border border-slate-200 text-xs';
+        rowEl.innerHTML = `
+          <div><span class="text-[10px] text-slate-500">En (cm)</span>
+            <input type="number" min="0" value="${r.width}" oninput="updateRow('${key}', ${idx}, 'width', this.value)"
+              class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+          <div><span class="text-[10px] text-slate-500">Boy/Yük (cm)</span>
+            <input type="number" min="0" value="${r.height}" oninput="updateRow('${key}', ${idx}, 'height', this.value)"
+              class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+          <div><span class="text-[10px] text-slate-500">Adet</span>
+            <input type="number" min="0" value="${r.count}" oninput="updateRow('${key}', ${idx}, 'count', this.value)"
+              class="w-full px-2 py-1.5 rounded-lg border text-sm" /></div>
+          <div class="flex justify-end pt-3">
+            <button type="button" onclick="removeRow('${key}', ${idx})"
+              class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 font-semibold">Sil</button>
+          </div>
+        `;
+        box.appendChild(rowEl);
+      });
+    }
 
-  // ---------- Başlat ----------
-  function init() {
-    field('m-alt-k1-raf-boy', 'm-alt-k1-der', 'Derinlik (cm)'); field('m-alt-k1-raf-boy', 'm-alt-k1-modul', 'Modül Sayısı');
-    field('m-alt-k2-raf-boy', 'm-alt-k2-der', 'Derinlik (cm)'); field('m-alt-k2-raf-boy', 'm-alt-k2-modul', 'Modül Sayısı');
-    field('m-ust-k1-raf-boy', 'm-ust-k1-der', 'Derinlik (cm)'); field('m-ust-k1-raf-boy', 'm-ust-k1-modul', 'Modül Sayısı');
-    field('m-ust-k2-raf-boy', 'm-ust-k2-der', 'Derinlik (cm)'); field('m-ust-k2-raf-boy', 'm-ust-k2-modul', 'Modül Sayısı');
-    field('b-ust-raf-boy', 'b-ust-der', 'Dolap Derinlik (cm)');
-    const t = document.getElementById('toggle-material-prices');
-    if (t) { t.checked = false; appState.showMaterialPrices = false; }
-    calculateAll();
-  }
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
-  else init();
-})();
+    window.addDynamicRow = function (key) {
+      appState.rows[key].push({ width: 50, height: 72, count: 1 });
+      renderDynamicRows(key);
+      calculateAll();
+    };
+    window.updateRow = function (key, idx, field, val) {
+      appState.rows[key][idx][field] = numVal(val);
+      calculateAll();
+    };
+    window.removeRow = function (key, idx) {
+      if (appState.rows[key].length <= 1) return;
+      appState.rows[key].splice(idx, 1);
+      renderDynamicRows(key);
+      calculateAll();
+    };
+
+    window.calcDynamicGroup = function (key) {
+      const list = appState.rows[key] || [];
+      let totalM2 = 0;
+      let totalCount = 0;
+      list.forEach(r => {
+        const c = numVal(r.count);
+        totalCount += c;
+        totalM2 += (numVal(r.width) * numVal(r.height) * c) / 10000;
+      });
+      return { totalM2, totalCount };
+    };
+
+    window.setGroupMaterial = function (key, val) {
+      appState.materials[key] = val;
+      calculateAll();
+    };
+    window.setMutfakAltType = function (val) {
+      appState.mutfakAltType = val;
+      document.getElementById('m-alt-k2-box').classList.toggle('hidden', val !== 'L');
+      calculateAll();
+    };
+    window.setMutfakUstType = function (val) {
+      appState.mutfakUstType = val;
+      document.getElementById('m-ust-k2-box').classList.toggle('hidden', val !== 'L');
+      calculateAll();
+    };
+    window.setGardiropType = function (val) {
+      appState.gardiropType = val;
+      document.getElementById('g-k2-box').classList.toggle('hidden', val !== 'L');
+      calculateAll();
+    };
+
+    window.calcLabor = function (room, matSubtotal) {
+      const cfg = appState.labor[room] || { mode: 'fixed', value: 0 };
+      if (cfg.mode === 'percent') return (matSubtotal * numVal(cfg.value)) / 100;
+      return numVal(cfg.value);
+    };
+    window.setLaborMode = function (mode) {
+      appState.labor[appState.activeTab].mode = mode;
+      calculateAll();
+    };
+    window.setLaborValue = function (val) {
+      appState.labor[appState.activeTab].value = numVal(val);
+      calculateAll();
+    };
+
+    function splitVat(amount) {
+      const rate = numVal(appState.vatRate) / 100;
+      if (appState.vatInclusive) {
+        const net = rate > 0 ? amount / (1 + rate) : amount;
+        return { net, vat: amount - net, gross: amount };
+      }
+      const vat = amount * rate;
+      return { net: amount, vat, gross: amount + vat };
+    }
+
+    window.updateVatSettings = function () {
+      appState.vatRate = numVal(document.getElementById('vat-rate-select').value);
+      appState.vatInclusive = document.getElementById('vat-inclusive-checkbox').checked;
+      document.getElementById('summary-vat-rate-label').textContent = appState.vatRate;
+      updateSummaryPanel();
+    };
+
+    window.switchTab = function (tab) {
+      appState.activeTab = tab;
+      document.querySelectorAll('.room-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById(`panel-${tab}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('bg-indigo-600', 'text-white');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const activeBtn = document.getElementById(`tab-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+        activeBtn.classList.add('bg-indigo-600', 'text-white');
+      }
+
+      if (appState.labor[tab]) {
+        document.getElementById('labor-mode-select').value = appState.labor[tab].mode;
+        document.getElementById('labor-value-input').value = appState.labor[tab].value;
+      }
+      updateSummaryPanel();
+    };
+
+    window.updateSummaryPanel = function () {
+      const rooms = ['mutfak', 'banyo', 'vestiyer', 'gardirop'];
+      rooms.forEach(r => {
+        const badge = document.getElementById(`badge-tab-${r}`);
+        if (badge && appState.computed[r]) {
+          badge.textContent = appState.computed[r].totalM2.toFixed(2) + ' m²';
+        }
+      });
+
+      const curKey = ['mutfak', 'banyo', 'vestiyer', 'gardirop'].includes(appState.activeTab)
+        ? appState.activeTab
+        : 'mutfak';
+      const cur = appState.computed[curKey];
+      if (!cur) return;
+
+      document.getElementById('summary-room-title').textContent = cur.title;
+      document.getElementById('summary-room-m2').textContent = cur.totalM2.toFixed(2);
+
+      const breakdown = document.getElementById('active-room-breakdown');
+      breakdown.innerHTML = '';
+      cur.items.forEach(item => {
+        breakdown.insertAdjacentHTML('beforeend', `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div>
+              <div class="font-bold text-slate-800">${item.name}</div>
+              <div class="text-[11px] text-slate-500">${item.desc}</div>
+            </div>
+            <div class="font-bold text-slate-900 material-price-col">${formatTL(item.cost)}</div>
+          </div>
+        `);
+      });
+
+      document.getElementById('summary-active-mat-total').textContent = formatTL(cur.matSubtotal);
+      document.getElementById('summary-active-labor-total').textContent = formatTL(cur.labor);
+
+      const curVat = splitVat(cur.grand);
+      document.getElementById('summary-active-net').textContent = formatTL(curVat.net);
+      document.getElementById('summary-active-vat').textContent = formatTL(curVat.vat);
+      document.getElementById('summary-active-gross').textContent = formatTL(curVat.gross);
+
+      let allM2 = 0;
+      let allRaw = 0;
+      const miniList = document.getElementById('all-rooms-mini-list');
+      miniList.innerHTML = '';
+      rooms.forEach(r => {
+        const c = appState.computed[r];
+        if (!c) return;
+        allM2 += c.totalM2;
+        allRaw += c.grand;
+        miniList.insertAdjacentHTML('beforeend', `
+          <div class="flex justify-between">
+            <span>${c.shortName} (${c.totalM2.toFixed(2)} m²)</span>
+            <strong>${formatTL(c.grand)}</strong>
+          </div>
+        `);
+      });
+
+      const allVat = splitVat(allRaw);
+      document.getElementById('summary-all-m2').textContent = allM2.toFixed(2);
+      document.getElementById('summary-all-net').textContent = formatTL(allVat.net);
+      document.getElementById('summary-all-vat').textContent = formatTL(allVat.vat);
+      document.getElementById('summary-all-gross').textContent = formatTL(allVat.gross);
+    };
+
+    window.exportCutListCSV = function () {
+      const headers = ['Oda', 'Parça Adı', 'Malzeme', 'En (cm)', 'Boy (cm)', 'Adet', 'Alan (m2)', 'PVC (m)'];
+      const lines = [headers.join(';')];
+      (appState.cutList || []).forEach(it => {
+        lines.push([
+          it.room,
+          `"${it.name}"`,
+          `"${it.material}"`,
+          it.en,
+          it.boy,
+          it.adet,
+          it.m2.toFixed(2).replace('.', ','),
+          it.pvcM.toFixed(1).replace('.', ',')
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'atolye-kesim-listesi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.sendWhatsAppQuote = function () {
+      const phoneRaw = (document.getElementById('wa-phone-input').value || '').replace(/\D/g, '');
+      const rooms = ['mutfak', 'banyo', 'vestiyer', 'gardirop'];
+      let totalRaw = 0;
+      const lines = ['*DEKORASYON TEKLİF ÖZETİ*'];
+      const projName = document.getElementById('project-name-input').value.trim();
+      if (projName) lines.push(`Proje: *${projName}*`);
+      rooms.forEach(r => {
+        const c = appState.computed[r];
+        if (c && c.grand > 0) {
+          totalRaw += c.grand;
+          lines.push(`• ${c.shortName} (${c.totalM2.toFixed(2)} m²): ${formatTL(c.grand)}`);
+        }
+      });
+      const v = splitVat(totalRaw);
+      lines.push(`KDV Hariç: ${formatTL(v.net)}`);
+      lines.push(`KDV (%${appState.vatRate}): ${formatTL(v.vat)}`);
+      lines.push(`*Genel Toplam: ${formatTL(v.gross)}*`);
+      const text = encodeURIComponent(lines.join('\n'));
+      const base = phoneRaw ? `https://wa.me/${phoneRaw}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(base, '_blank', 'noopener,noreferrer');
+    };
+
+    function collectPriceInputs() {
+      const prices = {};
+      document.querySelectorAll('input[type="number"]').forEach(inp => {
+        if (inp.id && (inp.id.includes('price') || inp.id.includes('fiyat') || inp.id.includes('fixed'))) {
+          prices[inp.id] = inp.value;
+        }
+      });
+      prices.labor = JSON.parse(JSON.stringify(appState.labor));
+      return prices;
+    }
+
+    function applyPriceInputs(prices) {
+      if (!prices) return;
+      Object.entries(prices).forEach(([k, v]) => {
+        if (k === 'labor') {
+          appState.labor = { ...appState.labor, ...v };
+        } else {
+          const el = document.getElementById(k);
+          if (el) el.value = v;
+        }
+      });
+    }
+
+    window.saveDefaultPrices = function () {
+      localStorage.setItem(STORAGE_KEY_DEFAULTS, JSON.stringify(collectPriceInputs()));
+      alert('Varsayılan birim fiyatlar kaydedildi.');
+    };
+
+    window.saveCurrentProject = function () {
+      const name = (document.getElementById('project-name-input').value || '').trim();
+      if (!name) {
+        alert('Lütfen önce proje/müşteri adı girin.');
+        return;
+      }
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '{}');
+      const inputs = {};
+      document.querySelectorAll('input, select').forEach(el => {
+        if (el.id) inputs[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+      });
+      all[name] = {
+        savedAt: new Date().toISOString(),
+        inputs,
+        rows: JSON.parse(JSON.stringify(appState.rows)),
+        materials: { ...appState.materials },
+        labor: JSON.parse(JSON.stringify(appState.labor)),
+        mutfakAltType: appState.mutfakAltType,
+        mutfakUstType: appState.mutfakUstType,
+        banyoMount: appState.banyoMount,
+        vestiyerDoor: appState.vestiyerDoor,
+        gardiropType: appState.gardiropType
+      };
+      localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(all));
+      refreshSavedProjectsDropdown(name);
+      alert(`"${name}" projesi kaydedildi.`);
+    };
+
+    function refreshSavedProjectsDropdown(selectedName = '') {
+      const sel = document.getElementById('saved-projects-select');
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '{}');
+      sel.innerHTML = '<option value="">Kayıtlı Projeler...</option>';
+      Object.keys(all).forEach(k => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = k;
+        if (k === selectedName) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    window.loadSavedProject = function (name) {
+      if (!name) return;
+      const all = JSON.parse(localStorage.getItem(STORAGE_KEY_PROJECTS) || '{}');
+      const proj = all[name];
+      if (!proj) return;
+      document.getElementById('project-name-input').value = name;
+      appState.rows = JSON.parse(JSON.stringify(proj.rows));
+      appState.materials = { ...proj.materials };
+      appState.labor = JSON.parse(JSON.stringify(proj.labor));
+      Object.entries(proj.inputs || {}).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = Boolean(val);
+        else el.value = val;
+      });
+      renderDynamicRows('mutfakKapak');
+      renderDynamicRows('mutfakTezgah');
+      renderDynamicRows('banyoKapak');
+      renderDynamicRows('vestiyerKapak');
+      renderDynamicRows('gardiropKapak');
+      setMutfakAltType(proj.mutfakAltType || 'Duz');
+      setMutfakUstType(proj.mutfakUstType || 'Duz');
+      setGardiropType(proj.gardiropType || 'Düz');
+      calculateAll();
+    };
+
+    window.resetAllFields = function () {
+      window.location.reload();
+    };
+
+    renderHardwareInputs();
+    renderDynamicRows('mutfakKapak');
+    renderDynamicRows('mutfakTezgah');
+    renderDynamicRows('banyoKapak');
+    renderDynamicRows('vestiyerKapak');
+    renderDynamicRows('gardiropKapak');
+    refreshSavedProjectsDropdown();
+    try {
+      const savedDef = localStorage.getItem(STORAGE_KEY_DEFAULTS);
+      if (savedDef) applyPriceInputs(JSON.parse(savedDef));
+    } catch (_) {}
+  </script>
+
+  <script>
+  /* =====================================================================
+     ROBOT DÜZELTMELERİ (tek dosya)
+     Kullanım: Ana HTML dosyanızın en altında, mevcut <script> bloğunun
+     HEMEN ALTINA <script> ... </script> içine yapıştırın.
+     İçerik:
+     1) Mutfak/Banyo için derinlik + modül alanları (otomatik eklenir)
+     2) Gövde: yan + taban + tavan/kuşak + arka panel (tek parça listesi)
+     3) Fiyat ve kesim listesi AYNI parça listesinden üretilir
+     4) Plakaya sığmayan parça uyarısı
+     5) Maliyet gizleme: bulanık, fare üzerine gelince / dokununca görünür
+     ===================================================================== */
+  (function () {
+    const KUSAK = 10;                 // kuşak genişliği (cm)
+    const GOV = 'MDFLAM / Suntalam';
+    const DEFAULTS = {
+      'm-alt-k1-der': 56, 'm-alt-k1-modul': 4, 'm-alt-k2-der': 56, 'm-alt-k2-modul': 2,
+      'm-ust-k1-der': 32, 'm-ust-k1-modul': 4, 'm-ust-k2-der': 32, 'm-ust-k2-modul': 2,
+      'b-ust-der': 15
+    };
+
+    // ---------- 1) Eksik alanları forma ekle ----------
+    function field(afterId, id, label) {
+      const ref = document.getElementById(afterId);
+      if (!ref || document.getElementById(id)) return;
+      const grid = ref.closest('.grid');
+      grid.className = grid.className.replace('sm:grid-cols-5', 'sm:grid-cols-4');
+      const d = document.createElement('div');
+      d.innerHTML = `<label class="block text-[11px] font-semibold text-slate-600 mb-1">${label}</label>
+        <input type="number" min="0" id="${id}" value="${DEFAULTS[id]}" oninput="calculateAll()"
+        class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none">`;
+      grid.appendChild(d);
+    }
+    function applyDefaults() {
+      Object.keys(DEFAULTS).forEach(id => { const e = document.getElementById(id); if (e) e.value = DEFAULTS[id]; });
+    }
+
+    // ---------- 2-3) Tek kaynaklı hesap motoru ----------
+    window.calculateAll = function () {
+      const P = [];
+      const add = (grp, room, name, mat, cat, en, boy, adet, pvc) => {
+        if (en > 0 && boy > 0 && adet > 0) P.push({ grp, room, name, material: mat, category: cat, en, boy, adet, pvcEdges: pvc });
+      };
+      const body = (grp, room, label, en, yuk, der, modul, top, mat) => {
+        if (en <= 0 || yuk <= 0 || der <= 0) return;
+        add(grp, room, label + ' Yan Dikme', mat, 'body', der, yuk, modul + 1, 2);
+        add(grp, room, label + ' Taban', mat, 'body', en, der, 1, 2);
+        if (top === 'kusak') add(grp, room, label + ' Kuşak (Ön/Arka)', mat, 'body', en, KUSAK, 2, 2);
+        else add(grp, room, label + ' Tavan', mat, 'body', en, der, 1, 2);
+        add(grp, room, label + ' Arka Panel', 'Arka Panel 5mm', 'back', en, yuk, 1, 0);
+      };
+      const shelf = (grp, room, name, pre, mat) =>
+        add(grp, room, name, mat, 'body', num(pre + '-en'), num(pre + '-boy'), num(pre + '-adet'), 2);
+      const drawer = (grp, room, name, pre, mat) =>
+        add(grp, room, name, mat, 'body', num(pre + '-en'), num(pre + '-yuk'), num(pre + '-adet'), 4);
+      const g = grp => P.filter(x => x.grp === grp && x.category !== 'back')
+        .reduce((s, x) => s + x.en * x.boy * x.adet / 10000, 0);
+      const badge = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v.toFixed(2) + ' m²'; };
+      const hw = list => list.reduce((s, [a, f]) => s + num(a) * num(f), 0);
+      const doors = (key, room, label) => appState.rows[key].forEach((r, i) =>
+        add('door', room, `${label} Kapağı (Tip ${i + 1})`, appState.materials[key], 'door', r.width, r.height, r.count, 4));
+
+      // ---- MUTFAK ----
+      body('mAlt1', 'Mutfak', 'Alt Dolap 1.K', num('m-alt-k1-en'), num('m-alt-k1-yuk'), num('m-alt-k1-der'), num('m-alt-k1-modul') || 1, 'kusak', GOV);
+      shelf('mAlt1', 'Mutfak', 'Alt Dolap 1.K Rafı', 'm-alt-k1-raf', GOV);
+      if (appState.mutfakAltType === 'L') {
+        body('mAlt2', 'Mutfak', 'Alt Dolap 2.K', num('m-alt-k2-en'), num('m-alt-k2-yuk'), num('m-alt-k2-der'), num('m-alt-k2-modul') || 1, 'kusak', GOV);
+        shelf('mAlt2', 'Mutfak', 'Alt Dolap 2.K Rafı', 'm-alt-k2-raf', GOV);
+      }
+      drawer('mAltCek', 'Mutfak', 'Alt Dolap Çekmece', 'm-alt-cek', GOV);
+      add('mAltBuz', 'Mutfak', 'Buzdolabı Kabin Rafı', GOV, 'body', num('m-alt-buz-raf-en'), num('m-alt-buz-raf-boy'), 1, 2);
+      add('mAltBuz', 'Mutfak', 'Buzdolabı Üst Raf', GOV, 'body', num('m-alt-buz-ust-en'), num('m-alt-buz-ust-boy'), 1, 2);
+      body('mUst1', 'Mutfak', 'Üst Dolap 1.K', num('m-ust-k1-en'), num('m-ust-k1-yuk'), num('m-ust-k1-der'), num('m-ust-k1-modul') || 1, 'tavan', GOV);
+      shelf('mUst1', 'Mutfak', 'Üst Dolap 1.K Rafı', 'm-ust-k1-raf', GOV);
+      if (appState.mutfakUstType === 'L') {
+        body('mUst2', 'Mutfak', 'Üst Dolap 2.K', num('m-ust-k2-en'), num('m-ust-k2-yuk'), num('m-ust-k2-der'), num('m-ust-k2-modul') || 1, 'tavan', GOV);
+        shelf('mUst2', 'Mutfak', 'Üst Dolap 2.K Rafı', 'm-ust-k2-raf', GOV);
+      }
+      doors('mutfakKapak', 'Mutfak', 'Mutfak');
+
+      const mAltK1 = g('mAlt1'), mAltK2 = g('mAlt2'), mAltCek = g('mAltCek'), mAltBuz = g('mAltBuz');
+      badge('mutfak-alt-k1-badge', mAltK1); badge('mutfak-alt-k2-badge', mAltK2);
+      badge('mutfak-alt-cek-badge', mAltCek); badge('mutfak-alt-buz-badge', mAltBuz);
+      const mAltTotalM2 = mAltK1 + mAltK2 + mAltCek + mAltBuz;
+      document.getElementById('m-alt-total-m2').textContent = mAltTotalM2.toFixed(2);
+      const mAltCost = mAltTotalM2 * num('m-alt-m2-price');
+
+      const mUstK1 = g('mUst1'), mUstK2 = g('mUst2');
+      badge('mutfak-ust-k1-badge', mUstK1); badge('mutfak-ust-k2-badge', mUstK2);
+      const mUstTotalM2 = mUstK1 + mUstK2;
+      document.getElementById('m-ust-total-m2').textContent = mUstTotalM2.toFixed(2);
+      const mUstCost = mUstTotalM2 * num('m-ust-m2-price');
+
+      const mKapakRes = calcDynamicGroup('mutfakKapak');
+      const mKapakCost = mKapakRes.totalM2 * num('m-kapak-m2-price');
+      document.getElementById('m-kapak-total-m2').textContent = mKapakRes.totalM2.toFixed(2);
+      const mTezgahRes = calcDynamicGroup('mutfakTezgah');
+      const mTezgahCost = mTezgahRes.totalM2 * num('m-tezgah-m2-price');
+      document.getElementById('m-tezgah-total-m2').textContent = mTezgahRes.totalM2.toFixed(2);
+
+      const mHardware = hw([
+        ['m-alt-mentese-adet', 'm-alt-mentese-fiyat'], ['m-alt-deve-adet', 'm-alt-deve-fiyat'],
+        ['m-alt-ray-adet', 'm-alt-ray-fiyat'], ['m-alt-kasiklik-adet', 'm-alt-kasiklik-fiyat'],
+        ['m-alt-kulp-adet', 'm-alt-kulp-fiyat'], ['m-ust-mentese-adet', 'm-ust-mentese-fiyat'],
+        ['m-ust-deve-adet', 'm-ust-deve-fiyat'], ['m-ust-kulp-adet', 'm-ust-kulp-fiyat'],
+        ['m-ust-piston-adet', 'm-ust-piston-fiyat']]);
+      const mMat = mAltCost + mUstCost + mKapakCost + mTezgahCost + mHardware;
+      const mLabor = calcLabor('mutfak', mMat);
+      appState.computed.mutfak = {
+        title: '1. Mutfak Dolabı Özeti', shortName: 'Mutfak Dolabı',
+        totalM2: mAltTotalM2 + mUstTotalM2 + mKapakRes.totalM2 + mTezgahRes.totalM2,
+        matSubtotal: mMat, labor: mLabor, grand: mMat + mLabor,
+        items: [
+          { name: `Alt Dolap (${appState.mutfakAltType === 'L' ? 'L Mutfak' : 'Düz'})`, desc: `${mAltTotalM2.toFixed(2)} m² Gövde & Raf`, cost: mAltCost },
+          { name: `Üst Dolap (${appState.mutfakUstType === 'L' ? 'L Mutfak' : 'Düz'})`, desc: `${mUstTotalM2.toFixed(2)} m² Gövde & Raf`, cost: mUstCost },
+          { name: `Kapaklar (${appState.materials.mutfakKapak})`, desc: `${mKapakRes.totalM2.toFixed(2)} m² (${mKapakRes.totalCount} Adet)`, cost: mKapakCost },
+          { name: `Tezgah (${appState.materials.mutfakTezgah})`, desc: `${mTezgahRes.totalM2.toFixed(2)} m² Yüzey`, cost: mTezgahCost },
+          { name: 'Mutfak Hırdavat & Aksesuar', desc: 'Menteşe, Ray, Kaşıklık, Kulp, Piston', cost: mHardware }
+        ]
+      };
+
+      // ---- BANYO (asma: taban + kuşak) ----
+      const bMat = appState.materials.banyoGovde;
+      body('bAlt', 'Banyo', 'Alt Lavabo', num('b-alt-en'), num('b-alt-yuk'), num('b-alt-derinlik'), 1, 'kusak', bMat);
+      shelf('bAlt', 'Banyo', 'Alt Lavabo Rafı', 'b-alt-raf', bMat);
+      drawer('bAlt', 'Banyo', 'Banyo Çekmece', 'b-alt-cek', bMat);
+      body('bUst', 'Banyo', 'Üst Dolap', num('b-ust-en'), num('b-ust-yuk'), num('b-ust-der'), 1, 'tavan', bMat);
+      shelf('bUst', 'Banyo', 'Üst Dolap Rafı', 'b-ust-raf', bMat);
+      doors('banyoKapak', 'Banyo', 'Banyo');
+
+      const bAlt = g('bAlt');
+      const bUst = g('bUst') + (num('b-ayna-en') * num('b-ayna-yuk')) / 10000;
+      badge('banyo-alt-badge', bAlt); badge('banyo-ust-badge', bUst);
+      const bGovdeM2 = bAlt + bUst;
+      document.getElementById('b-govde-total-m2').textContent = bGovdeM2.toFixed(2);
+      const bGovdeCost = bGovdeM2 * num('b-govde-m2-price');
+      const bKapakRes = calcDynamicGroup('banyoKapak');
+      const bKapakCost = bKapakRes.totalM2 * num('b-kapak-m2-price');
+      document.getElementById('b-kapak-total-m2').textContent = bKapakRes.totalM2.toFixed(2);
+      const bTezM2 = (num('b-tez-en') * num('b-tez-boy')) / 10000;
+      const bTezCost = bTezM2 * num('b-tez-m2-price') + num('b-lavabo-fixed');
+      const bHardware = hw([['b-mentese-adet', 'b-mentese-fiyat'], ['b-ray-adet', 'b-ray-fiyat'],
+        ['b-kulp-adet', 'b-kulp-fiyat'], ['b-ayak-adet', 'b-ayak-fiyat']]);
+      const bMatSub = bGovdeCost + bKapakCost + bTezCost + bHardware;
+      const bLabor = calcLabor('banyo', bMatSub);
+      appState.computed.banyo = {
+        title: '2. Banyo Dolabı Özeti', shortName: 'Banyo Dolabı',
+        totalM2: bGovdeM2 + bKapakRes.totalM2 + bTezM2, matSubtotal: bMatSub, labor: bLabor, grand: bMatSub + bLabor,
+        items: [
+          { name: `Banyo Gövde (${appState.banyoMount} • ${bMat})`, desc: `${bGovdeM2.toFixed(2)} m² Alt/Üst Gövde & Ayna`, cost: bGovdeCost },
+          { name: `Banyo Kapaklar (${appState.materials.banyoKapak})`, desc: `${bKapakRes.totalM2.toFixed(2)} m² (${bKapakRes.totalCount} Adet)`, cost: bKapakCost },
+          { name: `Tezgah & Lavabo (${appState.materials.banyoTezgah})`, desc: `${bTezM2.toFixed(2)} m² Yüzey + Lavabo`, cost: bTezCost },
+          { name: 'Banyo Hırdavat & Aksesuar', desc: 'Paslanmaz Menteşe, Ray, Kulp, Ayak', cost: bHardware }
+        ]
+      };
+
+      // ---- VESTİYER ----
+      body('vAna', 'Vestiyer', 'Vestiyer', num('v-en'), num('v-yuk'), num('v-derinlik'), 1, 'tavan', GOV);
+      shelf('vAna', 'Vestiyer', 'Vestiyer Rafı', 'v-raf', GOV);
+      shelf('vAna', 'Vestiyer', 'Ayakkabılık Rafı', 'v-ayak-raf', GOV);
+      drawer('vAna', 'Vestiyer', 'Vestiyer Çekmecesi', 'v-cek', GOV);
+      add('vBench', 'Vestiyer', 'Oturma Bankı Tablası', GOV, 'body', num('v-bank-en'), num('v-bank-boy'), 1, 4);
+      add('vBench', 'Vestiyer', 'Açık Askılık Lambri', GOV, 'body', num('v-lambri-en'), num('v-lambri-yuk'), 1, 4);
+      doors('vestiyerKapak', 'Vestiyer', 'Vestiyer');
+
+      const vAna = g('vAna'), vBench = g('vBench');
+      badge('vestiyer-govde-badge', vAna); badge('vestiyer-bench-badge', vBench);
+      const vGovdeM2 = vAna + vBench;
+      document.getElementById('v-govde-total-m2').textContent = vGovdeM2.toFixed(2);
+      const vGovdeCost = vGovdeM2 * num('v-govde-m2-price') + num('v-minder-fiyat');
+      const vKapakRes = calcDynamicGroup('vestiyerKapak');
+      const vKapakCost = vKapakRes.totalM2 * num('v-kapak-m2-price');
+      document.getElementById('v-kapak-total-m2').textContent = vKapakRes.totalM2.toFixed(2);
+      const vHardware = hw([['v-boru-metre', 'v-boru-fiyat'], ['v-kanca-adet', 'v-kanca-fiyat'],
+        ['v-surgu-adet', 'v-surgu-fiyat'], ['v-mentese-adet', 'v-mentese-fiyat'],
+        ['v-ray-adet', 'v-ray-fiyat'], ['v-kulp-adet', 'v-kulp-fiyat']]);
+      const vMatSub = vGovdeCost + vKapakCost + vHardware;
+      const vLabor = calcLabor('vestiyer', vMatSub);
+      appState.computed.vestiyer = {
+        title: '3. Vestiyer Özeti', shortName: 'Vestiyer',
+        totalM2: vGovdeM2 + vKapakRes.totalM2, matSubtotal: vMatSub, labor: vLabor, grand: vMatSub + vLabor,
+        items: [
+          { name: 'Vestiyer Gövde, Ayakkabılık & Bank', desc: `${vGovdeM2.toFixed(2)} m² + Minder/Lambri`, cost: vGovdeCost },
+          { name: `Kapaklar (${appState.vestiyerDoor} • ${appState.materials.vestiyerKapak})`, desc: `${vKapakRes.totalM2.toFixed(2)} m² (${vKapakRes.totalCount} Adet)`, cost: vKapakCost },
+          { name: 'Vestiyer Hırdavat & Aksesuar', desc: 'Askı Borusu, Kanca, Sürgü, Menteşe, Kulp', cost: vHardware }
+        ]
+      };
+
+      // ---- GARDIROP ----
+      body('gK1', 'Gardırop', 'Gardırop 1.K', num('g-k1-en'), num('g-k1-yuk'), num('g-k1-derinlik'), 1, 'tavan', GOV);
+      shelf('gK1', 'Gardırop', 'Gardırop 1.K Rafı', 'g-k1-raf', GOV);
+      if (appState.gardiropType === 'L') {
+        body('gK2', 'Gardırop', 'Gardırop 2.K', num('g-k2-en'), num('g-k2-yuk'), num('g-k2-derinlik'), 1, 'tavan', GOV);
+        shelf('gK2', 'Gardırop', 'Gardırop 2.K Rafı', 'g-k2-raf', GOV);
+      }
+      drawer('gCek', 'Gardırop', 'Gardırop İç Çekmece', 'g-cek', GOV);
+      doors('gardiropKapak', 'Gardırop', 'Gardırop');
+
+      const gK1 = g('gK1'), gK2 = g('gK2'), gCek = g('gCek');
+      badge('gardirop-k1-badge', gK1); badge('gardirop-k2-badge', gK2);
+      const gGovdeM2 = gK1 + gK2 + gCek;
+      document.getElementById('g-govde-total-m2').textContent = gGovdeM2.toFixed(2);
+      const gGovdeCost = gGovdeM2 * num('g-govde-m2-price');
+      const gKapakRes = calcDynamicGroup('gardiropKapak');
+      const gKapakCost = gKapakRes.totalM2 * num('g-kapak-m2-price');
+      document.getElementById('g-kapak-total-m2').textContent = gKapakRes.totalM2.toFixed(2);
+      const gHardware = hw([['g-surgu-adet', 'g-surgu-fiyat'], ['g-boru-metre', 'g-boru-fiyat'],
+        ['g-led-metre', 'g-led-fiyat'], ['g-mentese-adet', 'g-mentese-fiyat'],
+        ['g-ray-adet', 'g-ray-fiyat'], ['g-kulp-adet', 'g-kulp-fiyat'],
+        ['g-pantolon-adet', 'g-pantolon-fiyat']]);
+      const gMatSub = gGovdeCost + gKapakCost + gHardware;
+      const gLabor = calcLabor('gardirop', gMatSub);
+      appState.computed.gardirop = {
+        title: '4. Gardırop Özeti', shortName: 'Gardırop',
+        totalM2: gGovdeM2 + gKapakRes.totalM2, matSubtotal: gMatSub, labor: gLabor, grand: gMatSub + gLabor,
+        items: [
+          { name: `Gardırop Gövde (${appState.gardiropType} Model)`, desc: `${gGovdeM2.toFixed(2)} m² Gövde, Raf & İç Çekmece`, cost: gGovdeCost },
+          { name: `Gardırop Kapaklar (${appState.materials.gardiropKapak})`, desc: `${gKapakRes.totalM2.toFixed(2)} m² (${gKapakRes.totalCount} Adet)`, cost: gKapakCost },
+          { name: 'Gardırop Hırdavat & Aydınlatma', desc: `Sürgü, Boru, LED, Ray, Kulp (${num('g-pantolon-adet')} Pantolonluk)`, cost: gHardware }
+        ]
+      };
+
+      appState.partsByRoom = P;
+      buildWorkshopCutList();
+      updateSummaryPanel();
+    };
+
+    // ---------- Kesim listesi: aynı parça listesinden ----------
+    window.buildWorkshopCutList = function () {
+      const list = (appState.partsByRoom || []).map(x => {
+        const m2 = x.en * x.boy / 10000 * x.adet;
+        const pvcM = x.pvcEdges === 4 ? 2 * (x.en + x.boy) / 100 * x.adet
+          : x.pvcEdges === 2 ? (2 * x.en + x.boy) / 100 * x.adet : 0;
+        return { ...x, m2, pvcM };
+      });
+      appState.cutList = list;
+      const plateArea = parseFloat(document.getElementById('plate-size-select').value) || 6.6978;
+      const wf = 1 + appState.wastePercent / 100;
+      let bodyM2 = 0, doorM2 = 0, pvc = 0, pieces = 0, backM2 = 0;
+      const tb = document.getElementById('cutlist-table-body');
+      tb.innerHTML = '';
+      if (!list.length) {
+        tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Henüz ölçü girilmedi.</td></tr>';
+      }
+      list.forEach(it => {
+        if (it.category === 'door') doorM2 += it.m2; else if (it.category === 'back') backM2 += it.m2; else bodyM2 += it.m2;
+        pvc += it.pvcM; pieces += it.adet;
+        const tooLong = Math.max(it.en, it.boy) > 366 || Math.min(it.en, it.boy) > 183;
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        const cls = it.category === 'door' ? 'bg-amber-100 text-amber-900' : it.category === 'back' ? 'bg-sky-100 text-sky-900' : 'bg-slate-100 text-slate-700';
+        tr.innerHTML = `<td class="py-2 px-3 font-bold text-slate-700">${it.room}</td>
+          <td class="py-2 px-3 font-medium text-slate-900">${it.name}${tooLong ? ' <span class="text-rose-600 font-bold">⚠ Plakaya sığmaz</span>' : ''}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${cls}">${it.material}</span></td>
+          <td class="py-2 px-3 text-right font-semibold">${it.en}</td><td class="py-2 px-3 text-right font-semibold">${it.boy}</td>
+          <td class="py-2 px-3 text-center font-extrabold text-slate-900">${it.adet}</td>
+          <td class="py-2 px-3 text-right font-bold text-slate-800">${it.m2.toFixed(2)}</td>
+          <td class="py-2 px-3 text-right text-cyan-700 font-semibold">${it.pvcM.toFixed(1)}</td>`;
+        tb.appendChild(tr);
+      });
+      const bW = bodyM2 * wf, dW = doorM2 * wf;
+      const set = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+      set('badge-tab-atolye', `${pieces} Parça`);
+      set('opt-body-plates', `${bW > 0 ? Math.ceil(bW / plateArea) : 0} Plaka`);
+      set('opt-body-m2-detail', `Fire dahil: ${bW.toFixed(2)} m² • Arka panel: ${backM2.toFixed(2)} m²`);
+      set('opt-door-plates', `${dW > 0 ? Math.ceil(dW / plateArea) : 0} Plaka`);
+      set('opt-door-m2-detail', `Fire dahil: ${dW.toFixed(2)} m²`);
+      set('opt-pvc-meters', `${pvc.toFixed(1)} m`);
+      set('opt-pvc-rolls', `~${pvc > 0 ? Math.ceil(pvc / 100) : 0} Top (100m)`);
+      set('opt-total-pieces', `${pieces} Adet`);
+    };
+
+    // ---------- 5) Maliyet: bulanık, üzerine gelince göster ----------
+    function applyMask() {
+      const on = !appState.showMaterialPrices;
+      document.querySelectorAll('#active-room-breakdown .material-price-col, #summary-active-mat-total, #summary-active-labor-total')
+        .forEach(el => {
+          el.classList.remove('hidden');
+          el.classList.toggle('cost-mask', on);
+          if (!el.dataset.maskBound) { el.dataset.maskBound = 1; el.addEventListener('click', () => el.classList.toggle('revealed')); }
+        });
+      const n = document.getElementById('hidden-price-notice');
+      if (n) { n.classList.toggle('hidden', !on); const s = n.querySelector('span'); if (s) s.textContent = 'Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.'; }
+      const h = document.getElementById('visibility-hint');
+      if (h) h.textContent = on ? 'Kapalı: maliyetler bulanık, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
+    }
+    window.togglePriceVisibility = function () {
+      appState.showMaterialPrices = document.getElementById('toggle-material-prices').checked;
+      updateSummaryPanel();
+    };
+    const origSummary = window.updateSummaryPanel;
+    window.updateSummaryPanel = function () {
+      const s = appState.showMaterialPrices; appState.showMaterialPrices = true;
+      origSummary(); appState.showMaterialPrices = s; applyMask();
+    };
+
+    // Sıfırlamada varsayılan derinlikleri geri yükle
+    const origReset = window.resetAllFields;
+    window.resetAllFields = function (k) { origReset(k); applyDefaults(); calculateAll(); };
+
+    // ---------- Başlat ----------
+    function init() {
+      field('m-alt-k1-raf-boy', 'm-alt-k1-der', 'Derinlik (cm)'); field('m-alt-k1-raf-boy', 'm-alt-k1-modul', 'Modül Sayısı');
+      field('m-alt-k2-raf-boy', 'm-alt-k2-der', 'Derinlik (cm)'); field('m-alt-k2-raf-boy', 'm-alt-k2-modul', 'Modül Sayısı');
+      field('m-ust-k1-raf-boy', 'm-ust-k1-der', 'Derinlik (cm)'); field('m-ust-k1-raf-boy', 'm-ust-k1-modul', 'Modül Sayısı');
+      field('m-ust-k2-raf-boy', 'm-ust-k2-der', 'Derinlik (cm)'); field('m-ust-k2-raf-boy', 'm-ust-k2-modul', 'Modül Sayısı');
+      field('b-ust-raf-boy', 'b-ust-der', 'Dolap Derinlik (cm)');
+      const t = document.getElementById('toggle-material-prices');
+      if (t) { t.checked = false; appState.showMaterialPrices = false; }
+      calculateAll();
+    }
+    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
+    else init();
+  })();
+  </script>
+</body>
+</html>
+
+ 
