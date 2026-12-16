@@ -11,25 +11,15 @@
       body { background: #fff !important; }
       .print-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
-    .cost-mask {
-      color: transparent !important;
-      background-color: #e2e8f0;
-      border-radius: 6px;
-      padding: 1px 6px;
-      transition: background-color .15s, color .15s;
-      cursor: pointer;
-      user-select: none;
+    body.customer-mode .detail-cost-item {
+      display: none !important;
     }
-    .cost-mask:hover,
-    .cost-mask.revealed {
-      color: inherit !important;
-      background-color: transparent;
-      padding: 0;
-      user-select: auto;
+    body.customer-mode .transparent-only {
+      display: none !important;
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen">
+<body class="bg-slate-100 text-slate-900 min-h-screen customer-mode">
   <div class="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
     <!-- Üst Başlık ve Proje / Hafıza Barı -->
     <header class="bg-slate-900 text-white rounded-2xl p-5 shadow-lg no-print">
@@ -42,6 +32,19 @@
             Mutfak, Banyo, Vestiyer, Gardırop • KDV & Proforma Fatura • Atölye Kesim Listesi & Plaka/PVC Hesabı
           </p>
         </div>
+
+        <!-- İki Mod Anahtarı -->
+        <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700 self-start lg:self-auto">
+          <button type="button" id="btn-mode-customer" onclick="setAppMode('customer')"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition">
+            Müşteri Modu
+          </button>
+          <button type="button" id="btn-mode-account" onclick="setAppMode('account')"
+            class="px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+            Hesap Modu
+          </button>
+        </div>
+
         <div class="flex flex-wrap items-center gap-2">
           <input id="project-name-input" type="text" placeholder="Müşteri / Proje Adı"
             class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-400 outline-none" />
@@ -193,7 +196,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 detail-cost-item">
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Alt Dolap m² Birim Fiyatı (₺)</label>
                 <input id="m-alt-m2-price" type="number" min="0" step="10" value="2200" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" /></div>
             </div>
@@ -254,7 +257,7 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 detail-cost-item">
               <div><label class="block text-xs font-bold text-slate-700 mb-1">Üst Dolap m² Birim Fiyatı (₺)</label>
                 <input id="m-ust-m2-price" type="number" min="0" step="10" value="2100" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold" /></div>
             </div>
@@ -280,7 +283,7 @@
             <div id="rows-mutfakKapak" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
               <span>Toplam Kapak: <strong id="m-kapak-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 detail-cost-item">
                 <label class="font-semibold text-slate-700">Kapak m² Fiyatı (₺):</label>
                 <input id="m-kapak-m2-price" type="number" min="0" step="10" value="2800" oninput="calculateAll()"
                   class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
@@ -307,7 +310,7 @@
             <div id="rows-mutfakTezgah" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-xs">
               <span>Toplam Tezgah: <strong id="m-tezgah-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 detail-cost-item">
                 <label class="font-semibold text-slate-700">Tezgah m² Fiyatı (₺):</label>
                 <input id="m-tezgah-m2-price" type="number" min="0" step="10" value="4500" oninput="calculateAll()"
                   class="w-32 px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold" />
@@ -376,7 +379,7 @@
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
               <span>Toplam Gövde: <strong id="b-govde-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2"><label class="font-semibold">Gövde m² Fiyatı (₺):</label>
+              <div class="flex items-center gap-2 detail-cost-item"><label class="font-semibold">Gövde m² Fiyatı (₺):</label>
                 <input id="b-govde-m2-price" type="number" value="2300" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
             </div>
           </div>
@@ -394,7 +397,7 @@
             <div id="rows-banyoKapak" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
               <span>Kapak: <strong id="b-kapak-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+              <div class="flex items-center gap-2 detail-cost-item"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
                 <input id="b-kapak-m2-price" type="number" value="2900" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
             </div>
           </div>
@@ -409,8 +412,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div><label class="block mb-1">Tezgah En (cm)</label><input id="b-tez-en" type="number" value="105" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block mb-1">Tezgah Boy (cm)</label><input id="b-tez-boy" type="number" value="50" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block mb-1">Tezgah m² Fiyatı (₺)</label><input id="b-tez-m2-price" type="number" value="3800" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block mb-1">Lavabo Bedeli (₺)</label><input id="b-lavabo-fixed" type="number" value="2500" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block mb-1">Tezgah m² Fiyatı (₺)</label><input id="b-tez-m2-price" type="number" value="3800" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block mb-1">Lavabo Bedeli (₺)</label><input id="b-lavabo-fixed" type="number" value="2500" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
             </div>
           </div>
 
@@ -456,8 +459,8 @@
               <div><label class="block mb-1">Bank Boy (cm)</label><input id="v-bank-boy" type="number" value="40" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block mb-1">Lambri En (cm)</label><input id="v-lambri-en" type="number" value="90" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block mb-1">Lambri Yük. (cm)</label><input id="v-lambri-yuk" type="number" value="120" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block mb-1">Minder Bedeli (₺)</label><input id="v-minder-fiyat" type="number" value="1200" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="v-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block mb-1">Minder Bedeli (₺)</label><input id="v-minder-fiyat" type="number" value="1200" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="v-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
             </div>
             <div class="text-xs">Toplam Gövde: <strong id="v-govde-total-m2">0.00</strong> m²</div>
           </div>
@@ -475,7 +478,7 @@
             <div id="rows-vestiyerKapak" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
               <span>Kapak: <strong id="v-kapak-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+              <div class="flex items-center gap-2 detail-cost-item"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
                 <input id="v-kapak-m2-price" type="number" value="2600" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
             </div>
           </div>
@@ -533,7 +536,7 @@
               <div><label class="block mb-1">İç Çekmece Adet</label><input id="g-cek-adet" type="number" value="3" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block mb-1">Çekmece En (cm)</label><input id="g-cek-en" type="number" value="70" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block mb-1">Çekmece Yük. (cm)</label><input id="g-cek-yuk" type="number" value="18" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="g-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block mb-1">Gövde m² Fiyatı (₺)</label><input id="g-govde-m2-price" type="number" value="2150" oninput="calculateAll()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
             </div>
             <div class="text-xs">Toplam Gövde: <strong id="g-govde-total-m2">0.00</strong> m²</div>
           </div>
@@ -551,7 +554,7 @@
             <div id="rows-gardiropKapak" class="space-y-2"></div>
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
               <span>Kapak: <strong id="g-kapak-total-m2">0.00</strong> m²</span>
-              <div class="flex items-center gap-2"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
+              <div class="flex items-center gap-2 detail-cost-item"><label class="font-semibold">Kapak m² Fiyatı (₺):</label>
                 <input id="g-kapak-m2-price" type="number" value="2700" oninput="calculateAll()" class="w-32 px-3 py-1.5 rounded-xl border bg-white text-sm font-semibold" /></div>
             </div>
           </div>
@@ -636,18 +639,14 @@
             </span>
           </div>
 
-          <!-- Aktif Oda Kalemleri -->
-          <div id="active-room-breakdown" class="space-y-2 text-xs"></div>
+          <!-- Aktif Oda Kalemleri (Sadece Hesap Modunda) -->
+          <div id="active-room-breakdown" class="space-y-2 text-xs transparent-only"></div>
 
-          <div id="hidden-price-notice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-            <span>Müşteri modu: maliyetler düz fon renginde gizli. Fare üzerine gelince (telefonda dokununca) görünür.</span>
-          </div>
-
-          <!-- Aktif Oda İşçilik -->
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <!-- Aktif Oda İşçilik (Sadece Hesap Modunda) -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs transparent-only">
             <div class="flex items-center justify-between font-bold text-slate-800">
               <span>Aktif Oda İşçilik</span>
-              <span id="summary-active-labor-total" class="material-price-col">0,00 ₺</span>
+              <span id="summary-active-labor-total">0,00 ₺</span>
             </div>
             <div class="flex items-center gap-2">
               <select id="labor-mode-select" onchange="setLaborMode(this.value)" class="px-2 py-1.5 rounded-lg border bg-white text-xs font-semibold">
@@ -662,10 +661,6 @@
           <!-- Aktif Oda Toplamları -->
           <div class="space-y-1.5 pt-2 border-t text-xs">
             <div class="flex justify-between">
-              <span class="text-slate-600">Malzeme Ara Toplam:</span>
-              <strong id="summary-active-mat-total" class="material-price-col">0,00 ₺</strong>
-            </div>
-            <div class="flex justify-between">
               <span class="text-slate-600">KDV Hariç Oda Toplamı:</span>
               <strong id="summary-active-net">0,00 ₺</strong>
             </div>
@@ -679,7 +674,7 @@
             </div>
           </div>
 
-          <!-- KDV ve Görünüm Ayarları -->
+          <!-- KDV Ayarları -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs no-print">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-700">KDV Oranı:</span>
@@ -693,11 +688,6 @@
               <input id="vat-inclusive-checkbox" type="checkbox" onchange="updateVatSettings()" />
               <span>Girilen fiyatlar KDV dahil</span>
             </label>
-            <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-700">
-              <input id="toggle-material-prices" type="checkbox" onchange="togglePriceVisibility()" />
-              <span>Malzeme Fiyatlarını Sabit Göster</span>
-            </label>
-            <div id="visibility-hint" class="text-[11px] text-slate-500"></div>
           </div>
 
           <!-- Tüm Odalar / Proje Genel Toplam -->
@@ -746,6 +736,7 @@
     const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v1';
 
     const appState = {
+      mode: 'customer', // 'customer' | 'account'
       activeTab: 'mutfak',
       mutfakAltType: 'Duz',
       mutfakUstType: 'Duz',
@@ -753,7 +744,6 @@
       vestiyerDoor: 'Menteşeli',
       gardiropType: 'Düz',
       wastePercent: 10,
-      showMaterialPrices: false,
       vatRate: 20,
       vatInclusive: false,
       materials: {
@@ -835,6 +825,25 @@
       }) + ' ₺';
     }
 
+    window.setAppMode = function (mode) {
+      appState.mode = mode === 'account' ? 'account' : 'customer';
+      const isAccount = appState.mode === 'account';
+      document.body.classList.toggle('customer-mode', !isAccount);
+
+      const btnCustomer = document.getElementById('btn-mode-customer');
+      const btnAccount = document.getElementById('btn-mode-account');
+      if (btnCustomer && btnAccount) {
+        if (isAccount) {
+          btnAccount.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition';
+          btnCustomer.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        } else {
+          btnCustomer.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950 transition';
+          btnAccount.className = 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        }
+      }
+      updateSummaryPanel();
+    };
+
     function renderHardwareInputs() {
       Object.entries(HW_CONFIG).forEach(([room, items]) => {
         const container = document.getElementById(`${room}-hw-grid`);
@@ -846,9 +855,11 @@
               <div class="font-semibold text-slate-700">${aLbl}</div>
               <input id="${aId}" type="number" min="0" value="${aDef}" oninput="calculateAll()"
                 class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-sm" />
-              <div class="text-[11px] text-slate-500">${fLbl}</div>
-              <input id="${fId}" type="number" min="0" value="${fDef}" oninput="calculateAll()"
-                class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+              <div class="detail-cost-item space-y-1">
+                <div class="text-[11px] text-slate-500">${fLbl}</div>
+                <input id="${fId}" type="number" min="0" value="${fDef}" oninput="calculateAll()"
+                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold" />
+              </div>
             </div>
           `);
         });
@@ -1005,17 +1016,16 @@
       breakdown.innerHTML = '';
       cur.items.forEach(item => {
         breakdown.insertAdjacentHTML('beforeend', `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-slate-200">
             <div>
               <div class="font-bold text-slate-800">${item.name}</div>
               <div class="text-[11px] text-slate-500">${item.desc}</div>
             </div>
-            <div class="font-bold text-slate-900 material-price-col">${formatTL(item.cost)}</div>
+            <div class="font-bold text-slate-900">${formatTL(item.cost)}</div>
           </div>
         `);
       });
 
-      document.getElementById('summary-active-mat-total').textContent = formatTL(cur.matSubtotal);
       document.getElementById('summary-active-labor-total').textContent = formatTL(cur.labor);
 
       const curVat = splitVat(cur.grand);
@@ -1490,41 +1500,6 @@
       set('opt-total-pieces', `${pieces} Adet`);
     };
 
-    function applyMask() {
-      const on = !appState.showMaterialPrices;
-      document.querySelectorAll('#active-room-breakdown .material-price-col, #summary-active-mat-total, #summary-active-labor-total')
-        .forEach(el => {
-          el.classList.remove('hidden');
-          el.classList.toggle('cost-mask', on);
-          if (!el.dataset.maskBound) {
-            el.dataset.maskBound = 1;
-            el.addEventListener('click', () => el.classList.toggle('revealed'));
-          }
-        });
-      const n = document.getElementById('hidden-price-notice');
-      if (n) {
-        n.classList.toggle('hidden', !on);
-        const s = n.querySelector('span');
-        if (s) s.textContent = 'Müşteri modu: maliyetler düz fon renginde gizli. Fare üzerine gelince (telefonda dokununca) görünür.';
-      }
-      const h = document.getElementById('visibility-hint');
-      if (h) h.textContent = on ? 'Kapalı: maliyetler düz fon renginde, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
-    }
-
-    window.togglePriceVisibility = function () {
-      appState.showMaterialPrices = document.getElementById('toggle-material-prices').checked;
-      updateSummaryPanel();
-    };
-
-    const origSummary = window.updateSummaryPanel;
-    window.updateSummaryPanel = function () {
-      const s = appState.showMaterialPrices;
-      appState.showMaterialPrices = true;
-      origSummary();
-      appState.showMaterialPrices = s;
-      applyMask();
-    };
-
     const origReset = window.resetAllFields;
     window.resetAllFields = function (k) {
       origReset(k);
@@ -1542,11 +1517,7 @@
       field('m-ust-k2-raf-boy', 'm-ust-k2-der', 'Derinlik (cm)');
       field('m-ust-k2-raf-boy', 'm-ust-k2-modul', 'Modül Sayısı');
       field('b-ust-raf-boy', 'b-ust-der', 'Dolap Derinlik (cm)');
-      const t = document.getElementById('toggle-material-prices');
-      if (t) {
-        t.checked = false;
-        appState.showMaterialPrices = false;
-      }
+      setAppMode('customer');
       calculateAll();
     }
 
