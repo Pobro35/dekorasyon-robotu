@@ -29,7 +29,7 @@
             Dekorasyon m² Fiyatlandırma, 2D/3D & Atölye Robotu
           </h1>
           <p class="text-xs md:text-sm text-slate-300 mt-1">
-            Müşteri & Hesap Modu • Parametrik Özel Dolap • Detaylı 2D/3D Cephe • Hırdavat Satın Alma
+            Müşteri & Hesap Modu • 3 Paket Teklif • Onaylı Projeler, Taksit & Sabit Gider Defteri
           </p>
         </div>
 
@@ -74,32 +74,36 @@
 
       <nav class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-800">
         <button type="button" onclick="switchTab('mutfak')" id="tab-mutfak"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
-          1. Mutfak Dolabı <span id="badge-tab-mutfak" class="ml-1 opacity-80">0.00 m²</span>
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+          1. Mutfak <span id="badge-tab-mutfak" class="ml-1 opacity-80">0.00 m²</span>
         </button>
         <button type="button" onclick="switchTab('banyo')" id="tab-banyo"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
-          2. Banyo Dolabı <span id="badge-tab-banyo" class="ml-1 opacity-80">0.00 m²</span>
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          2. Banyo <span id="badge-tab-banyo" class="ml-1 opacity-80">0.00 m²</span>
         </button>
         <button type="button" onclick="switchTab('vestiyer')" id="tab-vestiyer"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
           3. Vestiyer <span id="badge-tab-vestiyer" class="ml-1 opacity-80">0.00 m²</span>
         </button>
         <button type="button" onclick="switchTab('gardirop')" id="tab-gardirop"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
           4. Gardırop <span id="badge-tab-gardirop" class="ml-1 opacity-80">0.00 m²</span>
         </button>
         <button type="button" onclick="switchTab('ozel')" id="tab-ozel"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">
           5. Özel Kalemler <span id="badge-tab-ozel" class="ml-1 opacity-80">0 Kalem</span>
         </button>
         <button type="button" onclick="switchTab('atolye')" id="tab-atolye"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 hover:bg-slate-700">
           6. Atölye & Kesim <span id="badge-tab-atolye" class="ml-1">0 Parça</span>
         </button>
         <button type="button" onclick="switchTab('belge')" id="tab-belge"
-          class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-emerald-300 hover:bg-slate-700">
           7. Proforma & Sözleşme
+        </button>
+        <button type="button" onclick="switchTab('defter')" id="tab-defter"
+          class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-cyan-300 hover:bg-slate-700">
+          8. Teklif, Proje & Gider <span id="badge-tab-defter" class="ml-1">0 Kayıt</span>
         </button>
       </nav>
     </header>
@@ -209,7 +213,6 @@
             </div>
           </div>
 
-          <!-- Üst Dolap -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-slate-800">Üst Dolap</h3>
@@ -276,11 +279,7 @@
               <div class="flex items-center gap-2">
                 <select id="mat-mutfakKapak" onchange="setGroupMaterial('mutfakKapak', this.value)"
                   class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                  <option value="MDF">MDF</option>
-                  <option value="Balon">Balon</option>
-                  <option value="Lake">Lake</option>
-                  <option value="High Gloss">High Gloss</option>
-                  <option value="Akrilik">Akrilik</option>
+                  <option value="MDF">MDF</option><option value="Balon">Balon</option><option value="Lake">Lake</option><option value="High Gloss">High Gloss</option><option value="Akrilik">Akrilik</option>
                 </select>
                 <button type="button" onclick="addDynamicRow('mutfakKapak')"
                   class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Kapak Satırı</button>
@@ -303,10 +302,7 @@
               <div class="flex items-center gap-2">
                 <select id="mat-mutfakTezgah" onchange="setGroupMaterial('mutfakTezgah', this.value)"
                   class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                  <option value="Granit">Granit</option>
-                  <option value="Mermerit">Mermerit</option>
-                  <option value="Melamin">Melamin</option>
-                  <option value="Çimstone">Çimstone</option>
+                  <option value="Granit">Granit</option><option value="Mermerit">Mermerit</option><option value="Melamin">Melamin</option><option value="Çimstone">Çimstone</option>
                 </select>
                 <button type="button" onclick="addDynamicRow('mutfakTezgah')"
                   class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Tezgah Satırı</button>
@@ -348,9 +344,7 @@
               <h3 class="font-bold text-sm text-slate-800">Alt Lavabo & Üst Dolap / Ayna</h3>
               <select id="mat-banyoGovde" onchange="setGroupMaterial('banyoGovde', this.value)"
                 class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold">
-                <option value="MDFLAM">MDFLAM</option>
-                <option value="Lake">Lake</option>
-                <option value="PVC">PVC</option>
+                <option value="MDFLAM">MDFLAM</option><option value="Lake">Lake</option><option value="PVC">PVC</option>
               </select>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -750,6 +744,156 @@
           <div id="document-preview-content" class="space-y-5 text-xs text-slate-800"></div>
         </section>
 
+        <!-- 8. TEKLİF, ONAYLI PROJE & SABİT GİDER DEFTERİ -->
+        <section id="panel-defter" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">8. Teklif, Onaylı Proje & Sabit Gider Defteri</h2>
+              <p class="text-xs text-slate-500">Teklifleri kaydedin, onaylanan projeleri takip edin; kapora, taksit ve sabit giderleri yönetin.</p>
+            </div>
+          </div>
+
+          <!-- Finansal Özet Kartları -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-emerald-800 font-semibold">Onaylı Projeler Toplamı</div>
+              <div id="ledger-approved-total" class="text-base font-extrabold text-emerald-950 mt-1">0,00 ₺</div>
+              <div id="ledger-approved-count" class="text-[11px] text-emerald-700 mt-0.5">0 Onaylı Proje</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-indigo-800 font-semibold">Tahsil Edilen (Kapora + Ödemeler)</div>
+              <div id="ledger-collected-total" class="text-base font-extrabold text-indigo-950 mt-1">0,00 ₺</div>
+              <div id="ledger-receivable-total" class="text-[11px] text-indigo-700 mt-0.5">Kalan Alacak: 0,00 ₺</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 detail-cost-item">
+              <div class="text-rose-800 font-semibold">Sabit & Cari Giderler</div>
+              <div id="ledger-expenses-total" class="text-base font-extrabold text-rose-950 mt-1">0,00 ₺</div>
+              <div id="ledger-unpaid-expenses" class="text-[11px] text-rose-700 mt-0.5">Bekleyen: 0,00 ₺</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-900 text-white detail-cost-item">
+              <div class="text-slate-300 font-semibold">Tahsilat - Gider Farkı</div>
+              <div id="ledger-net-cashflow" class="text-base font-extrabold text-emerald-400 mt-1">0,00 ₺</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">Kasa / Nakit Dengesi</div>
+            </div>
+          </div>
+
+          <!-- Aktif Hesaplamadan Teklif / Proje Kaydetme Formu -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-800">Mevcut Hesaplamayı Teklif / Proje Olarak Kaydet</h3>
+              <button type="button" onclick="addLedgerRecordFromCurrent()"
+                class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
+                + Kayda Ekle
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+              <div><label class="block font-semibold mb-1">Müşteri / Proje Adı</label>
+                <input id="rec-client-name" type="text" placeholder="Örn: Ahmet Yılmaz Mutfak" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Durum</label>
+                <select id="rec-status" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-semibold">
+                  <option value="Teklif">Teklif Aşamasında</option>
+                  <option value="Onaylandı">Onaylandı (Proje)</option>
+                  <option value="Tamamlandı">Tamamlandı</option>
+                </select></div>
+              <div><label class="block font-semibold mb-1">Toplam Tutar (₺)</label>
+                <input id="rec-total-amount" type="number" min="0" step="10" oninput="syncRecAmountPreview()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold" /></div>
+              <div><label class="block font-semibold mb-1">Alınan Kapora (₺)</label>
+                <input id="rec-deposit" type="number" min="0" step="10" value="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Taksit Sayısı</label>
+                <input id="rec-installments" type="number" min="1" max="36" value="1" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            </div>
+          </div>
+
+          <!-- Kayıtlı Teklifler ve Onaylanmış Projeler Tablosu -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-slate-800">Teklifler & Onaylanmış Projeler (Kapora, Taksit, Kalan Ödeme)</h3>
+            <div class="overflow-x-auto border rounded-xl">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-900 text-white">
+                  <tr>
+                    <th class="py-2.5 px-3">Müşteri / Proje</th>
+                    <th class="py-2.5 px-3">Durum</th>
+                    <th class="py-2.5 px-3 text-right">Toplam</th>
+                    <th class="py-2.5 px-3 text-right">Alınan Kapora</th>
+                    <th class="py-2.5 px-3 text-center">Taksit</th>
+                    <th class="py-2.5 px-3 text-right">Kalan Ödeme</th>
+                    <th class="py-2.5 px-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-projects-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sabit & Cari Giderler Bölümü (Hesap Modu) -->
+          <div class="p-4 rounded-xl bg-rose-50/40 border border-rose-200 space-y-4 detail-cost-item">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-rose-950">Sabit & Cari Giderler (Kira, SGK, Hırdavatçı Borcu, Muhasebe vb.)</h3>
+                <p class="text-[11px] text-rose-800">Aylık sabit giderleri ve tedarikçi/hırdavatçı borçlarını kayıt altında tutun.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
+              <div><label class="block font-semibold mb-1">Kategori</label>
+                <select id="exp-category" class="w-full px-2.5 py-2 rounded-xl border bg-white text-xs font-semibold">
+                  <option value="Kira">Kira</option>
+                  <option value="SGK">SGK Ödemesi</option>
+                  <option value="Hırdavatçı Borcu">Hırdavatçı Borcu</option>
+                  <option value="Muhasebe">Muhasebe / Mali Müşavir</option>
+                  <option value="Vergi / Harç">Vergi / Harç</option>
+                  <option value="Elektrik / Su / Yakıt">Elektrik / Su / Yakıt</option>
+                  <option value="Diğer">Diğer</option>
+                </select></div>
+              <div class="lg:col-span-2"><label class="block font-semibold mb-1">Açıklama / Firma</label>
+                <input id="exp-desc" type="text" placeholder="Örn: Atölye kirası / Yılmaz Hırdavat" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Tutar (₺)</label>
+                <input id="exp-amount" type="number" min="0" step="10" placeholder="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold" /></div>
+              <div><label class="block font-semibold mb-1">Durum</label>
+                <select id="exp-status" class="w-full px-2.5 py-2 rounded-xl border bg-white text-xs font-semibold">
+                  <option value="Ödendi">Ödendi</option>
+                  <option value="Bekliyor">Bekliyor</option>
+                </select></div>
+              <div class="flex items-end">
+                <button type="button" onclick="addExpenseRecord()"
+                  class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold">
+                  + Gider Ekle
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto border border-rose-200 rounded-xl bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-rose-900 text-white">
+                  <tr>
+                    <th class="py-2 px-3">Kategori</th>
+                    <th class="py-2 px-3">Açıklama</th>
+                    <th class="py-2 px-3">Tarih</th>
+                    <th class="py-2 px-3">Durum</th>
+                    <th class="py-2 px-3 text-right">Tutar</th>
+                    <th class="py-2 px-3 text-right">İşlem</th>
+                  </tr>
+                </thead>
+                <tbody id="ledger-expenses-tbody" class="divide-y divide-rose-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 PAKET TEKLİF KARŞILAŞTIRMA KARTI -->
+        <section id="three-tier-packages-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">3 Paket Teklif Karşılaştırması</h2>
+              <p class="text-[11px] text-slate-500">Mevcut ölçülere göre Ekonomik, Standart ve Lüks alternatif paketleri karşılaştırın.</p>
+            </div>
+            <span id="active-package-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
+              Aktif Paket: Standart
+            </span>
+          </div>
+          <div id="three-tier-packages-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs"></div>
+        </section>
+
         <!-- NETLEŞTİRİLMİŞ 2D ÖLÇEKLİ CEPHE & 3D DOLAP GÖRSELLEŞTİRME KARTI -->
         <section id="visual-2d-3d-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
@@ -770,7 +914,6 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- 2D SVG Cephe Çizimi -->
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-slate-700">
                 <span>2D Teknik Cephe Görünümü</span>
@@ -784,7 +927,6 @@
               </div>
             </div>
 
-            <!-- 3D Canvas Çizimi -->
             <div class="p-3 rounded-xl bg-slate-900 text-white space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-slate-200">
                 <span>3D Kapaklı & Raflı Görünüm</span>
@@ -935,6 +1077,7 @@
     const STORAGE_KEY_PROJECTS = 'dekorasyon_robot_projeler_v3';
     const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v3';
     const STORAGE_KEY_PIN = 'dekorasyon_robot_hesap_pin_v1';
+    const STORAGE_KEY_LEDGER = 'dekorasyon_robot_defter_v1';
 
     const MATERIAL_PRICE_PRESETS = {
       kapak: {
@@ -950,6 +1093,7 @@
       mode: 'customer',
       docType: 'proforma',
       activeTab: 'mutfak',
+      selectedPackage: 'Standart',
       mutfakAltType: 'Duz',
       mutfakUstType: 'Duz',
       banyoMount: 'Duvara Asma',
@@ -984,6 +1128,26 @@
         banyo: { mode: 'fixed', value: 6000 },
         vestiyer: { mode: 'fixed', value: 5000 },
         gardirop: { mode: 'fixed', value: 7000 }
+      },
+      ledger: {
+        records: [
+          {
+            id: 101,
+            clientName: 'Örnek Müşteri - Mutfak & Vestiyer',
+            status: 'Onaylandı',
+            totalAmount: 95000,
+            deposit: 35000,
+            paidExtra: 10000,
+            installments: 4,
+            date: new Date().toLocaleDateString('tr-TR')
+          }
+        ],
+        expenses: [
+          { id: 201, category: 'Kira', desc: 'Atölye Aylık Kira', amount: 18000, status: 'Ödendi', date: new Date().toLocaleDateString('tr-TR') },
+          { id: 202, category: 'SGK', desc: 'Personel SGK Primleri', amount: 9500, status: 'Bekliyor', date: new Date().toLocaleDateString('tr-TR') },
+          { id: 203, category: 'Hırdavatçı Borcu', desc: 'Menteşe, Ray & Kulp Cari', amount: 12400, status: 'Bekliyor', date: new Date().toLocaleDateString('tr-TR') },
+          { id: 204, category: 'Muhasebe', desc: 'Aylık Mali Müşavir Ücreti', amount: 3200, status: 'Ödendi', date: new Date().toLocaleDateString('tr-TR') }
+        ]
       },
       computed: {},
       partsByRoom: [],
@@ -1042,6 +1206,288 @@
         maximumFractionDigits: 2
       }) + ' ₺';
     }
+
+    function persistLedger() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LEDGER, JSON.stringify(appState.ledger));
+      } catch (_) {}
+    }
+
+    function loadLedger() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_LEDGER);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.records) && Array.isArray(parsed.expenses)) {
+            appState.ledger = parsed;
+          }
+        }
+      } catch (_) {}
+    }
+
+    window.syncRecAmountPreview = function () {};
+
+    window.addLedgerRecordFromCurrent = function () {
+      const totals = getProjectTotals();
+      const inputName = (document.getElementById('rec-client-name')?.value || '').trim();
+      const projHeaderName = (document.getElementById('project-name-input')?.value || '').trim();
+      const clientName = inputName || projHeaderName || 'İsimsiz Proje';
+      const status = document.getElementById('rec-status')?.value || 'Teklif';
+      const customAmt = num('rec-total-amount');
+      const totalAmount = customAmt > 0 ? customAmt : Math.round(totals.gross * 100) / 100;
+      const deposit = num('rec-deposit');
+      const installments = Math.max(1, Math.round(num('rec-installments') || 1));
+
+      appState.ledger.records.unshift({
+        id: Date.now(),
+        clientName,
+        status,
+        totalAmount,
+        deposit,
+        paidExtra: 0,
+        installments,
+        date: new Date().toLocaleDateString('tr-TR')
+      });
+      document.getElementById('rec-client-name').value = '';
+      document.getElementById('rec-deposit').value = '0';
+      document.getElementById('rec-total-amount').value = '';
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.cycleRecordStatus = function (id) {
+      const order = ['Teklif', 'Onaylandı', 'Tamamlandı'];
+      const rec = appState.ledger.records.find(r => r.id === id);
+      if (!rec) return;
+      const idx = order.indexOf(rec.status);
+      rec.status = order[(idx + 1) % order.length];
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.addPaymentToRecord = function (id) {
+      const rec = appState.ledger.records.find(r => r.id === id);
+      if (!rec) return;
+      const paidSoFar = numVal(rec.deposit) + numVal(rec.paidExtra);
+      const rem = Math.max(0, numVal(rec.totalAmount) - paidSoFar);
+      const raw = prompt(`"${rec.clientName}" için tahsilat tutarı girin (Kalan: ${formatTL(rem)}):`, rem > 0 ? String(rem) : '0');
+      if (raw === null) return;
+      const addVal = numVal(raw);
+      if (addVal <= 0) return;
+      rec.paidExtra = numVal(rec.paidExtra) + addVal;
+      if (rec.status === 'Teklif') rec.status = 'Onaylandı';
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.deleteLedgerRecord = function (id) {
+      appState.ledger.records = appState.ledger.records.filter(r => r.id !== id);
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.addExpenseRecord = function () {
+      const category = document.getElementById('exp-category')?.value || 'Diğer';
+      const desc = (document.getElementById('exp-desc')?.value || category).trim();
+      const amount = num('exp-amount');
+      const status = document.getElementById('exp-status')?.value || 'Ödendi';
+      if (amount <= 0) {
+        alert('Lütfen geçerli bir gider tutarı girin.');
+        return;
+      }
+      appState.ledger.expenses.unshift({
+        id: Date.now(),
+        category,
+        desc,
+        amount,
+        status,
+        date: new Date().toLocaleDateString('tr-TR')
+      });
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-amount').value = '';
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.toggleExpenseStatus = function (id) {
+      const exp = appState.ledger.expenses.find(e => e.id === id);
+      if (!exp) return;
+      exp.status = exp.status === 'Ödendi' ? 'Bekliyor' : 'Ödendi';
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.deleteExpenseRecord = function (id) {
+      appState.ledger.expenses = appState.ledger.expenses.filter(e => e.id !== id);
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    function renderLedgerUI() {
+      const badge = document.getElementById('badge-tab-defter');
+      if (badge) badge.textContent = `${appState.ledger.records.length} Kayıt`;
+
+      const approvedRecs = appState.ledger.records.filter(r => r.status === 'Onaylandı' || r.status === 'Tamamlandı');
+      const approvedTotal = approvedRecs.reduce((s, r) => s + numVal(r.totalAmount), 0);
+      const collectedTotal = approvedRecs.reduce((s, r) => s + numVal(r.deposit) + numVal(r.paidExtra), 0);
+      const receivableTotal = Math.max(0, approvedTotal - collectedTotal);
+
+      const expensesTotal = appState.ledger.expenses.reduce((s, e) => s + numVal(e.amount), 0);
+      const unpaidExpenses = appState.ledger.expenses
+        .filter(e => e.status !== 'Ödendi')
+        .reduce((s, e) => s + numVal(e.amount), 0);
+      const netCashflow = collectedTotal - expensesTotal;
+
+      const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+      set('ledger-approved-total', formatTL(approvedTotal));
+      set('ledger-approved-count', `${approvedRecs.length} Onaylı / Tamamlanan Proje`);
+      set('ledger-collected-total', formatTL(collectedTotal));
+      set('ledger-receivable-total', `Kalan Alacak: ${formatTL(receivableTotal)}`);
+      set('ledger-expenses-total', formatTL(expensesTotal));
+      set('ledger-unpaid-expenses', `Bekleyen: ${formatTL(unpaidExpenses)}`);
+      set('ledger-net-cashflow', formatTL(netCashflow));
+
+      const pBody = document.getElementById('ledger-projects-tbody');
+      if (pBody) {
+        pBody.innerHTML = appState.ledger.records.length
+          ? appState.ledger.records.map(r => {
+              const paid = numVal(r.deposit) + numVal(r.paidExtra);
+              const rem = Math.max(0, numVal(r.totalAmount) - paid);
+              const perInst = r.installments > 1 ? rem / r.installments : rem;
+              const statusStyle = r.status === 'Onaylandı'
+                ? 'bg-emerald-100 text-emerald-900'
+                : r.status === 'Tamamlandı'
+                  ? 'bg-indigo-100 text-indigo-900'
+                  : 'bg-amber-100 text-amber-900';
+              return `<tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-slate-900">${r.clientName}</div>
+                  <div class="text-[10px] text-slate-400">${r.date}</div>
+                </td>
+                <td class="py-2.5 px-3">
+                  <button type="button" onclick="cycleRecordStatus(${r.id})" title="Durumu değiştirmek için tıklayın"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${statusStyle}">${r.status}</button>
+                </td>
+                <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatTL(r.totalAmount)}</td>
+                <td class="py-2.5 px-3 text-right text-emerald-700 font-semibold">${formatTL(paid)}</td>
+                <td class="py-2.5 px-3 text-center">
+                  <div class="font-bold text-slate-800">${r.installments} Taksit</div>
+                  ${rem > 0 && r.installments > 1 ? `<div class="text-[10px] text-slate-500">~${formatTL(perInst)}/taksit</div>` : ''}
+                </td>
+                <td class="py-2.5 px-3 text-right font-extrabold ${rem > 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatTL(rem)}</td>
+                <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
+                  <button type="button" onclick="addPaymentToRecord(${r.id})"
+                    class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">+ Tahsilat</button>
+                  <button type="button" onclick="deleteLedgerRecord(${r.id})"
+                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Sil</button>
+                </td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="7" class="py-4 text-center text-slate-400">Henüz teklif veya proje kaydı yok.</td></tr>';
+      }
+
+      const eBody = document.getElementById('ledger-expenses-tbody');
+      if (eBody) {
+        eBody.innerHTML = appState.ledger.expenses.length
+          ? appState.ledger.expenses.map(e => {
+              const stCls = e.status === 'Ödendi' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
+              return `<tr class="hover:bg-rose-50/40">
+                <td class="py-2 px-3 font-bold text-slate-800">${e.category}</td>
+                <td class="py-2 px-3 text-slate-700">${e.desc}</td>
+                <td class="py-2 px-3 text-slate-500">${e.date}</td>
+                <td class="py-2 px-3">
+                  <button type="button" onclick="toggleExpenseStatus(${e.id})"
+                    class="px-2 py-0.5 rounded text-[11px] font-bold ${stCls}">${e.status}</button>
+                </td>
+                <td class="py-2 px-3 text-right font-bold text-slate-900">${formatTL(e.amount)}</td>
+                <td class="py-2 px-3 text-right">
+                  <button type="button" onclick="deleteExpenseRecord(${e.id})"
+                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Sil</button>
+                </td>
+              </tr>`;
+            }).join('')
+          : '<tr><td colspan="6" class="py-4 text-center text-slate-400">Gider kaydı bulunmuyor.</td></tr>';
+      }
+    }
+
+    function renderThreeTierPackages() {
+      const grid = document.getElementById('three-tier-packages-grid');
+      const badge = document.getElementById('active-package-badge');
+      if (!grid) return;
+
+      const baseTotals = getProjectTotals();
+      const baseGross = baseTotals.gross;
+
+      const tiers = [
+        {
+          key: 'Ekonomik',
+          title: 'Ekonomik Paket',
+          subtitle: 'Bütçe dostu gövde & kapak seçimi',
+          factor: 0.86,
+          features: ['Standart gövde & kapak', 'Temel menteşe/ray donanımı', 'Montaj & nakliye dahil']
+        },
+        {
+          key: 'Standart',
+          title: 'Standart Paket',
+          subtitle: 'Mevcut ölçü ve birim fiyatlarla dengeli çözüm',
+          factor: 1.0,
+          features: ['Seçili kapak & tezgah kalitesi', 'Frenli ray & aksesuarlar', 'Ölçü, keşif ve montaj dahil']
+        },
+        {
+          key: 'Lüks',
+          title: 'Lüks Paket',
+          subtitle: 'Üst segment yüzey, aksesuar ve işçilik',
+          factor: 1.22,
+          features: ['Lake / Akrilik / Çimstone üst seri', 'Premium frenli sistem & detaylar', 'Öncelikli üretim & montaj']
+        }
+      ];
+
+      if (badge) badge.textContent = `Aktif Paket: ${appState.selectedPackage}`;
+
+      grid.innerHTML = tiers.map(t => {
+        const pkgGross = baseGross * t.factor;
+        const isSelected = appState.selectedPackage === t.key;
+        return `<div class="p-4 rounded-2xl border flex flex-col justify-between space-y-3 ${
+          isSelected ? 'border-indigo-600 bg-indigo-50/40 ring-2 ring-indigo-200' : 'border-slate-200 bg-slate-50'
+        }">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-sm text-slate-900">${t.title}</span>
+              ${isSelected ? '<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">Seçili</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-500">${t.subtitle}</p>
+            <div class="text-lg font-extrabold text-indigo-700 pt-1">${formatTL(pkgGross)}</div>
+            <ul class="space-y-1 text-[11px] text-slate-700 pt-1 border-t border-slate-200/80">
+              ${t.features.map(f => `<li>• ${f}</li>`).join('')}
+            </ul>
+          </div>
+          <button type="button" onclick="applyPackageTier('${t.key}', ${t.factor})"
+            class="w-full py-2 rounded-xl font-bold text-xs transition ${
+              isSelected
+                ? 'bg-indigo-600 text-white'
+                : 'bg-slate-900 hover:bg-slate-800 text-white'
+            }">
+            ${isSelected ? 'Paket Aktif' : 'Bu Paketi Uygula'}
+          </button>
+        </div>`;
+      }).join('');
+    }
+
+    window.applyPackageTier = function (tierKey, factor) {
+      if (appState.selectedPackage === tierKey) return;
+      const prevFactor = appState.selectedPackage === 'Ekonomik' ? 0.86
+        : appState.selectedPackage === 'Lüks' ? 1.22 : 1.0;
+      const ratio = factor / prevFactor;
+
+      document.querySelectorAll('input[type="number"]').forEach(inp => {
+        if (inp.id && (inp.id.includes('price') || inp.id.includes('fiyat') || inp.id.includes('fixed'))) {
+          const cur = numVal(inp.value);
+          if (cur > 0) inp.value = Math.round(cur * ratio);
+        }
+      });
+      appState.selectedPackage = tierKey;
+      calculateAll();
+    };
 
     window.toggleDoorXray = function () {
       appState.doorXray = !appState.doorXray;
@@ -1104,6 +1550,7 @@
         }
       }
       updateSummaryPanel();
+      renderLedgerUI();
     };
 
     function renderHardwareInputs() {
@@ -1394,6 +1841,7 @@
         document.getElementById('labor-value-input').value = appState.labor[tab].value;
       }
       if (tab === 'belge') renderDocumentPreview();
+      if (tab === 'defter') renderLedgerUI();
       updateSummaryPanel();
       render2D3DCabinetViews();
     };
@@ -1429,6 +1877,7 @@
             <div>
               <div class="text-lg font-extrabold text-slate-900">${compName}</div>
               <div class="text-slate-500">${compInfo}</div>
+              <div class="text-[11px] text-indigo-700 font-bold mt-1">Paket: ${appState.selectedPackage}</div>
             </div>
             <div class="text-right">
               <div class="text-base font-extrabold text-indigo-700">PROFORMA FATURA / TEKLİF</div>
@@ -1472,7 +1921,7 @@
           </div>
           <div class="space-y-2 leading-relaxed">
             <p><strong>1. Taraflar:</strong> İşbu sözleşme, yüklenici <strong>${compName}</strong> ile müşteri/proje <strong>${projName}</strong> arasında akdedilmiştir.</p>
-            <p><strong>2. Bedel ve Ödeme:</strong> Toplam sözleşme bedeli KDV dahil <strong>${formatTL(totals.gross)}</strong> olup, kapora <strong>${formatTL(totals.deposit)}</strong> ve kalan bakiye <strong>${formatTL(totals.remaining)}</strong> montaj tesliminde ödenecektir.</p>
+            <p><strong>2. Bedel ve Ödeme:</strong> Toplam sözleşme bedeli (${appState.selectedPackage} Paket) KDV dahil <strong>${formatTL(totals.gross)}</strong> olup, kapora <strong>${formatTL(totals.deposit)}</strong> ve kalan bakiye <strong>${formatTL(totals.remaining)}</strong> montaj tesliminde ödenecektir.</p>
             <p><strong>3. Teslim ve Kapsam:</strong> İmalat ve montaj süresi onay sonrası <strong>${days} iş günüdür</strong>. Kapsam notu: ${scopeNote}</p>
           </div>
           <div class="grid grid-cols-2 gap-6 pt-8 text-center">
@@ -1556,6 +2005,7 @@
       const scopeNote = document.getElementById('customer-scope-note').value;
       document.getElementById('summary-scope-text').textContent = scopeNote;
       renderDocumentPreview();
+      renderThreeTierPackages();
     };
 
     window.exportCutListCSV = function () {
@@ -1609,6 +2059,7 @@
       const lines = ['*DEKORASYON TEKLİF ÖZETİ*'];
       const projName = document.getElementById('project-name-input').value.trim();
       if (projName) lines.push(`Proje: *${projName}*`);
+      lines.push(`Paket: *${appState.selectedPackage}*`);
       rooms.forEach(r => {
         const c = appState.computed[r];
         if (c && c.grand > 0) {
@@ -1669,6 +2120,7 @@
       all[name] = {
         savedAt: new Date().toISOString(),
         mode: appState.mode,
+        selectedPackage: appState.selectedPackage,
         inputs,
         rows: JSON.parse(JSON.stringify(appState.rows)),
         customItems: JSON.parse(JSON.stringify(appState.customItems)),
@@ -1704,6 +2156,7 @@
       const proj = all[name];
       if (!proj) return;
       document.getElementById('project-name-input').value = name;
+      appState.selectedPackage = proj.selectedPackage || 'Standart';
       appState.rows = JSON.parse(JSON.stringify(proj.rows || appState.rows));
       appState.customItems = JSON.parse(JSON.stringify(proj.customItems || []));
       appState.materials = { ...appState.materials, ...(proj.materials || {}) };
@@ -1731,7 +2184,6 @@
       window.location.reload();
     };
 
-    // ---- NETLEŞTİRİLMİŞ 2D TEKNİK CEPHE & 3D KAPAK/RAF ÇİZİM MOTORU ----
     function getActiveVisualSpec() {
       if (appState.activeTab === 'banyo') {
         const w = num('b-alt-en') || 100;
@@ -1744,21 +2196,10 @@
         const lowerShelves = num('b-alt-raf-adet');
         const upperShelves = num('b-ust-raf-adet');
         return {
-          kind: 'split',
-          title: 'Banyo Dolabı',
-          w,
-          h: lowerH + gapH + upperH,
-          lowerH,
-          gapH,
-          upperH,
-          d,
-          lowerDoors: Math.max(1, Math.min(doors, 4)),
-          upperDoors: 2,
-          drawers,
-          lowerShelves,
-          upperShelves,
-          sliding: false,
-          isL: false
+          kind: 'split', title: 'Banyo Dolabı', w, h: lowerH + gapH + upperH,
+          lowerH, gapH, upperH, d,
+          lowerDoors: Math.max(1, Math.min(doors, 4)), upperDoors: 2,
+          drawers, lowerShelves, upperShelves, sliding: false, isL: false
         };
       }
       if (appState.activeTab === 'vestiyer') {
@@ -1768,18 +2209,7 @@
         const doors = calcDynamicGroup('vestiyerKapak').totalCount || 4;
         const shelves = num('v-raf-adet') + num('v-ayak-raf-adet');
         const drawers = num('v-cek-adet');
-        return {
-          kind: 'tall',
-          title: 'Vestiyer',
-          w,
-          h,
-          d,
-          doors: Math.max(1, doors),
-          shelves,
-          drawers,
-          sliding: appState.vestiyerDoor === 'Sürgülü',
-          isL: false
-        };
+        return { kind: 'tall', title: 'Vestiyer', w, h, d, doors: Math.max(1, doors), shelves, drawers, sliding: appState.vestiyerDoor === 'Sürgülü', isL: false };
       }
       if (appState.activeTab === 'gardirop') {
         const w = num('g-k1-en') || 240;
@@ -1789,19 +2219,7 @@
         const shelves = num('g-k1-raf-adet') + (appState.gardiropType === 'L' ? num('g-k2-raf-adet') : 0);
         const drawers = num('g-cek-adet');
         const isSliding = num('g-surgu-adet') > 0;
-        return {
-          kind: 'tall',
-          title: 'Gardırop',
-          w,
-          h,
-          d,
-          doors: Math.max(1, doors),
-          shelves,
-          drawers,
-          sliding: isSliding,
-          isL: appState.gardiropType === 'L',
-          legW: num('g-k2-en') || 150
-        };
+        return { kind: 'tall', title: 'Gardırop', w, h, d, doors: Math.max(1, doors), shelves, drawers, sliding: isSliding, isL: appState.gardiropType === 'L', legW: num('g-k2-en') || 150 };
       }
       if (appState.activeTab === 'ozel') {
         const name = (document.getElementById('pc-name')?.value || 'Özel Modül').trim();
@@ -1810,20 +2228,8 @@
         const d = num('pc-der') || 55;
         const shelves = num('pc-raf');
         const doors = num('pc-kapak') || 2;
-        return {
-          kind: 'tall',
-          title: name,
-          w,
-          h,
-          d,
-          doors: Math.max(1, doors),
-          shelves,
-          drawers: 0,
-          sliding: false,
-          isL: false
-        };
+        return { kind: 'tall', title: name, w, h, d, doors: Math.max(1, doors), shelves, drawers: 0, sliding: false, isL: false };
       }
-      // Mutfak: Alt + Tezgah Boşluğu + Üst Dolap ayrı katmanlar
       const w = num('m-alt-k1-en') || 300;
       const lowerH = num('m-alt-k1-yuk') || 72;
       const gapH = 55;
@@ -1833,22 +2239,13 @@
       const lowerDoors = Math.max(2, Math.ceil(totalDoors / 2));
       const upperDoors = Math.max(2, Math.floor(totalDoors / 2));
       return {
-        kind: 'split',
-        title: 'Mutfak Dolabı',
-        w,
-        h: lowerH + gapH + upperH,
-        lowerH,
-        gapH,
-        upperH,
-        d,
-        lowerDoors,
-        upperDoors,
+        kind: 'split', title: 'Mutfak Dolabı', w, h: lowerH + gapH + upperH,
+        lowerH, gapH, upperH, d,
+        lowerDoors, upperDoors,
         drawers: num('m-alt-cek-adet'),
         lowerShelves: num('m-alt-k1-raf-adet'),
         upperShelves: num('m-ust-k1-raf-adet'),
-        sliding: false,
-        isL: appState.mutfakAltType === 'L',
-        legW: num('m-alt-k2-en') || 180
+        sliding: false, isL: appState.mutfakAltType === 'L', legW: num('m-alt-k2-en') || 180
       };
     }
 
@@ -1861,16 +2258,12 @@
 
     function draw2DCabinetSection(x0, y0, rw, rh, doorCount, shelfCount, drawerCount, isSliding, xray, labelText) {
       let out = '';
-      // Ana Gövde Çerçevesi
       out += `<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2" rx="2"/>`;
-
-      // Üstten Çekmece Bölmesi (varsa)
-      let doorAreaY = y0;
-      let doorAreaH = rh;
+      let doorAreaY = y0, doorAreaH = rh;
       if (drawerCount > 0 && rh > 42) {
         const drwTotalH = Math.min(rh * 0.36, Math.max(16, drawerCount * 13));
-        const singleDrwH = drwTotalH / Math.min(drawerCount, 3);
         const shownDrws = Math.min(drawerCount, 3);
+        const singleDrwH = drwTotalH / shownDrws;
         for (let d = 0; d < shownDrws; d++) {
           const dy = y0 + d * singleDrwH;
           out += `<rect x="${x0 + 2}" y="${dy + 1.5}" width="${rw - 4}" height="${Math.max(6, singleDrwH - 3)}" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" rx="1.5"/>`;
@@ -1879,15 +2272,11 @@
         doorAreaY = y0 + drwTotalH;
         doorAreaH = rh - drwTotalH;
       }
-
-      // İç Raflar (Kesikli yeşil çizgiler + raf aralığı etiketi)
       const shCount = Math.max(0, Math.min(shelfCount, 8));
       for (let s = 1; s <= shCount; s++) {
         const sy = doorAreaY + (doorAreaH / (shCount + 1)) * s;
         out += `<line x1="${x0 + 3}" y1="${sy}" x2="${x0 + rw - 3}" y2="${sy}" stroke="#059669" stroke-dasharray="${xray ? 'none' : '4 3'}" stroke-width="${xray ? '1.8' : '1.2'}"/>`;
       }
-
-      // Kapaklar (X-Ray açık değilse belirgin, açıksa şeffaf)
       const cols = Math.max(1, Math.min(doorCount, 8));
       const colW = rw / cols;
       const doorFillOpacity = xray ? '0.12' : '0.52';
@@ -1896,16 +2285,12 @@
         const dw = Math.max(6, colW - 3);
         const dh = Math.max(10, doorAreaH - 3);
         out += `<rect x="${cx + 1.5}" y="${doorAreaY + 1.5}" width="${dw}" height="${dh}" fill="#c7d2fe" fill-opacity="${doorFillOpacity}" stroke="#4338ca" stroke-width="1.4" rx="1.5"/>`;
-
         if (isSliding) {
-          // Sürgü Yön Oku
           const dir = c % 2 === 0 ? 1 : -1;
-          const midX = cx + colW / 2;
-          const midY = doorAreaY + doorAreaH / 2;
+          const midX = cx + colW / 2, midY = doorAreaY + doorAreaH / 2;
           out += `<line x1="${midX - 10 * dir}" y1="${midY}" x2="${midX + 10 * dir}" y2="${midY}" stroke="#312e81" stroke-width="1.6"/>`;
           out += `<polyline points="${midX + 5 * dir},${midY - 4} ${midX + 10 * dir},${midY} ${midX + 5 * dir},${midY + 4}" fill="none" stroke="#312e81" stroke-width="1.6"/>`;
         } else {
-          // Menteşeli Kapak Açılış Üçgeni + Kulp
           const opensLeft = c % 2 === 0;
           const hingeX = opensLeft ? cx + 2 : cx + colW - 2;
           const handleX = opensLeft ? cx + colW - 6 : cx + 6;
@@ -1914,10 +2299,7 @@
           out += `<line x1="${handleX}" y1="${midY - Math.min(10, doorAreaH * 0.16)}" x2="${handleX}" y2="${midY + Math.min(10, doorAreaH * 0.16)}" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`;
         }
       }
-
-      if (labelText) {
-        out += `<text x="${x0 + rw + 6}" y="${y0 + rh / 2 + 3}" font-size="9.5" font-weight="bold" fill="#475569">${labelText}</text>`;
-      }
+      if (labelText) out += `<text x="${x0 + rw + 6}" y="${y0 + rh / 2 + 3}" font-size="9.5" font-weight="bold" fill="#475569">${labelText}</text>`;
       return out;
     }
 
@@ -1939,27 +2321,20 @@
 
       if (svg) {
         const padLeft = 42, padRight = 56, padTop = 26, padBot = 24;
-        const maxW = 420 - padLeft - padRight;
-        const maxH = 260 - padTop - padBot;
+        const maxW = 420 - padLeft - padRight, maxH = 260 - padTop - padBot;
         const scale = Math.min(maxW / Math.max(spec.w, 1), maxH / Math.max(spec.h, 1));
-        const rw = Math.max(70, spec.w * scale);
-        const rh = Math.max(70, spec.h * scale);
-        const x0 = padLeft + (maxW - rw) / 2;
-        const y0 = padTop + (maxH - rh) / 2;
+        const rw = Math.max(70, spec.w * scale), rh = Math.max(70, spec.h * scale);
+        const x0 = padLeft + (maxW - rw) / 2, y0 = padTop + (maxH - rh) / 2;
 
         let partsSvg = '';
         if (spec.kind === 'split') {
           const upperH = rh * (spec.upperH / spec.h);
           const gapH = rh * (spec.gapH / spec.h);
           const lowerH = rh * (spec.lowerH / spec.h);
-
-          // Üst Dolap
           partsSvg += draw2DCabinetSection(x0, y0, rw, upperH, spec.upperDoors, spec.upperShelves, 0, false, appState.doorXray, `Üst (${spec.upperH}cm)`);
-          // Tezgah Çizgisi
           const counterY = y0 + upperH + gapH;
           partsSvg += `<rect x="${x0 - 2}" y="${counterY - 4}" width="${rw + 4}" height="4" fill="#334155" rx="1"/>`;
           partsSvg += `<text x="${x0 + rw / 2}" y="${y0 + upperH + gapH / 2 + 2}" text-anchor="middle" font-size="9" fill="#64748b">Tezgah Arası (${spec.gapH} cm)</text>`;
-          // Alt Dolap
           partsSvg += draw2DCabinetSection(x0, counterY, rw, lowerH, spec.lowerDoors, spec.lowerShelves, spec.drawers, false, appState.doorXray, `Alt (${spec.lowerH}cm)`);
         } else {
           const shelfSpacing = spec.shelves > 0 ? Math.round(spec.h / (spec.shelves + 1)) : 0;
@@ -1967,56 +2342,37 @@
           partsSvg += draw2DCabinetSection(x0, y0, rw, rh, spec.doors, spec.shelves, spec.drawers, spec.sliding, appState.doorXray, lbl);
         }
 
-        // Üst Genişlik Ölçü Çizgisi
         partsSvg += `<line x1="${x0}" y1="${y0 - 10}" x2="${x0 + rw}" y2="${y0 - 10}" stroke="#0f172a" stroke-width="1"/>`;
-        partsSvg += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0}" y2="${y0 - 6}" stroke="#0f172a" stroke-width="1"/>`;
-        partsSvg += `<line x1="${x0 + rw}" y1="${y0 - 14}" x2="${x0 + rw}" y2="${y0 - 6}" stroke="#0f172a" stroke-width="1"/>`;
         partsSvg += `<text x="${x0 + rw / 2}" y="${y0 - 13}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">${spec.w} cm</text>`;
-
-        // Sol Yükseklik Ölçü Çizgisi
         partsSvg += `<line x1="${x0 - 10}" y1="${y0}" x2="${x0 - 10}" y2="${y0 + rh}" stroke="#0f172a" stroke-width="1"/>`;
         partsSvg += `<text x="${x0 - 15}" y="${y0 + rh / 2}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a" transform="rotate(-90 ${x0 - 15} ${y0 + rh / 2})">${spec.h} cm</text>`;
-
         svg.innerHTML = partsSvg;
       }
 
-      // ---- 3D CANVAS RENDER (KAPAK DERZLERİ, KULPLAR VE RAFLAR DAHİL) ----
       const canvas = document.getElementById('cabinet-3d-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      const cw = canvas.width;
-      const ch = canvas.height;
+      const cw = canvas.width, ch = canvas.height;
       ctx.clearRect(0, 0, cw, ch);
 
       const baseScale = Math.min(cw, ch) * 0.0022 * appState.cam3D.zoom;
-      const cosY = Math.cos(appState.cam3D.yaw);
-      const sinY = Math.sin(appState.cam3D.yaw);
-      const cosP = Math.cos(appState.cam3D.pitch);
-      const sinP = Math.sin(appState.cam3D.pitch);
+      const cosY = Math.cos(appState.cam3D.yaw), sinY = Math.sin(appState.cam3D.yaw);
+      const cosP = Math.cos(appState.cam3D.pitch), sinP = Math.sin(appState.cam3D.pitch);
 
       function project(x, y, z) {
-        const x1 = x * cosY - z * sinY;
-        const z1 = x * sinY + z * cosY;
-        const y2 = y * cosP - z1 * sinP;
-        const z2 = y * sinP + z1 * cosP;
+        const x1 = x * cosY - z * sinY, z1 = x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP, z2 = y * sinP + z1 * cosP;
         const persp = 680 / (680 + z2 * baseScale);
-        return {
-          px: cw / 2 + x1 * baseScale * persp,
-          py: ch * 0.55 - y2 * baseScale * persp
-        };
+        return { px: cw / 2 + x1 * baseScale * persp, py: ch * 0.55 - y2 * baseScale * persp };
       }
 
       function drawDetailedBox3D(cx, cy, cz, w, h, d, doors, shelves, drawers, colors) {
         const hw = w / 2, hh = h / 2, hd = d / 2;
         const pts = [
-          project(cx - hw, cy - hh, cz + hd),
-          project(cx + hw, cy - hh, cz + hd),
-          project(cx + hw, cy + hh, cz + hd),
-          project(cx - hw, cy + hh, cz + hd),
-          project(cx - hw, cy - hh, cz - hd),
-          project(cx + hw, cy - hh, cz - hd),
-          project(cx + hw, cy + hh, cz - hd),
-          project(cx - hw, cy + hh, cz - hd)
+          project(cx - hw, cy - hh, cz + hd), project(cx + hw, cy - hh, cz + hd),
+          project(cx + hw, cy + hh, cz + hd), project(cx - hw, cy + hh, cz + hd),
+          project(cx - hw, cy - hh, cz - hd), project(cx + hw, cy - hh, cz - hd),
+          project(cx + hw, cy + hh, cz - hd), project(cx - hw, cy + hh, cz - hd)
         ];
         const poly = (idxs, fill) => {
           ctx.beginPath();
@@ -2033,49 +2389,32 @@
         poly([1, 5, 6, 2], colors.side);
         poly([3, 2, 6, 7], colors.top);
 
-        // Ön Yüzeye Kapak Bölünmeleri, Kulplar ve Raflar
         const cols = Math.max(1, Math.min(doors, 8));
         for (let c = 1; c < cols; c++) {
           const xLine = cx - hw + (w / cols) * c;
           const pBot = project(xLine, cy - hh, cz + hd + 0.3);
           const pTop = project(xLine, cy + hh, cz + hd + 0.3);
-          ctx.beginPath();
-          ctx.moveTo(pBot.px, pBot.py);
-          ctx.lineTo(pTop.px, pTop.py);
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pBot.px, pBot.py); ctx.lineTo(pTop.px, pTop.py);
+          ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.4; ctx.stroke();
         }
-
-        // Kulplar (Her kapak kanadında)
         for (let c = 0; c < cols; c++) {
           const colW = w / cols;
           const hX = c % 2 === 0 ? cx - hw + (c + 1) * colW - colW * 0.16 : cx - hw + c * colW + colW * 0.16;
           const h1 = project(hX, cy - h * 0.12, cz + hd + 0.6);
           const h2 = project(hX, cy + h * 0.12, cz + hd + 0.6);
-          ctx.beginPath();
-          ctx.moveTo(h1.px, h1.py);
-          ctx.lineTo(h2.px, h2.py);
-          ctx.strokeStyle = '#fef08a';
-          ctx.lineWidth = 2.2;
-          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(h1.px, h1.py); ctx.lineTo(h2.px, h2.py);
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2; ctx.stroke();
         }
-
-        // İç Raf Çizgileri (Kesikli belirgin çizgi)
         const sh = Math.max(0, Math.min(shelves, 8));
         for (let s = 1; s <= sh; s++) {
           const yLine = cy - hh + (h / (sh + 1)) * s;
           const pL = project(cx - hw + 1, yLine, cz + hd + 0.2);
           const pR = project(cx + hw - 1, yLine, cz + hd + 0.2);
-          ctx.save();
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath();
-          ctx.moveTo(pL.px, pL.py);
-          ctx.lineTo(pR.px, pR.py);
+          ctx.save(); ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(pL.px, pL.py); ctx.lineTo(pR.px, pR.py);
           ctx.strokeStyle = appState.doorXray ? '#34d399' : 'rgba(255,255,255,0.55)';
           ctx.lineWidth = appState.doorXray ? 1.8 : 1;
-          ctx.stroke();
-          ctx.restore();
+          ctx.stroke(); ctx.restore();
         }
       }
 
@@ -2086,26 +2425,18 @@
       };
 
       if (spec.kind === 'split') {
-        const totalH = spec.h;
-        const lowerCenterY = -totalH / 2 + spec.lowerH / 2;
-        const upperCenterY = totalH / 2 - spec.upperH / 2;
-        drawDetailedBox3D(0, lowerCenterY, 0, spec.w, spec.lowerH, spec.d, spec.lowerDoors, spec.lowerShelves, spec.drawers, mainColors);
-        drawDetailedBox3D(0, upperCenterY, -spec.d * 0.18, spec.w, spec.upperH, spec.d * 0.62, spec.upperDoors, spec.upperShelves, 0, mainColors);
+        drawDetailedBox3D(0, -spec.h / 2 + spec.lowerH / 2, 0, spec.w, spec.lowerH, spec.d, spec.lowerDoors, spec.lowerShelves, spec.drawers, mainColors);
+        drawDetailedBox3D(0, spec.h / 2 - spec.upperH / 2, -spec.d * 0.18, spec.w, spec.upperH, spec.d * 0.62, spec.upperDoors, spec.upperShelves, 0, mainColors);
       } else {
         drawDetailedBox3D(0, 0, 0, spec.w, spec.h, spec.d, spec.doors, spec.shelves, spec.drawers, mainColors);
       }
 
       if (spec.isL) {
         const legW = spec.legW || 140;
-        const lColors = {
-          front: 'rgba(245, 158, 11, 0.76)',
-          side: 'rgba(217, 119, 6, 0.86)',
-          top: 'rgba(252, 211, 77, 0.88)'
-        };
+        const lColors = { front: 'rgba(245, 158, 11, 0.76)', side: 'rgba(217, 119, 6, 0.86)', top: 'rgba(252, 211, 77, 0.88)' };
         if (spec.kind === 'split') {
-          const totalH = spec.h;
-          drawDetailedBox3D(spec.w / 2 + spec.d / 2, -totalH / 2 + spec.lowerH / 2, -legW / 2, spec.d, spec.lowerH, legW, 2, 1, 0, lColors);
-          drawDetailedBox3D(spec.w / 2 + spec.d * 0.31, totalH / 2 - spec.upperH / 2, -legW / 2, spec.d * 0.62, spec.upperH, legW, 2, 1, 0, lColors);
+          drawDetailedBox3D(spec.w / 2 + spec.d / 2, -spec.h / 2 + spec.lowerH / 2, -legW / 2, spec.d, spec.lowerH, legW, 2, 1, 0, lColors);
+          drawDetailedBox3D(spec.w / 2 + spec.d * 0.31, spec.h / 2 - spec.upperH / 2, -legW / 2, spec.d * 0.62, spec.upperH, legW, 2, 1, 0, lColors);
         } else {
           drawDetailedBox3D(spec.w / 2 + spec.d / 2, 0, -legW / 2, spec.d, spec.h, legW, 2, 3, 0, lColors);
         }
@@ -2141,6 +2472,7 @@
       }, { passive: false });
     }
 
+    loadLedger();
     renderHardwareInputs();
     renderDynamicRows('mutfakKapak');
     renderDynamicRows('mutfakTezgah');
@@ -2499,6 +2831,7 @@
       buildWorkshopCutList();
       updateSummaryPanel();
       render2D3DCabinetViews();
+      renderLedgerUI();
     };
 
     window.buildWorkshopCutList = function () {
