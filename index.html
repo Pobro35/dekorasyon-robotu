@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dekorasyon m² Fiyatlandırma, Proforma & Atölye Robotu</title>
+  <title>Dekorasyon m² Fiyatlandırma, 2D/3D & Atölye Robotu</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -26,10 +26,10 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 class="text-xl md:text-2xl font-bold tracking-tight">
-            Dekorasyon m² Fiyatlandırma, Proforma & Atölye Robotu
+            Dekorasyon m² Fiyatlandırma, 2D/3D & Atölye Robotu
           </h1>
           <p class="text-xs md:text-sm text-slate-300 mt-1">
-            Müşteri & Hesap Modu • Proforma & Sözleşme • Malzeme Plaka/2D Dizilim & Hırdavat Listesi
+            Müşteri & Hesap Modu • Parametrik Özel Dolap • 2D/3D Görünüm • Satın Alma Hırdavat Listesi
           </p>
         </div>
 
@@ -576,25 +576,61 @@
           </div>
         </section>
 
-        <!-- 5. ÖZEL KALEMLER -->
-        <section id="panel-ozel" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
+        <!-- 5. ÖZEL KALEMLER (PARAMETRİK DOLAP MODÜLÜ + HIZLI KALEM) -->
+        <section id="panel-ozel" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">5. Özel Kalemler & Ek Modüller</h2>
-              <p class="text-xs text-slate-500">Kiler, çamaşır dolabı, ada tezgah, nakliye veya özel imalat kalemleri.</p>
+              <h2 class="text-lg font-bold text-slate-900">5. Özel Kalemler & Parametrik Dolap Modülü</h2>
+              <p class="text-xs text-slate-500">Ölçü ve raf/kapak parametreleriyle özel dolap üretin veya hızlı ek kalem ekleyin.</p>
             </div>
-            <button type="button" onclick="addCustomItem()"
-              class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">+ Özel Kalem Ekle</button>
           </div>
-          <div id="custom-items-list" class="space-y-2.5"></div>
+
+          <!-- Parametrik Özel Dolap Hesaplayıcı -->
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm text-indigo-950">Parametrik Özel Dolap Modülü (Kiler / Çamaşır / Ada / Dolap)</h3>
+              <button type="button" onclick="addParametricCabinet()"
+                class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
+                + Ölçüden Dolap Ekle
+              </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div class="col-span-2"><label class="block font-semibold mb-1">Dolap Adı</label>
+                <input id="pc-name" type="text" value="Kiler Dolabı" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">En (cm)</label>
+                <input id="pc-en" type="number" min="10" value="80" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Yükseklik (cm)</label>
+                <input id="pc-yuk" type="number" min="10" value="220" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Derinlik (cm)</label>
+                <input id="pc-der" type="number" min="10" value="55" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">İç Raf Adet</label>
+                <input id="pc-raf" type="number" min="0" value="4" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Kapak Adet</label>
+                <input id="pc-kapak" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div class="detail-cost-item"><label class="block font-semibold mb-1">Gövde m² (₺)</label>
+                <input id="pc-body-price" type="number" min="0" value="2200" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-semibold" /></div>
+              <div class="detail-cost-item"><label class="block font-semibold mb-1">Kapak m² (₺)</label>
+                <input id="pc-door-price" type="number" min="0" value="2800" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-semibold" /></div>
+            </div>
+          </div>
+
+          <!-- Hızlı Ek Kalem / Hizmet -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-sm text-slate-800">Eklenen Özel Kalemler & Hizmetler</h3>
+              <button type="button" onclick="addCustomItem()"
+                class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold">+ Hızlı Kalem</button>
+            </div>
+            <div id="custom-items-list" class="space-y-2.5"></div>
+          </div>
         </section>
 
-        <!-- 6. ATÖLYE & KESİM LİSTESİ -->
+        <!-- 6. ATÖLYE, KESİM LİSTESİ & SATIN ALMA HIRDAVAT -->
         <section id="panel-atolye" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3 no-print">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">6. Atölye Kesim Listesi, 2D Dizilim & Hırdavat</h2>
-              <p class="text-xs text-slate-500">Malzeme bazlı plaka ihtiyacı, 2D dizilim şeması ve satın alma listesi.</p>
+              <h2 class="text-lg font-bold text-slate-900">6. Atölye Kesim, 2D Dizilim & Hırdavat Satın Alma</h2>
+              <p class="text-xs text-slate-500">Plaka ihtiyacı, görsel yerleşim, hırdavat sipariş listesi ve kesim tablosu.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <select id="plate-size-select" onchange="buildWorkshopCutList()" class="px-3 py-2 rounded-xl border bg-slate-50 font-semibold">
@@ -605,7 +641,8 @@
                 Fire %:
                 <input type="number" min="0" max="50" value="10" oninput="appState.wastePercent=numVal(this.value);buildWorkshopCutList()" class="w-14 bg-white px-1.5 py-0.5 rounded border text-center" />
               </label>
-              <button type="button" onclick="exportCutListCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">CSV İndir</button>
+              <button type="button" onclick="exportCutListCSV()" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-semibold">Kesim CSV</button>
+              <button type="button" onclick="exportHardwarePurchaseCSV()" class="px-3 py-2 rounded-xl bg-amber-600 text-white font-semibold">Hırdavat CSV</button>
               <button type="button" onclick="window.print()" class="px-3 py-2 rounded-xl bg-slate-800 text-white font-semibold">Yazdır</button>
             </div>
           </div>
@@ -654,9 +691,25 @@
           </div>
 
           <!-- Hırdavat Satın Alma Listesi -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Atölye Hırdavat & Aksesuar İhtiyaç Listesi</h3>
-            <div id="workshop-hardware-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 text-xs"></div>
+          <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">Hırdavat Malzemesi Satın Alma Listesi</h3>
+              <span id="hw-purchase-total-cost" class="text-xs font-extrabold text-amber-950 detail-cost-item">0,00 ₺</span>
+            </div>
+            <div class="overflow-x-auto border border-amber-200 rounded-xl bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-amber-900 text-white">
+                  <tr>
+                    <th class="py-2 px-3">Hırdavat / Aksesuar</th>
+                    <th class="py-2 px-3 text-center">Birim</th>
+                    <th class="py-2 px-3 text-right">İhtiyaç</th>
+                    <th class="py-2 px-3 text-right detail-cost-item">Birim Fiyat</th>
+                    <th class="py-2 px-3 text-right detail-cost-item">Tahmini Alış</th>
+                  </tr>
+                </thead>
+                <tbody id="workshop-hardware-list" class="divide-y divide-amber-100"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="overflow-x-auto border rounded-xl">
@@ -707,6 +760,43 @@
           </div>
 
           <div id="document-preview-content" class="space-y-5 text-xs text-slate-800"></div>
+        </section>
+
+        <!-- 2D ÖLÇEKLİ CEPHE & 3D DOLAP GÖRSELLEŞTİRME KARTI -->
+        <section id="visual-2d-3d-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">2D Ölçekli Cephe & 3D Dolap Çizimi</h2>
+              <p id="visual-model-caption" class="text-[11px] text-slate-500">Seçili bölüme göre canlı çizim • 3D alanda sürükleyerek döndür, tekerlekle yakınlaştır.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <button type="button" onclick="reset3DCamera()"
+                class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
+                3D Açıyı Sıfırla
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 2D SVG Cephe Çizimi -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                <span>2D Cephe & Modül Ölçeği</span>
+                <span id="svg-2d-dims" class="text-indigo-600">0 × 0 cm</span>
+              </div>
+              <svg id="cabinet-2d-svg" viewBox="0 0 400 240" class="w-full h-56 bg-white rounded-lg border border-slate-200"></svg>
+            </div>
+
+            <!-- 3D Canvas Çizimi -->
+            <div class="p-3 rounded-xl bg-slate-900 text-white space-y-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-200">
+                <span>3D Hacim Önizlemesi</span>
+                <span id="canvas-3d-badge" class="text-amber-300">Düz Yerleşim</span>
+              </div>
+              <canvas id="cabinet-3d-canvas" width="420" height="220"
+                class="w-full h-56 bg-slate-800 rounded-lg border border-slate-700 cursor-grab active:cursor-grabbing"></canvas>
+            </div>
+          </div>
         </section>
       </main>
 
@@ -848,8 +938,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY_PROJECTS = 'dekorasyon_robot_projeler_v2';
-    const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v2';
+    const STORAGE_KEY_PROJECTS = 'dekorasyon_robot_projeler_v3';
+    const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v3';
     const STORAGE_KEY_PIN = 'dekorasyon_robot_hesap_pin_v1';
 
     const MATERIAL_PRICE_PRESETS = {
@@ -863,8 +953,8 @@
     };
 
     const appState = {
-      mode: 'customer', // 'customer' | 'account'
-      docType: 'proforma', // 'proforma' | 'contract'
+      mode: 'customer',
+      docType: 'proforma',
       activeTab: 'mutfak',
       mutfakAltType: 'Duz',
       mutfakUstType: 'Duz',
@@ -874,6 +964,7 @@
       wastePercent: 10,
       vatRate: 20,
       vatInclusive: false,
+      cam3D: { yaw: 0.52, pitch: 0.34, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 },
       materials: {
         mutfakKapak: 'MDF',
         mutfakTezgah: 'Granit',
@@ -891,7 +982,7 @@
         gardiropKapak: [{ width: 60, height: 220, count: 4 }]
       },
       customItems: [
-        { id: 1, name: 'Kiler Modülü', unit: 'm²', qty: 1.5, unitPrice: 2400 }
+        { id: 1, name: 'Kiler Modülü', unit: 'm²', qty: 1.5, unitPrice: 2400, cabinetSpec: null }
       ],
       labor: {
         mutfak: { mode: 'fixed', value: 15000 },
@@ -901,7 +992,8 @@
       },
       computed: {},
       partsByRoom: [],
-      cutList: []
+      cutList: [],
+      hardwarePurchaseList: []
     };
 
     const HW_CONFIG = {
@@ -942,7 +1034,7 @@
     };
 
     function num(id) {
-      const el = document.getElementById(id);
+      const el = id ? document.getElementById(id) : null;
       return el ? numVal(el.value) : 0;
     }
     function numVal(v) {
@@ -1055,6 +1147,38 @@
       });
     }
 
+    window.addParametricCabinet = function () {
+      const name = (document.getElementById('pc-name').value || 'Özel Dolap').trim();
+      const en = num('pc-en');
+      const yuk = num('pc-yuk');
+      const der = num('pc-der');
+      const raf = num('pc-raf');
+      const kapak = num('pc-kapak');
+      const bodyPrice = num('pc-body-price');
+      const doorPrice = num('pc-door-price');
+      if (en <= 0 || yuk <= 0 || der <= 0) {
+        alert('Lütfen geçerli En, Yükseklik ve Derinlik (cm) girin.');
+        return;
+      }
+      const sideM2 = (2 * der * yuk) / 10000;
+      const topBotM2 = (2 * en * der) / 10000;
+      const shelfM2 = (raf * en * der) / 10000;
+      const bodyM2 = sideM2 + topBotM2 + shelfM2;
+      const doorM2 = kapak > 0 ? ((en * yuk) / 10000) : 0;
+      const totalCost = bodyM2 * bodyPrice + doorM2 * doorPrice;
+
+      appState.customItems.push({
+        id: Date.now(),
+        name: `${name} (${en}×${yuk}×${der}cm)`,
+        unit: 'Adet',
+        qty: 1,
+        unitPrice: Math.round(totalCost * 100) / 100,
+        cabinetSpec: { name, en, yuk, der, raf, kapak, bodyM2, doorM2 }
+      });
+      renderCustomItems();
+      calculateAll();
+    };
+
     function renderCustomItems() {
       const box = document.getElementById('custom-items-list');
       if (!box) return;
@@ -1062,10 +1186,13 @@
       (appState.customItems || []).forEach((it, idx) => {
         const row = document.createElement('div');
         row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-slate-50 p-3 rounded-xl border text-xs';
+        const specInfo = it.cabinetSpec
+          ? `<span class="text-[10px] text-indigo-700 font-semibold block mt-0.5">Gövde: ${it.cabinetSpec.bodyM2.toFixed(2)} m² • Kapak: ${it.cabinetSpec.doorM2.toFixed(2)} m² • ${it.cabinetSpec.raf} Raf</span>`
+          : '';
         row.innerHTML = `
           <div class="sm:col-span-4"><label class="block text-[11px] font-semibold mb-1">Kalem Adı</label>
             <input type="text" value="${it.name}" oninput="updateCustomItem(${idx}, 'name', this.value)"
-              class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-sm" /></div>
+              class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-sm" />${specInfo}</div>
           <div class="sm:col-span-2"><label class="block text-[11px] font-semibold mb-1">Birim</label>
             <select onchange="updateCustomItem(${idx}, 'unit', this.value)" class="w-full px-2 py-1.5 rounded-lg border bg-white text-sm">
               <option value="m²" ${it.unit === 'm²' ? 'selected' : ''}>m²</option>
@@ -1088,7 +1215,7 @@
     }
 
     window.addCustomItem = function () {
-      appState.customItems.push({ id: Date.now(), name: 'Ek Dolap / Hizmet', unit: 'Adet', qty: 1, unitPrice: 3000 });
+      appState.customItems.push({ id: Date.now(), name: 'Ek Dolap / Hizmet', unit: 'Adet', qty: 1, unitPrice: 3000, cabinetSpec: null });
       renderCustomItems();
       calculateAll();
     };
@@ -1211,7 +1338,7 @@
       const customTotal = (appState.customItems || []).reduce((s, x) => s + numVal(x.qty) * numVal(x.unitPrice), 0);
       rawSubtotal += customTotal;
 
-      const discPct = Math.min(100, num(document.getElementById('discount-percent-input') ? 'discount-percent-input' : ''));
+      const discPct = Math.min(100, num('discount-percent-input'));
       const discountAmount = (rawSubtotal * discPct) / 100;
       const discountedSubtotal = Math.max(0, rawSubtotal - discountAmount);
       const vatSplit = splitVat(discountedSubtotal);
@@ -1261,6 +1388,7 @@
       }
       if (tab === 'belge') renderDocumentPreview();
       updateSummaryPanel();
+      render2D3DCabinetViews();
     };
 
     window.renderDocumentPreview = function () {
@@ -1447,6 +1575,27 @@
       URL.revokeObjectURL(url);
     };
 
+    window.exportHardwarePurchaseCSV = function () {
+      const headers = ['Hırdavat / Aksesuar', 'Birim', 'İhtiyaç', 'Birim Fiyat (TL)', 'Tahmini Alış (TL)'];
+      const lines = [headers.join(';')];
+      (appState.hardwarePurchaseList || []).forEach(it => {
+        lines.push([
+          `"${it.name}"`,
+          it.unit,
+          it.qty,
+          it.unitPrice.toFixed(2).replace('.', ','),
+          it.totalCost.toFixed(2).replace('.', ',')
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hirdavat-satin-alma-listesi.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     window.sendWhatsAppQuote = function () {
       const phoneRaw = (document.getElementById('wa-phone-input').value || '').replace(/\D/g, '');
       const rooms = ['mutfak', 'banyo', 'vestiyer', 'gardirop'];
@@ -1575,6 +1724,182 @@
       window.location.reload();
     };
 
+    // ---- 2D SVG & 3D CANVAS ÇİZİM MOTORU ----
+    function getActiveVisualSpec() {
+      if (appState.activeTab === 'banyo') {
+        const w = num('b-alt-en') || 100;
+        const h = (num('b-alt-yuk') || 55) + (num('b-ust-yuk') || 70);
+        const d = num('b-alt-derinlik') || 48;
+        const doors = calcDynamicGroup('banyoKapak').totalCount || 2;
+        const shelves = num('b-alt-raf-adet') + num('b-ust-raf-adet');
+        return { title: 'Banyo Dolabı', w, h, d, doors, shelves, isL: false };
+      }
+      if (appState.activeTab === 'vestiyer') {
+        const w = num('v-en') || 180;
+        const h = num('v-yuk') || 240;
+        const d = num('v-derinlik') || 40;
+        const doors = calcDynamicGroup('vestiyerKapak').totalCount || 4;
+        const shelves = num('v-raf-adet') + num('v-ayak-raf-adet');
+        return { title: 'Vestiyer', w, h, d, doors, shelves, isL: false };
+      }
+      if (appState.activeTab === 'gardirop') {
+        const w = num('g-k1-en') || 240;
+        const h = num('g-k1-yuk') || 240;
+        const d = num('g-k1-derinlik') || 60;
+        const doors = calcDynamicGroup('gardiropKapak').totalCount || 4;
+        const shelves = num('g-k1-raf-adet') + (appState.gardiropType === 'L' ? num('g-k2-raf-adet') : 0);
+        return { title: 'Gardırop', w, h, d, doors, shelves, isL: appState.gardiropType === 'L', legW: num('g-k2-en') || 150 };
+      }
+      if (appState.activeTab === 'ozel') {
+        const lastCab = [...(appState.customItems || [])].reverse().find(x => x.cabinetSpec)?.cabinetSpec;
+        if (lastCab) {
+          return { title: lastCab.name, w: lastCab.en, h: lastCab.yuk, d: lastCab.der, doors: lastCab.kapak || 2, shelves: lastCab.raf || 2, isL: false };
+        }
+        return { title: 'Özel Modül', w: 90, h: 200, d: 50, doors: 2, shelves: 3, isL: false };
+      }
+      const w = num('m-alt-k1-en') || 300;
+      const h = (num('m-alt-yuk') || num('m-alt-k1-yuk') || 72) + (num('m-ust-k1-yuk') || 75) + 45;
+      const d = num('m-alt-k1-der') || 56;
+      const doors = calcDynamicGroup('mutfakKapak').totalCount || 6;
+      const shelves = num('m-alt-k1-raf-adet') + num('m-ust-k1-raf-adet');
+      return { title: 'Mutfak Dolabı', w, h, d, doors, shelves, isL: appState.mutfakAltType === 'L', legW: num('m-alt-k2-en') || 180 };
+    }
+
+    window.reset3DCamera = function () {
+      appState.cam3D.yaw = 0.52;
+      appState.cam3D.pitch = 0.34;
+      appState.cam3D.zoom = 1.0;
+      render2D3DCabinetViews();
+    };
+
+    function render2D3DCabinetViews() {
+      const spec = getActiveVisualSpec();
+      const svg = document.getElementById('cabinet-2d-svg');
+      const dimsLabel = document.getElementById('svg-2d-dims');
+      const caption = document.getElementById('visual-model-caption');
+      const badge3D = document.getElementById('canvas-3d-badge');
+      if (dimsLabel) dimsLabel.textContent = `${spec.w} × ${spec.h} cm (Der: ${spec.d} cm)`;
+      if (caption) caption.textContent = `${spec.title} • ${spec.doors} Kapak • ${spec.shelves} Raf`;
+      if (badge3D) badge3D.textContent = spec.isL ? 'Köşe (L) Yerleşim' : 'Düz Yerleşim';
+
+      if (svg) {
+        const pad = 28;
+        const maxW = 400 - pad * 2;
+        const maxH = 240 - pad * 2;
+        const scale = Math.min(maxW / Math.max(spec.w, 1), maxH / Math.max(spec.h, 1));
+        const rw = Math.max(40, spec.w * scale);
+        const rh = Math.max(40, spec.h * scale);
+        const x0 = (400 - rw) / 2;
+        const y0 = (240 - rh) / 2;
+
+        let partsSvg = `<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" rx="3"/>`;
+        const cols = Math.max(1, Math.min(spec.doors, 8));
+        const colW = rw / cols;
+        for (let c = 0; c < cols; c++) {
+          const cx = x0 + c * colW;
+          partsSvg += `<rect x="${cx + 2}" y="${y0 + 2}" width="${Math.max(4, colW - 4)}" height="${Math.max(8, rh - 4)}" fill="#e0e7ff" fill-opacity="0.45" stroke="#4f46e5" stroke-width="1.2"/>`;
+          const handleX = c % 2 === 0 ? cx + colW - 8 : cx + 8;
+          partsSvg += `<line x1="${handleX}" y1="${y0 + rh * 0.45}" x2="${handleX}" y2="${y0 + rh * 0.62}" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        const shCount = Math.max(0, Math.min(spec.shelves, 8));
+        for (let s = 1; s <= shCount; s++) {
+          const sy = y0 + (rh / (shCount + 1)) * s;
+          partsSvg += `<line x1="${x0 + 3}" y1="${sy}" x2="${x0 + rw - 3}" y2="${sy}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1"/>`;
+        }
+        partsSvg += `<text x="${x0 + rw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${spec.w} cm</text>`;
+        partsSvg += `<text x="${x0 - 8}" y="${y0 + rh / 2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a" transform="rotate(-90 ${x0 - 8} ${y0 + rh / 2})">${spec.h} cm</text>`;
+        svg.innerHTML = partsSvg;
+      }
+
+      const canvas = document.getElementById('cabinet-3d-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cw = canvas.width;
+      const ch = canvas.height;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const baseScale = Math.min(cw, ch) * 0.0022 * appState.cam3D.zoom;
+      const cosY = Math.cos(appState.cam3D.yaw);
+      const sinY = Math.sin(appState.cam3D.yaw);
+      const cosP = Math.cos(appState.cam3D.pitch);
+      const sinP = Math.sin(appState.cam3D.pitch);
+
+      function project(x, y, z) {
+        const x1 = x * cosY - z * sinY;
+        const z1 = x * sinY + z * cosY;
+        const y2 = y * cosP - z1 * sinP;
+        const z2 = y * sinP + z1 * cosP;
+        const persp = 650 / (650 + z2 * baseScale);
+        return {
+          px: cw / 2 + x1 * baseScale * persp,
+          py: ch * 0.56 - y2 * baseScale * persp
+        };
+      }
+
+      function drawBox3D(cx, cy, cz, w, h, d, fillFront, fillSide, fillTop) {
+        const hw = w / 2, hh = h / 2, hd = d / 2;
+        const pts = [
+          project(cx - hw, cy - hh, cz + hd), // 0 front-bot-left
+          project(cx + hw, cy - hh, cz + hd), // 1 front-bot-right
+          project(cx + hw, cy + hh, cz + hd), // 2 front-top-right
+          project(cx - hw, cy + hh, cz + hd), // 3 front-top-left
+          project(cx - hw, cy - hh, cz - hd), // 4 back-bot-left
+          project(cx + hw, cy - hh, cz - hd), // 5 back-bot-right
+          project(cx + hw, cy + hh, cz - hd), // 6 back-top-right
+          project(cx - hw, cy + hh, cz - hd)  // 7 back-top-left
+        ];
+        const poly = (idxs, fill) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[idxs[0]].px, pts[idxs[0]].py);
+          for (let i = 1; i < idxs.length; i++) ctx.lineTo(pts[idxs[i]].px, pts[idxs[i]].py);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        };
+        poly([0, 1, 2, 3], fillFront);
+        poly([1, 5, 6, 2], fillSide);
+        poly([3, 2, 6, 7], fillTop);
+      }
+
+      drawBox3D(0, 0, 0, spec.w, spec.h, spec.d, 'rgba(99, 102, 241, 0.75)', 'rgba(79, 70, 229, 0.85)', 'rgba(165, 180, 252, 0.85)');
+      if (spec.isL) {
+        const legW = spec.legW || 140;
+        drawBox3D(spec.w / 2 + spec.d / 2, 0, -legW / 2, spec.d, spec.h, legW, 'rgba(245, 158, 11, 0.72)', 'rgba(217, 119, 6, 0.82)', 'rgba(252, 211, 77, 0.85)');
+      }
+    }
+
+    function init3DInteractions() {
+      const canvas = document.getElementById('cabinet-3d-canvas');
+      if (!canvas) return;
+      canvas.addEventListener('pointerdown', e => {
+        appState.cam3D.dragging = true;
+        appState.cam3D.lastX = e.clientX;
+        appState.cam3D.lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!appState.cam3D.dragging) return;
+        const dx = e.clientX - appState.cam3D.lastX;
+        const dy = e.clientY - appState.cam3D.lastY;
+        appState.cam3D.lastX = e.clientX;
+        appState.cam3D.lastY = e.clientY;
+        appState.cam3D.yaw += dx * 0.01;
+        appState.cam3D.pitch = Math.max(-1.1, Math.min(1.1, appState.cam3D.pitch + dy * 0.01));
+        render2D3DCabinetViews();
+      });
+      canvas.addEventListener('pointerup', () => {
+        appState.cam3D.dragging = false;
+      });
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        appState.cam3D.zoom = Math.max(0.5, Math.min(2.2, appState.cam3D.zoom + (e.deltaY < 0 ? 0.1 : -0.1)));
+        render2D3DCabinetViews();
+      }, { passive: false });
+    }
+
     renderHardwareInputs();
     renderDynamicRows('mutfakKapak');
     renderDynamicRows('mutfakTezgah');
@@ -1582,6 +1907,7 @@
     renderDynamicRows('vestiyerKapak');
     renderDynamicRows('gardiropKapak');
     renderCustomItems();
+    init3DInteractions();
     refreshSavedProjectsDropdown();
     try {
       const savedDef = localStorage.getItem(STORAGE_KEY_DEFAULTS);
@@ -1620,27 +1946,44 @@
     }
 
     function renderWorkshopHardwareSummary() {
-      const box = document.getElementById('workshop-hardware-list');
-      if (!box) return;
-      const totals = {};
+      const tbody = document.getElementById('workshop-hardware-list');
+      const totalLabel = document.getElementById('hw-purchase-total-cost');
+      if (!tbody) return;
+
+      const map = {};
       Object.values(HW_CONFIG).forEach(list => {
-        list.forEach(([aId, aLbl]) => {
-          const val = num(aId);
-          if (val > 0) {
-            const cleanLbl = aLbl.replace(/\s*\(m\)|\s*Adet/gi, '').trim();
-            const unit = aLbl.includes('(m)') ? 'm' : 'Adet';
-            const key = `${cleanLbl} (${unit})`;
-            totals[key] = (totals[key] || 0) + val;
+        list.forEach(([aId, aLbl, , fId]) => {
+          const qty = num(aId);
+          const unitPrice = num(fId);
+          if (qty > 0) {
+            const isMeter = aLbl.includes('(m)');
+            const cleanName = aLbl.replace(/\s*\(m\)|\s*Adet/gi, '').trim();
+            const unit = isMeter ? 'm' : 'Adet';
+            const key = `${cleanName}__${unit}`;
+            if (!map[key]) {
+              map[key] = { name: cleanName, unit, qty: 0, unitPrice, totalCost: 0 };
+            }
+            map[key].qty += qty;
+            map[key].unitPrice = unitPrice || map[key].unitPrice;
+            map[key].totalCost += qty * unitPrice;
           }
         });
       });
-      const entries = Object.entries(totals);
-      box.innerHTML = entries.length
-        ? entries.map(([k, v]) => `<div class="p-2.5 rounded-xl bg-white border flex justify-between items-center">
-            <span class="font-medium text-slate-700">${k}</span>
-            <strong class="text-slate-900">${v}</strong>
-          </div>`).join('')
-        : '<div class="text-slate-400 col-span-full">Hırdavat adedi girilmedi.</div>';
+
+      const items = Object.values(map);
+      appState.hardwarePurchaseList = items;
+      const grandHw = items.reduce((s, x) => s + x.totalCost, 0);
+      if (totalLabel) totalLabel.textContent = formatTL(grandHw);
+
+      tbody.innerHTML = items.length
+        ? items.map(it => `<tr class="hover:bg-amber-50/40">
+            <td class="py-2 px-3 font-semibold text-slate-800">${it.name}</td>
+            <td class="py-2 px-3 text-center text-slate-500">${it.unit}</td>
+            <td class="py-2 px-3 text-right font-extrabold text-slate-900">${it.qty}</td>
+            <td class="py-2 px-3 text-right text-slate-700 detail-cost-item">${formatTL(it.unitPrice)}</td>
+            <td class="py-2 px-3 text-right font-bold text-amber-950 detail-cost-item">${formatTL(it.totalCost)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="py-4 text-center text-slate-400">Hırdavat adedi girilmedi.</td></tr>';
     }
 
     function renderNestingPreview(list, plateW, plateH) {
@@ -1902,9 +2245,24 @@
         ]
       };
 
+      // ---- PARAMETRİK ÖZEL DOLAP PARÇALARI ----
+      (appState.customItems || []).forEach(it => {
+        if (!it.cabinetSpec) return;
+        const s = it.cabinetSpec;
+        const q = numVal(it.qty) || 1;
+        add('ozel', 'Özel', `${s.name} Yan Dikme`, GOV, 'body', s.der, s.yuk, 2 * q, 2);
+        add('ozel', 'Özel', `${s.name} Alt/Üst`, GOV, 'body', s.en, s.der, 2 * q, 2);
+        if (s.raf > 0) add('ozel', 'Özel', `${s.name} Raf`, GOV, 'body', s.en, s.der, s.raf * q, 2);
+        add('ozel', 'Özel', `${s.name} Arka Panel`, 'Arka Panel 5mm', 'back', s.en, s.yuk, q, 0);
+        if (s.kapak > 0) {
+          add('door', 'Özel', `${s.name} Kapak`, 'MDF', 'door', Math.round(s.en / s.kapak), s.yuk, s.kapak * q, 4);
+        }
+      });
+
       appState.partsByRoom = P;
       buildWorkshopCutList();
       updateSummaryPanel();
+      render2D3DCabinetViews();
     };
 
     window.buildWorkshopCutList = function () {
