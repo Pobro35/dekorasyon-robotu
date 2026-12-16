@@ -29,11 +29,10 @@
             Dekorasyon m² Fiyatlandırma, 2D/3D & Atölye Robotu
           </h1>
           <p class="text-xs md:text-sm text-slate-300 mt-1">
-            Müşteri & Hesap Modu • Parametrik Özel Dolap • 2D/3D Görünüm • Satın Alma Hırdavat Listesi
+            Müşteri & Hesap Modu • Parametrik Özel Dolap • Detaylı 2D/3D Cephe • Hırdavat Satın Alma
           </p>
         </div>
 
-        <!-- İki Mod Anahtarı + PIN Kilidi -->
         <div class="flex flex-wrap items-center gap-2 self-start lg:self-auto">
           <div class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
             <button type="button" id="btn-mode-customer" onclick="setAppMode('customer')"
@@ -73,7 +72,6 @@
         </button>
       </div>
 
-      <!-- Oda, Atölye ve Belge Sekmeleri -->
       <nav class="flex flex-wrap gap-2 mt-4 pt-4 border-t border-slate-800">
         <button type="button" onclick="switchTab('mutfak')" id="tab-mutfak"
           class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">
@@ -107,7 +105,6 @@
     </header>
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-      <!-- Sol / Ana Çalışma Alanı -->
       <main class="xl:col-span-8 space-y-6">
         <!-- 1. MUTFAK DOLABI -->
         <section id="panel-mutfak" class="room-panel bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
@@ -118,7 +115,6 @@
             </span>
           </div>
 
-          <!-- Alt Dolap -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-slate-800">Alt Dolap</h3>
@@ -274,7 +270,6 @@
             </div>
           </div>
 
-          <!-- Mutfak Kapak -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-slate-800">Mutfak Kapakları</h3>
@@ -302,7 +297,6 @@
             </div>
           </div>
 
-          <!-- Mutfak Tezgah -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-slate-800">Mutfak Tezgahı</h3>
@@ -329,7 +323,6 @@
             </div>
           </div>
 
-          <!-- Mutfak Hırdavat -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <h3 class="font-bold text-sm text-slate-800">Mutfak Hırdavat & Aksesuar</h3>
             <div id="mutfak-hw-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs"></div>
@@ -440,10 +433,10 @@
             <h2 class="text-lg font-bold text-slate-900">3. Vestiyer Hesabı</h2>
             <div class="flex items-center gap-3 text-xs font-semibold">
               <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="vestiyerDoor" value="Menteşeli" checked onchange="appState.vestiyerDoor=this.value;calculateAll()" /> Menteşeli
+                <input type="radio" name="vestiyerDoor" value="Menteşeli" checked onchange="appState.vestiyerDoor=this.value;calculateAll();render2D3DCabinetViews()" /> Menteşeli
               </label>
               <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="vestiyerDoor" value="Sürgülü" onchange="appState.vestiyerDoor=this.value;calculateAll()" /> Sürgülü
+                <input type="radio" name="vestiyerDoor" value="Sürgülü" onchange="appState.vestiyerDoor=this.value;calculateAll();render2D3DCabinetViews()" /> Sürgülü
               </label>
             </div>
           </div>
@@ -576,7 +569,7 @@
           </div>
         </section>
 
-        <!-- 5. ÖZEL KALEMLER (PARAMETRİK DOLAP MODÜLÜ + HIZLI KALEM) -->
+        <!-- 5. ÖZEL KALEMLER -->
         <section id="panel-ozel" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
@@ -585,7 +578,6 @@
             </div>
           </div>
 
-          <!-- Parametrik Özel Dolap Hesaplayıcı -->
           <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-indigo-950">Parametrik Özel Dolap Modülü (Kiler / Çamaşır / Ada / Dolap)</h3>
@@ -596,17 +588,17 @@
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div class="col-span-2"><label class="block font-semibold mb-1">Dolap Adı</label>
-                <input id="pc-name" type="text" value="Kiler Dolabı" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-name" type="text" value="Kiler Dolabı" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">En (cm)</label>
-                <input id="pc-en" type="number" min="10" value="80" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-en" type="number" min="10" value="80" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Yükseklik (cm)</label>
-                <input id="pc-yuk" type="number" min="10" value="220" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-yuk" type="number" min="10" value="220" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Derinlik (cm)</label>
-                <input id="pc-der" type="number" min="10" value="55" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-der" type="number" min="10" value="55" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">İç Raf Adet</label>
-                <input id="pc-raf" type="number" min="0" value="4" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-raf" type="number" min="0" value="4" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Kapak Adet</label>
-                <input id="pc-kapak" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="pc-kapak" type="number" min="0" value="2" oninput="render2D3DCabinetViews()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div class="detail-cost-item"><label class="block font-semibold mb-1">Gövde m² (₺)</label>
                 <input id="pc-body-price" type="number" min="0" value="2200" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-semibold" /></div>
               <div class="detail-cost-item"><label class="block font-semibold mb-1">Kapak m² (₺)</label>
@@ -614,7 +606,6 @@
             </div>
           </div>
 
-          <!-- Hızlı Ek Kalem / Hizmet -->
           <div class="space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-bold text-sm text-slate-800">Eklenen Özel Kalemler & Hizmetler</h3>
@@ -670,13 +661,11 @@
             </div>
           </div>
 
-          <!-- Malzeme Bazlı Plaka Özeti -->
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Malzeme Türüne Göre Plaka İhtiyacı</h3>
             <div id="material-plate-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
           </div>
 
-          <!-- 2D Plaka Yerleşim Önizlemesi -->
           <div class="p-4 rounded-xl bg-slate-900 text-white space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -690,7 +679,6 @@
             <div id="nesting-canvas" class="relative w-full h-56 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden p-1"></div>
           </div>
 
-          <!-- Hırdavat Satın Alma Listesi -->
           <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">Hırdavat Malzemesi Satın Alma Listesi</h3>
@@ -762,14 +750,18 @@
           <div id="document-preview-content" class="space-y-5 text-xs text-slate-800"></div>
         </section>
 
-        <!-- 2D ÖLÇEKLİ CEPHE & 3D DOLAP GÖRSELLEŞTİRME KARTI -->
+        <!-- NETLEŞTİRİLMİŞ 2D ÖLÇEKLİ CEPHE & 3D DOLAP GÖRSELLEŞTİRME KARTI -->
         <section id="visual-2d-3d-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4 no-print">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
-              <h2 class="text-base font-bold text-slate-900">2D Ölçekli Cephe & 3D Dolap Çizimi</h2>
-              <p id="visual-model-caption" class="text-[11px] text-slate-500">Seçili bölüme göre canlı çizim • 3D alanda sürükleyerek döndür, tekerlekle yakınlaştır.</p>
+              <h2 class="text-base font-bold text-slate-900">2D Teknik Cephe & 3D Kapak/Raf Çizimi</h2>
+              <p id="visual-model-caption" class="text-[11px] text-slate-500">Kapak bölünmeleri, açılış yönleri, çekmeceler ve raf aralıkları</p>
             </div>
-            <div class="flex items-center gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button type="button" id="btn-toggle-xray" onclick="toggleDoorXray()"
+                class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold">
+                Kapakları Aç / İçini Göster
+              </button>
               <button type="button" onclick="reset3DCamera()"
                 class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">
                 3D Açıyı Sıfırla
@@ -781,20 +773,29 @@
             <!-- 2D SVG Cephe Çizimi -->
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-slate-700">
-                <span>2D Cephe & Modül Ölçeği</span>
+                <span>2D Teknik Cephe Görünümü</span>
                 <span id="svg-2d-dims" class="text-indigo-600">0 × 0 cm</span>
               </div>
-              <svg id="cabinet-2d-svg" viewBox="0 0 400 240" class="w-full h-56 bg-white rounded-lg border border-slate-200"></svg>
+              <svg id="cabinet-2d-svg" viewBox="0 0 420 260" class="w-full h-64 bg-white rounded-lg border border-slate-200"></svg>
+              <div id="svg-2d-legend" class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600 pt-1">
+                <span><span class="inline-block w-2.5 h-2.5 bg-indigo-100 border border-indigo-600 mr-1"></span>Kapak & Açılış Yönü</span>
+                <span><span class="inline-block w-2.5 h-2.5 bg-amber-100 border border-amber-600 mr-1"></span>Çekmece</span>
+                <span><span class="inline-block w-3 border-t-2 border-dashed border-emerald-600 mr-1"></span>İç Raf</span>
+              </div>
             </div>
 
             <!-- 3D Canvas Çizimi -->
             <div class="p-3 rounded-xl bg-slate-900 text-white space-y-2">
               <div class="flex items-center justify-between text-xs font-bold text-slate-200">
-                <span>3D Hacim Önizlemesi</span>
+                <span>3D Kapaklı & Raflı Görünüm</span>
                 <span id="canvas-3d-badge" class="text-amber-300">Düz Yerleşim</span>
               </div>
-              <canvas id="cabinet-3d-canvas" width="420" height="220"
-                class="w-full h-56 bg-slate-800 rounded-lg border border-slate-700 cursor-grab active:cursor-grabbing"></canvas>
+              <canvas id="cabinet-3d-canvas" width="440" height="256"
+                class="w-full h-64 bg-slate-800 rounded-lg border border-slate-700 cursor-grab active:cursor-grabbing"></canvas>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                <span>Sürükle: Döndür • Tekerlek: Yakınlaştır</span>
+                <span id="canvas-3d-detail-info" class="text-slate-300 font-semibold"></span>
+              </div>
             </div>
           </div>
         </section>
@@ -810,10 +811,8 @@
             </span>
           </div>
 
-          <!-- Aktif Oda Kalemleri (Sadece Hesap Modunda) -->
           <div id="active-room-breakdown" class="space-y-2 text-xs transparent-only"></div>
 
-          <!-- Aktif Oda İşçilik (Sadece Hesap Modunda) -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs transparent-only">
             <div class="flex items-center justify-between font-bold text-slate-800">
               <span>Aktif Oda İşçilik</span>
@@ -829,7 +828,6 @@
             </div>
           </div>
 
-          <!-- Aktif Oda Toplamları -->
           <div class="space-y-1.5 pt-2 border-t text-xs">
             <div class="flex justify-between">
               <span class="text-slate-600">KDV Hariç Oda Toplamı:</span>
@@ -845,7 +843,6 @@
             </div>
           </div>
 
-          <!-- KDV, İskonto & Kapora Ayarları -->
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs no-print">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-slate-700">KDV Oranı:</span>
@@ -880,7 +877,6 @@
             </div>
           </div>
 
-          <!-- Tüm Odalar / Proje Genel Toplam -->
           <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-2 text-xs">
             <div class="flex justify-between items-center">
               <span class="font-bold text-slate-200">Tüm Odalar Genel Toplam</span>
@@ -911,7 +907,6 @@
             </div>
           </div>
 
-          <!-- Müşteri Modu Kapsam Özeti Kartı -->
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
             <div class="font-bold">Teklif Kapsam & Teslim Notu</div>
             <p id="summary-scope-text" class="text-amber-900 leading-relaxed">
@@ -919,7 +914,6 @@
             </p>
           </div>
 
-          <!-- Hızlı İşlemler -->
           <div class="grid grid-cols-2 gap-2 text-xs no-print">
             <input id="wa-phone-input" type="text" placeholder="Tel: 05xx..."
               class="col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
@@ -964,7 +958,8 @@
       wastePercent: 10,
       vatRate: 20,
       vatInclusive: false,
-      cam3D: { yaw: 0.52, pitch: 0.34, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 },
+      doorXray: false,
+      cam3D: { yaw: 0.48, pitch: 0.28, zoom: 1.0, dragging: false, lastX: 0, lastY: 0 },
       materials: {
         mutfakKapak: 'MDF',
         mutfakTezgah: 'Granit',
@@ -1047,6 +1042,18 @@
         maximumFractionDigits: 2
       }) + ' ₺';
     }
+
+    window.toggleDoorXray = function () {
+      appState.doorXray = !appState.doorXray;
+      const btn = document.getElementById('btn-toggle-xray');
+      if (btn) {
+        btn.textContent = appState.doorXray ? 'Kapakları Kapat' : 'Kapakları Aç / İçini Göster';
+        btn.className = appState.doorXray
+          ? 'px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold'
+          : 'px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold';
+      }
+      render2D3DCabinetViews();
+    };
 
     window.configureAccountPin = function () {
       const currentPin = localStorage.getItem(STORAGE_KEY_PIN) || '';
@@ -1724,15 +1731,35 @@
       window.location.reload();
     };
 
-    // ---- 2D SVG & 3D CANVAS ÇİZİM MOTORU ----
+    // ---- NETLEŞTİRİLMİŞ 2D TEKNİK CEPHE & 3D KAPAK/RAF ÇİZİM MOTORU ----
     function getActiveVisualSpec() {
       if (appState.activeTab === 'banyo') {
         const w = num('b-alt-en') || 100;
-        const h = (num('b-alt-yuk') || 55) + (num('b-ust-yuk') || 70);
+        const lowerH = num('b-alt-yuk') || 55;
+        const upperH = num('b-ust-yuk') || 70;
+        const gapH = 35;
         const d = num('b-alt-derinlik') || 48;
         const doors = calcDynamicGroup('banyoKapak').totalCount || 2;
-        const shelves = num('b-alt-raf-adet') + num('b-ust-raf-adet');
-        return { title: 'Banyo Dolabı', w, h, d, doors, shelves, isL: false };
+        const drawers = num('b-alt-cek-adet');
+        const lowerShelves = num('b-alt-raf-adet');
+        const upperShelves = num('b-ust-raf-adet');
+        return {
+          kind: 'split',
+          title: 'Banyo Dolabı',
+          w,
+          h: lowerH + gapH + upperH,
+          lowerH,
+          gapH,
+          upperH,
+          d,
+          lowerDoors: Math.max(1, Math.min(doors, 4)),
+          upperDoors: 2,
+          drawers,
+          lowerShelves,
+          upperShelves,
+          sliding: false,
+          isL: false
+        };
       }
       if (appState.activeTab === 'vestiyer') {
         const w = num('v-en') || 180;
@@ -1740,7 +1767,19 @@
         const d = num('v-derinlik') || 40;
         const doors = calcDynamicGroup('vestiyerKapak').totalCount || 4;
         const shelves = num('v-raf-adet') + num('v-ayak-raf-adet');
-        return { title: 'Vestiyer', w, h, d, doors, shelves, isL: false };
+        const drawers = num('v-cek-adet');
+        return {
+          kind: 'tall',
+          title: 'Vestiyer',
+          w,
+          h,
+          d,
+          doors: Math.max(1, doors),
+          shelves,
+          drawers,
+          sliding: appState.vestiyerDoor === 'Sürgülü',
+          isL: false
+        };
       }
       if (appState.activeTab === 'gardirop') {
         const w = num('g-k1-en') || 240;
@@ -1748,29 +1787,139 @@
         const d = num('g-k1-derinlik') || 60;
         const doors = calcDynamicGroup('gardiropKapak').totalCount || 4;
         const shelves = num('g-k1-raf-adet') + (appState.gardiropType === 'L' ? num('g-k2-raf-adet') : 0);
-        return { title: 'Gardırop', w, h, d, doors, shelves, isL: appState.gardiropType === 'L', legW: num('g-k2-en') || 150 };
+        const drawers = num('g-cek-adet');
+        const isSliding = num('g-surgu-adet') > 0;
+        return {
+          kind: 'tall',
+          title: 'Gardırop',
+          w,
+          h,
+          d,
+          doors: Math.max(1, doors),
+          shelves,
+          drawers,
+          sliding: isSliding,
+          isL: appState.gardiropType === 'L',
+          legW: num('g-k2-en') || 150
+        };
       }
       if (appState.activeTab === 'ozel') {
-        const lastCab = [...(appState.customItems || [])].reverse().find(x => x.cabinetSpec)?.cabinetSpec;
-        if (lastCab) {
-          return { title: lastCab.name, w: lastCab.en, h: lastCab.yuk, d: lastCab.der, doors: lastCab.kapak || 2, shelves: lastCab.raf || 2, isL: false };
-        }
-        return { title: 'Özel Modül', w: 90, h: 200, d: 50, doors: 2, shelves: 3, isL: false };
+        const name = (document.getElementById('pc-name')?.value || 'Özel Modül').trim();
+        const w = num('pc-en') || 80;
+        const h = num('pc-yuk') || 220;
+        const d = num('pc-der') || 55;
+        const shelves = num('pc-raf');
+        const doors = num('pc-kapak') || 2;
+        return {
+          kind: 'tall',
+          title: name,
+          w,
+          h,
+          d,
+          doors: Math.max(1, doors),
+          shelves,
+          drawers: 0,
+          sliding: false,
+          isL: false
+        };
       }
+      // Mutfak: Alt + Tezgah Boşluğu + Üst Dolap ayrı katmanlar
       const w = num('m-alt-k1-en') || 300;
-      const h = (num('m-alt-yuk') || num('m-alt-k1-yuk') || 72) + (num('m-ust-k1-yuk') || 75) + 45;
+      const lowerH = num('m-alt-k1-yuk') || 72;
+      const gapH = 55;
+      const upperH = num('m-ust-k1-yuk') || 75;
       const d = num('m-alt-k1-der') || 56;
-      const doors = calcDynamicGroup('mutfakKapak').totalCount || 6;
-      const shelves = num('m-alt-k1-raf-adet') + num('m-ust-k1-raf-adet');
-      return { title: 'Mutfak Dolabı', w, h, d, doors, shelves, isL: appState.mutfakAltType === 'L', legW: num('m-alt-k2-en') || 180 };
+      const totalDoors = calcDynamicGroup('mutfakKapak').totalCount || 6;
+      const lowerDoors = Math.max(2, Math.ceil(totalDoors / 2));
+      const upperDoors = Math.max(2, Math.floor(totalDoors / 2));
+      return {
+        kind: 'split',
+        title: 'Mutfak Dolabı',
+        w,
+        h: lowerH + gapH + upperH,
+        lowerH,
+        gapH,
+        upperH,
+        d,
+        lowerDoors,
+        upperDoors,
+        drawers: num('m-alt-cek-adet'),
+        lowerShelves: num('m-alt-k1-raf-adet'),
+        upperShelves: num('m-ust-k1-raf-adet'),
+        sliding: false,
+        isL: appState.mutfakAltType === 'L',
+        legW: num('m-alt-k2-en') || 180
+      };
     }
 
     window.reset3DCamera = function () {
-      appState.cam3D.yaw = 0.52;
-      appState.cam3D.pitch = 0.34;
+      appState.cam3D.yaw = 0.48;
+      appState.cam3D.pitch = 0.28;
       appState.cam3D.zoom = 1.0;
       render2D3DCabinetViews();
     };
+
+    function draw2DCabinetSection(x0, y0, rw, rh, doorCount, shelfCount, drawerCount, isSliding, xray, labelText) {
+      let out = '';
+      // Ana Gövde Çerçevesi
+      out += `<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="2.2" rx="2"/>`;
+
+      // Üstten Çekmece Bölmesi (varsa)
+      let doorAreaY = y0;
+      let doorAreaH = rh;
+      if (drawerCount > 0 && rh > 42) {
+        const drwTotalH = Math.min(rh * 0.36, Math.max(16, drawerCount * 13));
+        const singleDrwH = drwTotalH / Math.min(drawerCount, 3);
+        const shownDrws = Math.min(drawerCount, 3);
+        for (let d = 0; d < shownDrws; d++) {
+          const dy = y0 + d * singleDrwH;
+          out += `<rect x="${x0 + 2}" y="${dy + 1.5}" width="${rw - 4}" height="${Math.max(6, singleDrwH - 3)}" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" rx="1.5"/>`;
+          out += `<line x1="${x0 + rw * 0.42}" y1="${dy + singleDrwH / 2}" x2="${x0 + rw * 0.58}" y2="${dy + singleDrwH / 2}" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>`;
+        }
+        doorAreaY = y0 + drwTotalH;
+        doorAreaH = rh - drwTotalH;
+      }
+
+      // İç Raflar (Kesikli yeşil çizgiler + raf aralığı etiketi)
+      const shCount = Math.max(0, Math.min(shelfCount, 8));
+      for (let s = 1; s <= shCount; s++) {
+        const sy = doorAreaY + (doorAreaH / (shCount + 1)) * s;
+        out += `<line x1="${x0 + 3}" y1="${sy}" x2="${x0 + rw - 3}" y2="${sy}" stroke="#059669" stroke-dasharray="${xray ? 'none' : '4 3'}" stroke-width="${xray ? '1.8' : '1.2'}"/>`;
+      }
+
+      // Kapaklar (X-Ray açık değilse belirgin, açıksa şeffaf)
+      const cols = Math.max(1, Math.min(doorCount, 8));
+      const colW = rw / cols;
+      const doorFillOpacity = xray ? '0.12' : '0.52';
+      for (let c = 0; c < cols; c++) {
+        const cx = x0 + c * colW;
+        const dw = Math.max(6, colW - 3);
+        const dh = Math.max(10, doorAreaH - 3);
+        out += `<rect x="${cx + 1.5}" y="${doorAreaY + 1.5}" width="${dw}" height="${dh}" fill="#c7d2fe" fill-opacity="${doorFillOpacity}" stroke="#4338ca" stroke-width="1.4" rx="1.5"/>`;
+
+        if (isSliding) {
+          // Sürgü Yön Oku
+          const dir = c % 2 === 0 ? 1 : -1;
+          const midX = cx + colW / 2;
+          const midY = doorAreaY + doorAreaH / 2;
+          out += `<line x1="${midX - 10 * dir}" y1="${midY}" x2="${midX + 10 * dir}" y2="${midY}" stroke="#312e81" stroke-width="1.6"/>`;
+          out += `<polyline points="${midX + 5 * dir},${midY - 4} ${midX + 10 * dir},${midY} ${midX + 5 * dir},${midY + 4}" fill="none" stroke="#312e81" stroke-width="1.6"/>`;
+        } else {
+          // Menteşeli Kapak Açılış Üçgeni + Kulp
+          const opensLeft = c % 2 === 0;
+          const hingeX = opensLeft ? cx + 2 : cx + colW - 2;
+          const handleX = opensLeft ? cx + colW - 6 : cx + 6;
+          const midY = doorAreaY + doorAreaH / 2;
+          out += `<polyline points="${hingeX},${doorAreaY + 2} ${handleX},${midY} ${hingeX},${doorAreaY + doorAreaH - 2}" fill="none" stroke="#6366f1" stroke-width="0.9" stroke-dasharray="3 2" opacity="0.8"/>`;
+          out += `<line x1="${handleX}" y1="${midY - Math.min(10, doorAreaH * 0.16)}" x2="${handleX}" y2="${midY + Math.min(10, doorAreaH * 0.16)}" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+      }
+
+      if (labelText) {
+        out += `<text x="${x0 + rw + 6}" y="${y0 + rh / 2 + 3}" font-size="9.5" font-weight="bold" fill="#475569">${labelText}</text>`;
+      }
+      return out;
+    }
 
     function render2D3DCabinetViews() {
       const spec = getActiveVisualSpec();
@@ -1778,39 +1927,60 @@
       const dimsLabel = document.getElementById('svg-2d-dims');
       const caption = document.getElementById('visual-model-caption');
       const badge3D = document.getElementById('canvas-3d-badge');
+      const info3D = document.getElementById('canvas-3d-detail-info');
+
+      const totalDoors = spec.kind === 'split' ? (spec.lowerDoors + spec.upperDoors) : spec.doors;
+      const totalShelves = spec.kind === 'split' ? (spec.lowerShelves + spec.upperShelves) : spec.shelves;
+
       if (dimsLabel) dimsLabel.textContent = `${spec.w} × ${spec.h} cm (Der: ${spec.d} cm)`;
-      if (caption) caption.textContent = `${spec.title} • ${spec.doors} Kapak • ${spec.shelves} Raf`;
+      if (caption) caption.textContent = `${spec.title} • ${totalDoors} Kapak • ${totalShelves} Raf • ${spec.drawers || 0} Çekmece`;
       if (badge3D) badge3D.textContent = spec.isL ? 'Köşe (L) Yerleşim' : 'Düz Yerleşim';
+      if (info3D) info3D.textContent = `${totalDoors} Kapak | ${totalShelves} Raf`;
 
       if (svg) {
-        const pad = 28;
-        const maxW = 400 - pad * 2;
-        const maxH = 240 - pad * 2;
+        const padLeft = 42, padRight = 56, padTop = 26, padBot = 24;
+        const maxW = 420 - padLeft - padRight;
+        const maxH = 260 - padTop - padBot;
         const scale = Math.min(maxW / Math.max(spec.w, 1), maxH / Math.max(spec.h, 1));
-        const rw = Math.max(40, spec.w * scale);
-        const rh = Math.max(40, spec.h * scale);
-        const x0 = (400 - rw) / 2;
-        const y0 = (240 - rh) / 2;
+        const rw = Math.max(70, spec.w * scale);
+        const rh = Math.max(70, spec.h * scale);
+        const x0 = padLeft + (maxW - rw) / 2;
+        const y0 = padTop + (maxH - rh) / 2;
 
-        let partsSvg = `<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5" rx="3"/>`;
-        const cols = Math.max(1, Math.min(spec.doors, 8));
-        const colW = rw / cols;
-        for (let c = 0; c < cols; c++) {
-          const cx = x0 + c * colW;
-          partsSvg += `<rect x="${cx + 2}" y="${y0 + 2}" width="${Math.max(4, colW - 4)}" height="${Math.max(8, rh - 4)}" fill="#e0e7ff" fill-opacity="0.45" stroke="#4f46e5" stroke-width="1.2"/>`;
-          const handleX = c % 2 === 0 ? cx + colW - 8 : cx + 8;
-          partsSvg += `<line x1="${handleX}" y1="${y0 + rh * 0.45}" x2="${handleX}" y2="${y0 + rh * 0.62}" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>`;
+        let partsSvg = '';
+        if (spec.kind === 'split') {
+          const upperH = rh * (spec.upperH / spec.h);
+          const gapH = rh * (spec.gapH / spec.h);
+          const lowerH = rh * (spec.lowerH / spec.h);
+
+          // Üst Dolap
+          partsSvg += draw2DCabinetSection(x0, y0, rw, upperH, spec.upperDoors, spec.upperShelves, 0, false, appState.doorXray, `Üst (${spec.upperH}cm)`);
+          // Tezgah Çizgisi
+          const counterY = y0 + upperH + gapH;
+          partsSvg += `<rect x="${x0 - 2}" y="${counterY - 4}" width="${rw + 4}" height="4" fill="#334155" rx="1"/>`;
+          partsSvg += `<text x="${x0 + rw / 2}" y="${y0 + upperH + gapH / 2 + 2}" text-anchor="middle" font-size="9" fill="#64748b">Tezgah Arası (${spec.gapH} cm)</text>`;
+          // Alt Dolap
+          partsSvg += draw2DCabinetSection(x0, counterY, rw, lowerH, spec.lowerDoors, spec.lowerShelves, spec.drawers, false, appState.doorXray, `Alt (${spec.lowerH}cm)`);
+        } else {
+          const shelfSpacing = spec.shelves > 0 ? Math.round(spec.h / (spec.shelves + 1)) : 0;
+          const lbl = shelfSpacing > 0 ? `Raf Ara: ~${shelfSpacing}cm` : '';
+          partsSvg += draw2DCabinetSection(x0, y0, rw, rh, spec.doors, spec.shelves, spec.drawers, spec.sliding, appState.doorXray, lbl);
         }
-        const shCount = Math.max(0, Math.min(spec.shelves, 8));
-        for (let s = 1; s <= shCount; s++) {
-          const sy = y0 + (rh / (shCount + 1)) * s;
-          partsSvg += `<line x1="${x0 + 3}" y1="${sy}" x2="${x0 + rw - 3}" y2="${sy}" stroke="#94a3b8" stroke-dasharray="4 3" stroke-width="1"/>`;
-        }
-        partsSvg += `<text x="${x0 + rw / 2}" y="${y0 - 8}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${spec.w} cm</text>`;
-        partsSvg += `<text x="${x0 - 8}" y="${y0 + rh / 2}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a" transform="rotate(-90 ${x0 - 8} ${y0 + rh / 2})">${spec.h} cm</text>`;
+
+        // Üst Genişlik Ölçü Çizgisi
+        partsSvg += `<line x1="${x0}" y1="${y0 - 10}" x2="${x0 + rw}" y2="${y0 - 10}" stroke="#0f172a" stroke-width="1"/>`;
+        partsSvg += `<line x1="${x0}" y1="${y0 - 14}" x2="${x0}" y2="${y0 - 6}" stroke="#0f172a" stroke-width="1"/>`;
+        partsSvg += `<line x1="${x0 + rw}" y1="${y0 - 14}" x2="${x0 + rw}" y2="${y0 - 6}" stroke="#0f172a" stroke-width="1"/>`;
+        partsSvg += `<text x="${x0 + rw / 2}" y="${y0 - 13}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a">${spec.w} cm</text>`;
+
+        // Sol Yükseklik Ölçü Çizgisi
+        partsSvg += `<line x1="${x0 - 10}" y1="${y0}" x2="${x0 - 10}" y2="${y0 + rh}" stroke="#0f172a" stroke-width="1"/>`;
+        partsSvg += `<text x="${x0 - 15}" y="${y0 + rh / 2}" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0f172a" transform="rotate(-90 ${x0 - 15} ${y0 + rh / 2})">${spec.h} cm</text>`;
+
         svg.innerHTML = partsSvg;
       }
 
+      // ---- 3D CANVAS RENDER (KAPAK DERZLERİ, KULPLAR VE RAFLAR DAHİL) ----
       const canvas = document.getElementById('cabinet-3d-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
@@ -1829,24 +1999,24 @@
         const z1 = x * sinY + z * cosY;
         const y2 = y * cosP - z1 * sinP;
         const z2 = y * sinP + z1 * cosP;
-        const persp = 650 / (650 + z2 * baseScale);
+        const persp = 680 / (680 + z2 * baseScale);
         return {
           px: cw / 2 + x1 * baseScale * persp,
-          py: ch * 0.56 - y2 * baseScale * persp
+          py: ch * 0.55 - y2 * baseScale * persp
         };
       }
 
-      function drawBox3D(cx, cy, cz, w, h, d, fillFront, fillSide, fillTop) {
+      function drawDetailedBox3D(cx, cy, cz, w, h, d, doors, shelves, drawers, colors) {
         const hw = w / 2, hh = h / 2, hd = d / 2;
         const pts = [
-          project(cx - hw, cy - hh, cz + hd), // 0 front-bot-left
-          project(cx + hw, cy - hh, cz + hd), // 1 front-bot-right
-          project(cx + hw, cy + hh, cz + hd), // 2 front-top-right
-          project(cx - hw, cy + hh, cz + hd), // 3 front-top-left
-          project(cx - hw, cy - hh, cz - hd), // 4 back-bot-left
-          project(cx + hw, cy - hh, cz - hd), // 5 back-bot-right
-          project(cx + hw, cy + hh, cz - hd), // 6 back-top-right
-          project(cx - hw, cy + hh, cz - hd)  // 7 back-top-left
+          project(cx - hw, cy - hh, cz + hd),
+          project(cx + hw, cy - hh, cz + hd),
+          project(cx + hw, cy + hh, cz + hd),
+          project(cx - hw, cy + hh, cz + hd),
+          project(cx - hw, cy - hh, cz - hd),
+          project(cx + hw, cy - hh, cz - hd),
+          project(cx + hw, cy + hh, cz - hd),
+          project(cx - hw, cy + hh, cz - hd)
         ];
         const poly = (idxs, fill) => {
           ctx.beginPath();
@@ -1855,19 +2025,90 @@
           ctx.closePath();
           ctx.fillStyle = fill;
           ctx.fill();
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#e2e8f0';
+          ctx.lineWidth = 1.2;
           ctx.stroke();
         };
-        poly([0, 1, 2, 3], fillFront);
-        poly([1, 5, 6, 2], fillSide);
-        poly([3, 2, 6, 7], fillTop);
+        poly([0, 1, 2, 3], colors.front);
+        poly([1, 5, 6, 2], colors.side);
+        poly([3, 2, 6, 7], colors.top);
+
+        // Ön Yüzeye Kapak Bölünmeleri, Kulplar ve Raflar
+        const cols = Math.max(1, Math.min(doors, 8));
+        for (let c = 1; c < cols; c++) {
+          const xLine = cx - hw + (w / cols) * c;
+          const pBot = project(xLine, cy - hh, cz + hd + 0.3);
+          const pTop = project(xLine, cy + hh, cz + hd + 0.3);
+          ctx.beginPath();
+          ctx.moveTo(pBot.px, pBot.py);
+          ctx.lineTo(pTop.px, pTop.py);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        }
+
+        // Kulplar (Her kapak kanadında)
+        for (let c = 0; c < cols; c++) {
+          const colW = w / cols;
+          const hX = c % 2 === 0 ? cx - hw + (c + 1) * colW - colW * 0.16 : cx - hw + c * colW + colW * 0.16;
+          const h1 = project(hX, cy - h * 0.12, cz + hd + 0.6);
+          const h2 = project(hX, cy + h * 0.12, cz + hd + 0.6);
+          ctx.beginPath();
+          ctx.moveTo(h1.px, h1.py);
+          ctx.lineTo(h2.px, h2.py);
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+
+        // İç Raf Çizgileri (Kesikli belirgin çizgi)
+        const sh = Math.max(0, Math.min(shelves, 8));
+        for (let s = 1; s <= sh; s++) {
+          const yLine = cy - hh + (h / (sh + 1)) * s;
+          const pL = project(cx - hw + 1, yLine, cz + hd + 0.2);
+          const pR = project(cx + hw - 1, yLine, cz + hd + 0.2);
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pL.px, pL.py);
+          ctx.lineTo(pR.px, pR.py);
+          ctx.strokeStyle = appState.doorXray ? '#34d399' : 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = appState.doorXray ? 1.8 : 1;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
-      drawBox3D(0, 0, 0, spec.w, spec.h, spec.d, 'rgba(99, 102, 241, 0.75)', 'rgba(79, 70, 229, 0.85)', 'rgba(165, 180, 252, 0.85)');
+      const mainColors = {
+        front: appState.doorXray ? 'rgba(99, 102, 241, 0.28)' : 'rgba(99, 102, 241, 0.78)',
+        side: 'rgba(67, 56, 202, 0.88)',
+        top: 'rgba(165, 180, 252, 0.88)'
+      };
+
+      if (spec.kind === 'split') {
+        const totalH = spec.h;
+        const lowerCenterY = -totalH / 2 + spec.lowerH / 2;
+        const upperCenterY = totalH / 2 - spec.upperH / 2;
+        drawDetailedBox3D(0, lowerCenterY, 0, spec.w, spec.lowerH, spec.d, spec.lowerDoors, spec.lowerShelves, spec.drawers, mainColors);
+        drawDetailedBox3D(0, upperCenterY, -spec.d * 0.18, spec.w, spec.upperH, spec.d * 0.62, spec.upperDoors, spec.upperShelves, 0, mainColors);
+      } else {
+        drawDetailedBox3D(0, 0, 0, spec.w, spec.h, spec.d, spec.doors, spec.shelves, spec.drawers, mainColors);
+      }
+
       if (spec.isL) {
         const legW = spec.legW || 140;
-        drawBox3D(spec.w / 2 + spec.d / 2, 0, -legW / 2, spec.d, spec.h, legW, 'rgba(245, 158, 11, 0.72)', 'rgba(217, 119, 6, 0.82)', 'rgba(252, 211, 77, 0.85)');
+        const lColors = {
+          front: 'rgba(245, 158, 11, 0.76)',
+          side: 'rgba(217, 119, 6, 0.86)',
+          top: 'rgba(252, 211, 77, 0.88)'
+        };
+        if (spec.kind === 'split') {
+          const totalH = spec.h;
+          drawDetailedBox3D(spec.w / 2 + spec.d / 2, -totalH / 2 + spec.lowerH / 2, -legW / 2, spec.d, spec.lowerH, legW, 2, 1, 0, lColors);
+          drawDetailedBox3D(spec.w / 2 + spec.d * 0.31, totalH / 2 - spec.upperH / 2, -legW / 2, spec.d * 0.62, spec.upperH, legW, 2, 1, 0, lColors);
+        } else {
+          drawDetailedBox3D(spec.w / 2 + spec.d / 2, 0, -legW / 2, spec.d, spec.h, legW, 2, 3, 0, lColors);
+        }
       }
     }
 
@@ -2072,7 +2313,6 @@
       const doors = (key, room, label) => appState.rows[key].forEach((r, i) =>
         add('door', room, `${label} Kapağı (Tip ${i + 1})`, appState.materials[key], 'door', r.width, r.height, r.count, 4));
 
-      // ---- MUTFAK ----
       body('mAlt1', 'Mutfak', 'Alt Dolap 1.K', num('m-alt-k1-en'), num('m-alt-k1-yuk'), num('m-alt-k1-der'), num('m-alt-k1-modul') || 1, 'kusak', GOV);
       shelf('mAlt1', 'Mutfak', 'Alt Dolap 1.K Rafı', 'm-alt-k1-raf', GOV);
       if (appState.mutfakAltType === 'L') {
@@ -2135,7 +2375,6 @@
         ]
       };
 
-      // ---- BANYO ----
       const bMat = appState.materials.banyoGovde;
       body('bAlt', 'Banyo', 'Alt Lavabo', num('b-alt-en'), num('b-alt-yuk'), num('b-alt-derinlik'), 1, 'kusak', bMat);
       shelf('bAlt', 'Banyo', 'Alt Lavabo Rafı', 'b-alt-raf', bMat);
@@ -2173,7 +2412,6 @@
         ]
       };
 
-      // ---- VESTİYER ----
       body('vAna', 'Vestiyer', 'Vestiyer', num('v-en'), num('v-yuk'), num('v-derinlik'), 1, 'tavan', GOV);
       shelf('vAna', 'Vestiyer', 'Vestiyer Rafı', 'v-raf', GOV);
       shelf('vAna', 'Vestiyer', 'Ayakkabılık Rafı', 'v-ayak-raf', GOV);
@@ -2208,7 +2446,6 @@
         ]
       };
 
-      // ---- GARDIROP ----
       body('gK1', 'Gardırop', 'Gardırop 1.K', num('g-k1-en'), num('g-k1-yuk'), num('g-k1-derinlik'), 1, 'tavan', GOV);
       shelf('gK1', 'Gardırop', 'Gardırop 1.K Rafı', 'g-k1-raf', GOV);
       if (appState.gardiropType === 'L') {
@@ -2245,7 +2482,6 @@
         ]
       };
 
-      // ---- PARAMETRİK ÖZEL DOLAP PARÇALARI ----
       (appState.customItems || []).forEach(it => {
         if (!it.cabinetSpec) return;
         const s = it.cabinetSpec;
