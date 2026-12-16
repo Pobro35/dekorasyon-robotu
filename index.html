@@ -29,7 +29,7 @@
             Dekorasyon m² Fiyatlandırma, 2D/3D & Atölye Robotu
           </h1>
           <p class="text-xs md:text-sm text-slate-300 mt-1">
-            Müşteri & Hesap Modu • 3 Paket Teklif • Onaylı Projeler, Taksit & Sabit Gider Defteri
+            Müşteri & Hesap Modu • 3 Paket Teklif • Taksit Çizelgesi, Ay Ay Sabit Gider & Anlık Kâr/Zarar
           </p>
         </div>
 
@@ -674,9 +674,15 @@
           </div>
 
           <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xs font-bold text-amber-950 uppercase tracking-wide">Hırdavat Malzemesi Satın Alma Listesi</h3>
-              <span id="hw-purchase-total-cost" class="text-xs font-extrabold text-amber-950 detail-cost-item">0,00 ₺</span>
+              <div class="flex items-center gap-2 detail-cost-item">
+                <span id="hw-purchase-total-cost" class="text-xs font-extrabold text-amber-950">0,00 ₺</span>
+                <button type="button" onclick="transferHardwareToDebt()"
+                  class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-bold">
+                  Hırdavatçı Borcuna Aktar
+                </button>
+              </div>
             </div>
             <div class="overflow-x-auto border border-amber-200 rounded-xl bg-white">
               <table class="w-full text-left text-xs">
@@ -744,16 +750,26 @@
           <div id="document-preview-content" class="space-y-5 text-xs text-slate-800"></div>
         </section>
 
-        <!-- 8. TEKLİF, ONAYLI PROJE & SABİT GİDER DEFTERİ -->
+        <!-- 8. TEKLİF, ONAYLI PROJE, TAKSİT, AY AY GİDER & KÂR/ZARAR DEFTERİ -->
         <section id="panel-defter" class="room-panel hidden bg-white rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">8. Teklif, Onaylı Proje & Sabit Gider Defteri</h2>
-              <p class="text-xs text-slate-500">Teklifleri kaydedin, onaylanan projeleri takip edin; kapora, taksit ve sabit giderleri yönetin.</p>
+              <h2 class="text-lg font-bold text-slate-900">8. Teklif, Onaylı Proje, Taksit & Gider Defteri</h2>
+              <p class="text-xs text-slate-500">Taksit çizelgesi, hırdavatçı borcu, ay ay sabit gider tablosu ve anlık kâr/zarar durumu.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs detail-cost-item">
+              <label class="font-bold text-slate-700">Dönem Ayı:</label>
+              <select id="pnl-month-select" onchange="renderLedgerUI()" class="px-3 py-1.5 rounded-xl border bg-slate-50 font-bold text-slate-900">
+                <option value="all">Tüm Yıl (12 Ay)</option>
+                <option value="0">Ocak</option><option value="1">Şubat</option><option value="2">Mart</option>
+                <option value="3">Nisan</option><option value="4">Mayıs</option><option value="5">Haziran</option>
+                <option value="6">Temmuz</option><option value="7">Ağustos</option><option value="8">Eylül</option>
+                <option value="9">Ekim</option><option value="10">Kasım</option><option value="11" selected>Aralık</option>
+              </select>
             </div>
           </div>
 
-          <!-- Finansal Özet Kartları -->
+          <!-- Anlık Kâr / Zarar ve Finansal Özet Kartları -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
               <div class="text-emerald-800 font-semibold">Onaylı Projeler Toplamı</div>
@@ -761,19 +777,19 @@
               <div id="ledger-approved-count" class="text-[11px] text-emerald-700 mt-0.5">0 Onaylı Proje</div>
             </div>
             <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200">
-              <div class="text-indigo-800 font-semibold">Tahsil Edilen (Kapora + Ödemeler)</div>
+              <div class="text-indigo-800 font-semibold">Tahsil Edilen (Kapora + Taksit)</div>
               <div id="ledger-collected-total" class="text-base font-extrabold text-indigo-950 mt-1">0,00 ₺</div>
               <div id="ledger-receivable-total" class="text-[11px] text-indigo-700 mt-0.5">Kalan Alacak: 0,00 ₺</div>
             </div>
             <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 detail-cost-item">
-              <div class="text-rose-800 font-semibold">Sabit & Cari Giderler</div>
+              <div class="text-rose-800 font-semibold">Sabit & Cari Giderler (<span id="pnl-period-label">Aralık</span>)</div>
               <div id="ledger-expenses-total" class="text-base font-extrabold text-rose-950 mt-1">0,00 ₺</div>
               <div id="ledger-unpaid-expenses" class="text-[11px] text-rose-700 mt-0.5">Bekleyen: 0,00 ₺</div>
             </div>
-            <div class="p-3.5 rounded-xl bg-slate-900 text-white detail-cost-item">
-              <div class="text-slate-300 font-semibold">Tahsilat - Gider Farkı</div>
+            <div id="pnl-status-card" class="p-3.5 rounded-xl bg-slate-900 text-white detail-cost-item">
+              <div class="text-slate-300 font-semibold">Anlık Kâr / Zarar Durumu</div>
               <div id="ledger-net-cashflow" class="text-base font-extrabold text-emerald-400 mt-1">0,00 ₺</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">Kasa / Nakit Dengesi</div>
+              <div id="ledger-pnl-badge" class="text-[11px] text-emerald-300 mt-0.5">KÂRDA</div>
             </div>
           </div>
 
@@ -796,17 +812,17 @@
                   <option value="Tamamlandı">Tamamlandı</option>
                 </select></div>
               <div><label class="block font-semibold mb-1">Toplam Tutar (₺)</label>
-                <input id="rec-total-amount" type="number" min="0" step="10" oninput="syncRecAmountPreview()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold" /></div>
+                <input id="rec-total-amount" type="number" min="0" step="10" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold" /></div>
               <div><label class="block font-semibold mb-1">Alınan Kapora (₺)</label>
                 <input id="rec-deposit" type="number" min="0" step="10" value="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Taksit Sayısı</label>
-                <input id="rec-installments" type="number" min="1" max="36" value="1" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+                <input id="rec-installments" type="number" min="1" max="36" value="3" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
             </div>
           </div>
 
           <!-- Kayıtlı Teklifler ve Onaylanmış Projeler Tablosu -->
           <div class="space-y-2">
-            <h3 class="text-sm font-bold text-slate-800">Teklifler & Onaylanmış Projeler (Kapora, Taksit, Kalan Ödeme)</h3>
+            <h3 class="text-sm font-bold text-slate-800">Teklifler & Onaylanmış Projeler</h3>
             <div class="overflow-x-auto border rounded-xl">
               <table class="w-full text-left text-xs">
                 <thead class="bg-slate-900 text-white">
@@ -814,7 +830,7 @@
                     <th class="py-2.5 px-3">Müşteri / Proje</th>
                     <th class="py-2.5 px-3">Durum</th>
                     <th class="py-2.5 px-3 text-right">Toplam</th>
-                    <th class="py-2.5 px-3 text-right">Alınan Kapora</th>
+                    <th class="py-2.5 px-3 text-right">Tahsilat</th>
                     <th class="py-2.5 px-3 text-center">Taksit</th>
                     <th class="py-2.5 px-3 text-right">Kalan Ödeme</th>
                     <th class="py-2.5 px-3 text-right">İşlem</th>
@@ -823,59 +839,93 @@
                 <tbody id="ledger-projects-tbody" class="divide-y divide-slate-200"></tbody>
               </table>
             </div>
+
+            <!-- Seçili Proje Taksit Çizelgesi -->
+            <div id="installment-schedule-box" class="hidden p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 id="installment-schedule-title" class="text-xs font-extrabold text-indigo-950">Taksit Çizelgesi</h4>
+                  <p id="installment-schedule-sub" class="text-[11px] text-indigo-700"></p>
+                </div>
+                <button type="button" onclick="closeInstallmentSchedule()"
+                  class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-indigo-800 text-[11px] font-bold">
+                  Kapat
+                </button>
+              </div>
+              <div id="installment-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs"></div>
+            </div>
           </div>
 
-          <!-- Sabit & Cari Giderler Bölümü (Hesap Modu) -->
+          <!-- Sabit Gider Kalemi Ekleme & Hırdavat Borcu (Hesap Modu) -->
           <div class="p-4 rounded-xl bg-rose-50/40 border border-rose-200 space-y-4 detail-cost-item">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-bold text-rose-950">Sabit & Cari Giderler (Kira, SGK, Hırdavatçı Borcu, Muhasebe vb.)</h3>
-                <p class="text-[11px] text-rose-800">Aylık sabit giderleri ve tedarikçi/hırdavatçı borçlarını kayıt altında tutun.</p>
+                <h3 class="text-sm font-bold text-rose-950">Sabit Gider & Hırdavatçı Borcu Kalemleri</h3>
+                <p class="text-[11px] text-rose-800">Kira, SGK, hırdavatçı borcu, muhasebe gibi kalemleri ekleyip aylık matriste yönetin.</p>
               </div>
+              <button type="button" onclick="transferHardwareToDebt()"
+                class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
+                + Atölye Hırdavat Borcunu Ekle
+              </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 text-xs">
-              <div><label class="block font-semibold mb-1">Kategori</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+              <div><label class="block font-semibold mb-1">Gider Kalemi / Kategori</label>
                 <select id="exp-category" class="w-full px-2.5 py-2 rounded-xl border bg-white text-xs font-semibold">
                   <option value="Kira">Kira</option>
                   <option value="SGK">SGK Ödemesi</option>
                   <option value="Hırdavatçı Borcu">Hırdavatçı Borcu</option>
-                  <option value="Muhasebe">Muhasebe / Mali Müşavir</option>
-                  <option value="Vergi / Harç">Vergi / Harç</option>
-                  <option value="Elektrik / Su / Yakıt">Elektrik / Su / Yakıt</option>
-                  <option value="Diğer">Diğer</option>
+                  <option value="Muhasebe">Muhasebe</option>
+                  <option value="Vergi">Vergi / Harç</option>
+                  <option value="Elektrik/Yakıt">Elektrik / Su / Yakıt</option>
+                  <option value="Diğer Sabit">Diğer Sabit Gider</option>
                 </select></div>
-              <div class="lg:col-span-2"><label class="block font-semibold mb-1">Açıklama / Firma</label>
-                <input id="exp-desc" type="text" placeholder="Örn: Atölye kirası / Yılmaz Hırdavat" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div><label class="block font-semibold mb-1">Tutar (₺)</label>
+              <div class="lg:col-span-2"><label class="block font-semibold mb-1">Açıklama / Tedarikçi</label>
+                <input id="exp-desc" type="text" placeholder="Örn: Atölye Kirası / Yılmaz Hırdavat Cari" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Aylık Tutar (₺)</label>
                 <input id="exp-amount" type="number" min="0" step="10" placeholder="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold" /></div>
-              <div><label class="block font-semibold mb-1">Durum</label>
-                <select id="exp-status" class="w-full px-2.5 py-2 rounded-xl border bg-white text-xs font-semibold">
-                  <option value="Ödendi">Ödendi</option>
-                  <option value="Bekliyor">Bekliyor</option>
-                </select></div>
               <div class="flex items-end">
-                <button type="button" onclick="addExpenseRecord()"
+                <button type="button" onclick="addMonthlyExpenseRow()"
                   class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold">
-                  + Gider Ekle
+                  + Kalem Ekle
                 </button>
               </div>
             </div>
 
-            <div class="overflow-x-auto border border-rose-200 rounded-xl bg-white">
-              <table class="w-full text-left text-xs">
-                <thead class="bg-rose-900 text-white">
-                  <tr>
-                    <th class="py-2 px-3">Kategori</th>
-                    <th class="py-2 px-3">Açıklama</th>
-                    <th class="py-2 px-3">Tarih</th>
-                    <th class="py-2 px-3">Durum</th>
-                    <th class="py-2 px-3 text-right">Tutar</th>
-                    <th class="py-2 px-3 text-right">İşlem</th>
-                  </tr>
-                </thead>
-                <tbody id="ledger-expenses-tbody" class="divide-y divide-rose-100"></tbody>
-              </table>
+            <!-- Ay Ay Sabit Gider Tablosu -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-rose-950">Ay Ay Sabit Gider Tablosu (Ocak – Aralık)</span>
+                <button type="button" onclick="copyFirstMonthToAll()"
+                  class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-800 text-[11px] font-bold hover:bg-rose-100">
+                  İlk Ayı Tüm Yıla Kopyala
+                </button>
+              </div>
+              <div class="overflow-x-auto border border-rose-200 rounded-xl bg-white">
+                <table class="w-full text-left text-[11px]">
+                  <thead class="bg-rose-900 text-white">
+                    <tr>
+                      <th class="py-2 px-2.5 sticky left-0 bg-rose-900">Gider Kalemi</th>
+                      <th class="py-2 px-1.5 text-right">Oca</th>
+                      <th class="py-2 px-1.5 text-right">Şub</th>
+                      <th class="py-2 px-1.5 text-right">Mar</th>
+                      <th class="py-2 px-1.5 text-right">Nis</th>
+                      <th class="py-2 px-1.5 text-right">May</th>
+                      <th class="py-2 px-1.5 text-right">Haz</th>
+                      <th class="py-2 px-1.5 text-right">Tem</th>
+                      <th class="py-2 px-1.5 text-right">Ağu</th>
+                      <th class="py-2 px-1.5 text-right">Eyl</th>
+                      <th class="py-2 px-1.5 text-right">Eki</th>
+                      <th class="py-2 px-1.5 text-right">Kas</th>
+                      <th class="py-2 px-1.5 text-right">Ara</th>
+                      <th class="py-2 px-2 text-right">Yıllık</th>
+                      <th class="py-2 px-1.5 text-center">Sil</th>
+                    </tr>
+                  </thead>
+                  <tbody id="monthly-expenses-matrix-tbody" class="divide-y divide-rose-100"></tbody>
+                  <tfoot id="monthly-expenses-matrix-tfoot" class="bg-rose-50 font-extrabold text-rose-950 border-t border-rose-200"></tfoot>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -1077,7 +1127,9 @@
     const STORAGE_KEY_PROJECTS = 'dekorasyon_robot_projeler_v3';
     const STORAGE_KEY_DEFAULTS = 'dekorasyon_robot_varsayilan_v3';
     const STORAGE_KEY_PIN = 'dekorasyon_robot_hesap_pin_v1';
-    const STORAGE_KEY_LEDGER = 'dekorasyon_robot_defter_v1';
+    const STORAGE_KEY_LEDGER = 'dekorasyon_robot_defter_v2';
+
+    const MONTH_NAMES = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 
     const MATERIAL_PRICE_PRESETS = {
       kapak: {
@@ -1094,6 +1146,7 @@
       docType: 'proforma',
       activeTab: 'mutfak',
       selectedPackage: 'Standart',
+      activeInstallmentRecordId: null,
       mutfakAltType: 'Duz',
       mutfakUstType: 'Duz',
       banyoMount: 'Duvara Asma',
@@ -1137,16 +1190,18 @@
             status: 'Onaylandı',
             totalAmount: 95000,
             deposit: 35000,
-            paidExtra: 10000,
-            installments: 4,
+            paidExtra: 0,
+            installments: 3,
+            paidInstallments: [true, false, false],
+            monthIndex: 11,
             date: new Date().toLocaleDateString('tr-TR')
           }
         ],
-        expenses: [
-          { id: 201, category: 'Kira', desc: 'Atölye Aylık Kira', amount: 18000, status: 'Ödendi', date: new Date().toLocaleDateString('tr-TR') },
-          { id: 202, category: 'SGK', desc: 'Personel SGK Primleri', amount: 9500, status: 'Bekliyor', date: new Date().toLocaleDateString('tr-TR') },
-          { id: 203, category: 'Hırdavatçı Borcu', desc: 'Menteşe, Ray & Kulp Cari', amount: 12400, status: 'Bekliyor', date: new Date().toLocaleDateString('tr-TR') },
-          { id: 204, category: 'Muhasebe', desc: 'Aylık Mali Müşavir Ücreti', amount: 3200, status: 'Ödendi', date: new Date().toLocaleDateString('tr-TR') }
+        monthlyExpenses: [
+          { id: 201, category: 'Kira', desc: 'Atölye Kira', amounts: Array(12).fill(18000) },
+          { id: 202, category: 'SGK', desc: 'SGK Ödemesi', amounts: Array(12).fill(9500) },
+          { id: 203, category: 'Hırdavatçı Borcu', desc: 'Hırdavatçı Cari Borç', amounts: Array(12).fill(12400) },
+          { id: 204, category: 'Muhasebe', desc: 'Mali Müşavir', amounts: Array(12).fill(3200) }
         ]
       },
       computed: {},
@@ -1218,14 +1273,24 @@
         const raw = localStorage.getItem(STORAGE_KEY_LEDGER);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.records) && Array.isArray(parsed.expenses)) {
+          if (parsed && Array.isArray(parsed.records) && Array.isArray(parsed.monthlyExpenses)) {
             appState.ledger = parsed;
           }
         }
       } catch (_) {}
     }
 
-    window.syncRecAmountPreview = function () {};
+    function getRecordPaidAmount(r) {
+      const count = Math.max(1, Math.round(numVal(r.installments) || 1));
+      const baseAfterDeposit = Math.max(0, numVal(r.totalAmount) - numVal(r.deposit));
+      const perInst = baseAfterDeposit / count;
+      const flags = Array.isArray(r.paidInstallments) ? r.paidInstallments : [];
+      let instPaid = 0;
+      for (let i = 0; i < count; i++) {
+        if (flags[i]) instPaid += perInst;
+      }
+      return numVal(r.deposit) + numVal(r.paidExtra) + instPaid;
+    }
 
     window.addLedgerRecordFromCurrent = function () {
       const totals = getProjectTotals();
@@ -1237,6 +1302,8 @@
       const totalAmount = customAmt > 0 ? customAmt : Math.round(totals.gross * 100) / 100;
       const deposit = num('rec-deposit');
       const installments = Math.max(1, Math.round(num('rec-installments') || 1));
+      const selMonth = document.getElementById('pnl-month-select')?.value;
+      const monthIndex = (selMonth && selMonth !== 'all') ? parseInt(selMonth, 10) : new Date().getMonth();
 
       appState.ledger.records.unshift({
         id: Date.now(),
@@ -1246,6 +1313,8 @@
         deposit,
         paidExtra: 0,
         installments,
+        paidInstallments: Array(installments).fill(false),
+        monthIndex,
         date: new Date().toLocaleDateString('tr-TR')
       });
       document.getElementById('rec-client-name').value = '';
@@ -1265,43 +1334,116 @@
       renderLedgerUI();
     };
 
-    window.addPaymentToRecord = function (id) {
-      const rec = appState.ledger.records.find(r => r.id === id);
+    window.openInstallmentSchedule = function (id) {
+      appState.activeInstallmentRecordId = (appState.activeInstallmentRecordId === id) ? null : id;
+      renderInstallmentScheduleBox();
+    };
+
+    window.closeInstallmentSchedule = function () {
+      appState.activeInstallmentRecordId = null;
+      renderInstallmentScheduleBox();
+    };
+
+    window.toggleInstallmentPaid = function (recId, idx) {
+      const rec = appState.ledger.records.find(r => r.id === recId);
       if (!rec) return;
-      const paidSoFar = numVal(rec.deposit) + numVal(rec.paidExtra);
-      const rem = Math.max(0, numVal(rec.totalAmount) - paidSoFar);
-      const raw = prompt(`"${rec.clientName}" için tahsilat tutarı girin (Kalan: ${formatTL(rem)}):`, rem > 0 ? String(rem) : '0');
-      if (raw === null) return;
-      const addVal = numVal(raw);
-      if (addVal <= 0) return;
-      rec.paidExtra = numVal(rec.paidExtra) + addVal;
-      if (rec.status === 'Teklif') rec.status = 'Onaylandı';
+      const count = Math.max(1, Math.round(numVal(rec.installments) || 1));
+      if (!Array.isArray(rec.paidInstallments) || rec.paidInstallments.length !== count) {
+        rec.paidInstallments = Array(count).fill(false);
+      }
+      rec.paidInstallments[idx] = !rec.paidInstallments[idx];
+      if (rec.status === 'Teklif' && rec.paidInstallments.some(Boolean)) {
+        rec.status = 'Onaylandı';
+      }
       persistLedger();
       renderLedgerUI();
     };
 
+    function renderInstallmentScheduleBox() {
+      const box = document.getElementById('installment-schedule-box');
+      const titleEl = document.getElementById('installment-schedule-title');
+      const subEl = document.getElementById('installment-schedule-sub');
+      const listEl = document.getElementById('installment-schedule-list');
+      if (!box || !listEl) return;
+
+      const rec = appState.ledger.records.find(r => r.id === appState.activeInstallmentRecordId);
+      if (!rec) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      const count = Math.max(1, Math.round(numVal(rec.installments) || 1));
+      if (!Array.isArray(rec.paidInstallments) || rec.paidInstallments.length !== count) {
+        rec.paidInstallments = Array(count).fill(false);
+      }
+      const baseAfterDeposit = Math.max(0, numVal(rec.totalAmount) - numVal(rec.deposit));
+      const perInst = baseAfterDeposit / count;
+      const paidTotal = getRecordPaidAmount(rec);
+      const remTotal = Math.max(0, numVal(rec.totalAmount) - paidTotal);
+
+      box.classList.remove('hidden');
+      titleEl.textContent = `${rec.clientName} — Taksit Çizelgesi (${count} Taksit)`;
+      subEl.textContent = `Kapora: ${formatTL(rec.deposit)} • Toplam Tahsilat: ${formatTL(paidTotal)} • Kalan: ${formatTL(remTotal)}`;
+
+      listEl.innerHTML = Array.from({ length: count }, (_, idx) => {
+        const isPaid = Boolean(rec.paidInstallments[idx]);
+        return `<button type="button" onclick="toggleInstallmentPaid(${rec.id}, ${idx})"
+          class="flex items-center justify-between p-2.5 rounded-xl border text-left transition ${
+            isPaid ? 'bg-emerald-100 border-emerald-300 text-emerald-950' : 'bg-white border-indigo-200 text-slate-800 hover:bg-indigo-50'
+          }">
+          <div>
+            <div class="font-bold">${idx + 1}. Taksit</div>
+            <div class="text-[11px] font-semibold">${formatTL(perInst)}</div>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${
+            isPaid ? 'bg-emerald-600 text-white' : 'bg-amber-100 text-amber-900'
+          }">${isPaid ? 'ÖDENDİ' : 'BEKLİYOR'}</span>
+        </button>`;
+      }).join('');
+    }
+
     window.deleteLedgerRecord = function (id) {
+      if (appState.activeInstallmentRecordId === id) appState.activeInstallmentRecordId = null;
       appState.ledger.records = appState.ledger.records.filter(r => r.id !== id);
       persistLedger();
       renderLedgerUI();
     };
 
-    window.addExpenseRecord = function () {
-      const category = document.getElementById('exp-category')?.value || 'Diğer';
-      const desc = (document.getElementById('exp-desc')?.value || category).trim();
-      const amount = num('exp-amount');
-      const status = document.getElementById('exp-status')?.value || 'Ödendi';
-      if (amount <= 0) {
-        alert('Lütfen geçerli bir gider tutarı girin.');
+    window.transferHardwareToDebt = function () {
+      const hwTotal = (appState.hardwarePurchaseList || []).reduce((s, x) => s + numVal(x.totalCost), 0);
+      if (hwTotal <= 0) {
+        alert('Aktarılacak hırdavat satın alma tutarı 0 ₺ görünüyor. Önce hırdavat adedi ve fiyatlarını kontrol edin.');
         return;
       }
-      appState.ledger.expenses.unshift({
+      const selMonth = document.getElementById('pnl-month-select')?.value;
+      const mIdx = (selMonth && selMonth !== 'all') ? parseInt(selMonth, 10) : new Date().getMonth();
+      const amounts = Array(12).fill(0);
+      amounts[mIdx] = Math.round(hwTotal * 100) / 100;
+
+      appState.ledger.monthlyExpenses.unshift({
+        id: Date.now(),
+        category: 'Hırdavatçı Borcu',
+        desc: `Atölye Hırdavat Siparişi (${MONTH_NAMES[mIdx]})`,
+        amounts
+      });
+      persistLedger();
+      renderLedgerUI();
+      alert(`${formatTL(hwTotal)} hırdavatçı borcu ${MONTH_NAMES[mIdx]} ayı sabit/cari gider tablosuna eklendi.`);
+    };
+
+    window.addMonthlyExpenseRow = function () {
+      const category = document.getElementById('exp-category')?.value || 'Kira';
+      const desc = (document.getElementById('exp-desc')?.value || category).trim();
+      const amt = num('exp-amount');
+      if (amt <= 0) {
+        alert('Lütfen geçerli bir aylık tutar girin.');
+        return;
+      }
+      appState.ledger.monthlyExpenses.unshift({
         id: Date.now(),
         category,
         desc,
-        amount,
-        status,
-        date: new Date().toLocaleDateString('tr-TR')
+        amounts: Array(12).fill(amt)
       });
       document.getElementById('exp-desc').value = '';
       document.getElementById('exp-amount').value = '';
@@ -1309,16 +1451,28 @@
       renderLedgerUI();
     };
 
-    window.toggleExpenseStatus = function (id) {
-      const exp = appState.ledger.expenses.find(e => e.id === id);
-      if (!exp) return;
-      exp.status = exp.status === 'Ödendi' ? 'Bekliyor' : 'Ödendi';
+    window.updateMonthlyExpenseCell = function (rowId, monthIdx, val) {
+      const row = appState.ledger.monthlyExpenses.find(r => r.id === rowId);
+      if (!row) return;
+      if (!Array.isArray(row.amounts)) row.amounts = Array(12).fill(0);
+      row.amounts[monthIdx] = numVal(val);
       persistLedger();
       renderLedgerUI();
     };
 
-    window.deleteExpenseRecord = function (id) {
-      appState.ledger.expenses = appState.ledger.expenses.filter(e => e.id !== id);
+    window.copyFirstMonthToAll = function () {
+      appState.ledger.monthlyExpenses.forEach(r => {
+        if (Array.isArray(r.amounts) && r.amounts.length === 12) {
+          const base = numVal(r.amounts[0]);
+          r.amounts = Array(12).fill(base);
+        }
+      });
+      persistLedger();
+      renderLedgerUI();
+    };
+
+    window.deleteMonthlyExpenseRow = function (rowId) {
+      appState.ledger.monthlyExpenses = appState.ledger.monthlyExpenses.filter(r => r.id !== rowId);
       persistLedger();
       renderLedgerUI();
     };
@@ -1327,33 +1481,66 @@
       const badge = document.getElementById('badge-tab-defter');
       if (badge) badge.textContent = `${appState.ledger.records.length} Kayıt`;
 
+      const selMonthVal = document.getElementById('pnl-month-select')?.value ?? '11';
+      const isAllMonths = selMonthVal === 'all';
+      const activeMonthIdx = isAllMonths ? -1 : parseInt(selMonthVal, 10);
+      const periodLabel = isAllMonths ? 'Tüm Yıl' : MONTH_NAMES[activeMonthIdx];
+
+      const periodEl = document.getElementById('pnl-period-label');
+      if (periodEl) periodEl.textContent = periodLabel;
+
       const approvedRecs = appState.ledger.records.filter(r => r.status === 'Onaylandı' || r.status === 'Tamamlandı');
-      const approvedTotal = approvedRecs.reduce((s, r) => s + numVal(r.totalAmount), 0);
-      const collectedTotal = approvedRecs.reduce((s, r) => s + numVal(r.deposit) + numVal(r.paidExtra), 0);
+      const filteredApproved = isAllMonths
+        ? approvedRecs
+        : approvedRecs.filter(r => (typeof r.monthIndex === 'number' ? r.monthIndex : 11) === activeMonthIdx);
+
+      const approvedTotal = filteredApproved.reduce((s, r) => s + numVal(r.totalAmount), 0);
+      const collectedTotal = filteredApproved.reduce((s, r) => s + getRecordPaidAmount(r), 0);
       const receivableTotal = Math.max(0, approvedTotal - collectedTotal);
 
-      const expensesTotal = appState.ledger.expenses.reduce((s, e) => s + numVal(e.amount), 0);
-      const unpaidExpenses = appState.ledger.expenses
-        .filter(e => e.status !== 'Ödendi')
-        .reduce((s, e) => s + numVal(e.amount), 0);
-      const netCashflow = collectedTotal - expensesTotal;
+      let periodExpenses = 0;
+      (appState.ledger.monthlyExpenses || []).forEach(row => {
+        const arr = Array.isArray(row.amounts) ? row.amounts : Array(12).fill(0);
+        if (isAllMonths) {
+          periodExpenses += arr.reduce((a, b) => a + numVal(b), 0);
+        } else {
+          periodExpenses += numVal(arr[activeMonthIdx]);
+        }
+      });
+
+      const netPnl = collectedTotal - periodExpenses;
+      const isProfit = netPnl >= 0;
 
       const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
       set('ledger-approved-total', formatTL(approvedTotal));
-      set('ledger-approved-count', `${approvedRecs.length} Onaylı / Tamamlanan Proje`);
+      set('ledger-approved-count', `${filteredApproved.length} Proje (${periodLabel})`);
       set('ledger-collected-total', formatTL(collectedTotal));
       set('ledger-receivable-total', `Kalan Alacak: ${formatTL(receivableTotal)}`);
-      set('ledger-expenses-total', formatTL(expensesTotal));
-      set('ledger-unpaid-expenses', `Bekleyen: ${formatTL(unpaidExpenses)}`);
-      set('ledger-net-cashflow', formatTL(netCashflow));
+      set('ledger-expenses-total', formatTL(periodExpenses));
+      set('ledger-unpaid-expenses', `${(appState.ledger.monthlyExpenses || []).length} Sabit/Cari Kalem`);
+      set('ledger-net-cashflow', formatTL(netPnl));
+
+      const pnlBadge = document.getElementById('ledger-pnl-badge');
+      const pnlVal = document.getElementById('ledger-net-cashflow');
+      if (pnlBadge && pnlVal) {
+        if (isProfit) {
+          pnlBadge.textContent = `ANLIK KÂR (${periodLabel})`;
+          pnlBadge.className = 'text-[11px] text-emerald-300 font-bold mt-0.5';
+          pnlVal.className = 'text-base font-extrabold text-emerald-400 mt-1';
+        } else {
+          pnlBadge.textContent = `ANLIK ZARAR (${periodLabel})`;
+          pnlBadge.className = 'text-[11px] text-rose-300 font-bold mt-0.5';
+          pnlVal.className = 'text-base font-extrabold text-rose-400 mt-1';
+        }
+      }
 
       const pBody = document.getElementById('ledger-projects-tbody');
       if (pBody) {
         pBody.innerHTML = appState.ledger.records.length
           ? appState.ledger.records.map(r => {
-              const paid = numVal(r.deposit) + numVal(r.paidExtra);
+              const paid = getRecordPaidAmount(r);
               const rem = Math.max(0, numVal(r.totalAmount) - paid);
-              const perInst = r.installments > 1 ? rem / r.installments : rem;
+              const mName = MONTH_NAMES[typeof r.monthIndex === 'number' ? r.monthIndex : 11] || 'Aralık';
               const statusStyle = r.status === 'Onaylandı'
                 ? 'bg-emerald-100 text-emerald-900'
                 : r.status === 'Tamamlandı'
@@ -1362,22 +1549,19 @@
               return `<tr class="hover:bg-slate-50">
                 <td class="py-2.5 px-3">
                   <div class="font-bold text-slate-900">${r.clientName}</div>
-                  <div class="text-[10px] text-slate-400">${r.date}</div>
+                  <div class="text-[10px] text-slate-400">${mName} • ${r.date}</div>
                 </td>
                 <td class="py-2.5 px-3">
-                  <button type="button" onclick="cycleRecordStatus(${r.id})" title="Durumu değiştirmek için tıklayın"
+                  <button type="button" onclick="cycleRecordStatus(${r.id})"
                     class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${statusStyle}">${r.status}</button>
                 </td>
                 <td class="py-2.5 px-3 text-right font-bold text-slate-900">${formatTL(r.totalAmount)}</td>
                 <td class="py-2.5 px-3 text-right text-emerald-700 font-semibold">${formatTL(paid)}</td>
-                <td class="py-2.5 px-3 text-center">
-                  <div class="font-bold text-slate-800">${r.installments} Taksit</div>
-                  ${rem > 0 && r.installments > 1 ? `<div class="text-[10px] text-slate-500">~${formatTL(perInst)}/taksit</div>` : ''}
-                </td>
+                <td class="py-2.5 px-3 text-center font-bold text-slate-800">${r.installments} Taksit</td>
                 <td class="py-2.5 px-3 text-right font-extrabold ${rem > 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatTL(rem)}</td>
                 <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                  <button type="button" onclick="addPaymentToRecord(${r.id})"
-                    class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">+ Tahsilat</button>
+                  <button type="button" onclick="openInstallmentSchedule(${r.id})"
+                    class="px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold">Taksitler</button>
                   <button type="button" onclick="deleteLedgerRecord(${r.id})"
                     class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Sil</button>
                 </td>
@@ -1386,27 +1570,51 @@
           : '<tr><td colspan="7" class="py-4 text-center text-slate-400">Henüz teklif veya proje kaydı yok.</td></tr>';
       }
 
-      const eBody = document.getElementById('ledger-expenses-tbody');
-      if (eBody) {
-        eBody.innerHTML = appState.ledger.expenses.length
-          ? appState.ledger.expenses.map(e => {
-              const stCls = e.status === 'Ödendi' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800';
-              return `<tr class="hover:bg-rose-50/40">
-                <td class="py-2 px-3 font-bold text-slate-800">${e.category}</td>
-                <td class="py-2 px-3 text-slate-700">${e.desc}</td>
-                <td class="py-2 px-3 text-slate-500">${e.date}</td>
-                <td class="py-2 px-3">
-                  <button type="button" onclick="toggleExpenseStatus(${e.id})"
-                    class="px-2 py-0.5 rounded text-[11px] font-bold ${stCls}">${e.status}</button>
+      renderInstallmentScheduleBox();
+
+      const mTbody = document.getElementById('monthly-expenses-matrix-tbody');
+      const mTfoot = document.getElementById('monthly-expenses-matrix-tfoot');
+      if (mTbody && mTfoot) {
+        const monthTotals = Array(12).fill(0);
+        let grandYearTotal = 0;
+
+        mTbody.innerHTML = (appState.ledger.monthlyExpenses || []).length
+          ? appState.ledger.monthlyExpenses.map(row => {
+              const arr = Array.isArray(row.amounts) ? row.amounts : Array(12).fill(0);
+              const rowYearSum = arr.reduce((a, b) => a + numVal(b), 0);
+              grandYearTotal += rowYearSum;
+              const cells = arr.map((v, mIdx) => {
+                const valNum = numVal(v);
+                monthTotals[mIdx] += valNum;
+                const isHigh = !isAllMonths && mIdx === activeMonthIdx;
+                return `<td class="py-1 px-1 ${isHigh ? 'bg-amber-50' : ''}">
+                  <input type="number" min="0" step="100" value="${valNum}"
+                    onchange="updateMonthlyExpenseCell(${row.id}, ${mIdx}, this.value)"
+                    class="w-16 px-1.5 py-1 rounded border border-slate-200 text-right text-[11px] font-semibold bg-white" />
+                </td>`;
+              }).join('');
+
+              return `<tr class="hover:bg-rose-50/30">
+                <td class="py-1.5 px-2.5 sticky left-0 bg-white border-r border-rose-100">
+                  <div class="font-bold text-slate-900">${row.category}</div>
+                  <div class="text-[10px] text-slate-500 truncate max-w-[130px]">${row.desc}</div>
                 </td>
-                <td class="py-2 px-3 text-right font-bold text-slate-900">${formatTL(e.amount)}</td>
-                <td class="py-2 px-3 text-right">
-                  <button type="button" onclick="deleteExpenseRecord(${e.id})"
-                    class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold">Sil</button>
+                ${cells}
+                <td class="py-1.5 px-2 text-right font-extrabold text-rose-950 whitespace-nowrap">${formatTL(rowYearSum)}</td>
+                <td class="py-1.5 px-1.5 text-center">
+                  <button type="button" onclick="deleteMonthlyExpenseRow(${row.id})"
+                    class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">×</button>
                 </td>
               </tr>`;
             }).join('')
-          : '<tr><td colspan="6" class="py-4 text-center text-slate-400">Gider kaydı bulunmuyor.</td></tr>';
+          : '<tr><td colspan="15" class="py-4 text-center text-slate-400">Henüz aylık sabit gider kalemi yok.</td></tr>';
+
+        mTfoot.innerHTML = `<tr>
+          <td class="py-2 px-2.5 sticky left-0 bg-rose-50 border-r border-rose-200">Aylık Toplam</td>
+          ${monthTotals.map((t, mIdx) => `<td class="py-2 px-1.5 text-right whitespace-nowrap ${!isAllMonths && mIdx === activeMonthIdx ? 'text-indigo-700 underline' : ''}">${t.toLocaleString('tr-TR', { maximumFractionDigits: 0 })}</td>`).join('')}
+          <td class="py-2 px-2 text-right whitespace-nowrap">${formatTL(grandYearTotal)}</td>
+          <td></td>
+        </tr>`;
       }
     }
 
