@@ -12,14 +12,19 @@
       .print-box { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
     }
     .cost-mask {
-      filter: blur(6px);
-      transition: filter .15s;
+      color: transparent !important;
+      background-color: #e2e8f0;
+      border-radius: 6px;
+      padding: 1px 6px;
+      transition: background-color .15s, color .15s;
       cursor: pointer;
       user-select: none;
     }
     .cost-mask:hover,
     .cost-mask.revealed {
-      filter: none;
+      color: inherit !important;
+      background-color: transparent;
+      padding: 0;
       user-select: auto;
     }
   </style>
@@ -635,7 +640,7 @@
           <div id="active-room-breakdown" class="space-y-2 text-xs"></div>
 
           <div id="hidden-price-notice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-            <span>Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.</span>
+            <span>Müşteri modu: maliyetler düz fon renginde gizli. Fare üzerine gelince (telefonda dokununca) görünür.</span>
           </div>
 
           <!-- Aktif Oda İşçilik -->
@@ -1500,10 +1505,10 @@
       if (n) {
         n.classList.toggle('hidden', !on);
         const s = n.querySelector('span');
-        if (s) s.textContent = 'Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.';
+        if (s) s.textContent = 'Müşteri modu: maliyetler düz fon renginde gizli. Fare üzerine gelince (telefonda dokununca) görünür.';
       }
       const h = document.getElementById('visibility-hint');
-      if (h) h.textContent = on ? 'Kapalı: maliyetler bulanık, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
+      if (h) h.textContent = on ? 'Kapalı: maliyetler düz fon renginde, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
     }
 
     window.togglePriceVisibility = function () {
