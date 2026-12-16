@@ -1202,19 +1202,8 @@
   </script>
 
   <script>
-  /* =====================================================================
-     ROBOT DÜZELTMELERİ (tek dosya)
-     Kullanım: Ana HTML dosyanızın en altında, mevcut <script> bloğunun
-     HEMEN ALTINA <script> ... </script> içine yapıştırın.
-     İçerik:
-     1) Mutfak/Banyo için derinlik + modül alanları (otomatik eklenir)
-     2) Gövde: yan + taban + tavan/kuşak + arka panel (tek parça listesi)
-     3) Fiyat ve kesim listesi AYNI parça listesinden üretilir
-     4) Plakaya sığmayan parça uyarısı
-     5) Maliyet gizleme: bulanık, fare üzerine gelince / dokununca görünür
-     ===================================================================== */
   (function () {
-    const KUSAK = 10;                 // kuşak genişliği (cm)
+    const KUSAK = 10;
     const GOV = 'MDFLAM / Suntalam';
     const DEFAULTS = {
       'm-alt-k1-der': 56, 'm-alt-k1-modul': 4, 'm-alt-k2-der': 56, 'm-alt-k2-modul': 2,
@@ -1222,11 +1211,11 @@
       'b-ust-der': 15
     };
 
-    // ---------- 1) Eksik alanları forma ekle ----------
     function field(afterId, id, label) {
       const ref = document.getElementById(afterId);
       if (!ref || document.getElementById(id)) return;
       const grid = ref.closest('.grid');
+      if (!grid) return;
       grid.className = grid.className.replace('sm:grid-cols-5', 'sm:grid-cols-4');
       const d = document.createElement('div');
       d.innerHTML = `<label class="block text-[11px] font-semibold text-slate-600 mb-1">${label}</label>
@@ -1234,15 +1223,20 @@
         class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none">`;
       grid.appendChild(d);
     }
+
     function applyDefaults() {
-      Object.keys(DEFAULTS).forEach(id => { const e = document.getElementById(id); if (e) e.value = DEFAULTS[id]; });
+      Object.keys(DEFAULTS).forEach(id => {
+        const e = document.getElementById(id);
+        if (e) e.value = DEFAULTS[id];
+      });
     }
 
-    // ---------- 2-3) Tek kaynaklı hesap motoru ----------
     window.calculateAll = function () {
       const P = [];
       const add = (grp, room, name, mat, cat, en, boy, adet, pvc) => {
-        if (en > 0 && boy > 0 && adet > 0) P.push({ grp, room, name, material: mat, category: cat, en, boy, adet, pvcEdges: pvc });
+        if (en > 0 && boy > 0 && adet > 0) {
+          P.push({ grp, room, name, material: mat, category: cat, en, boy, adet, pvcEdges: pvc });
+        }
       };
       const body = (grp, room, label, en, yuk, der, modul, top, mat) => {
         if (en <= 0 || yuk <= 0 || der <= 0) return;
@@ -1258,7 +1252,10 @@
         add(grp, room, name, mat, 'body', num(pre + '-en'), num(pre + '-yuk'), num(pre + '-adet'), 4);
       const g = grp => P.filter(x => x.grp === grp && x.category !== 'back')
         .reduce((s, x) => s + x.en * x.boy * x.adet / 10000, 0);
-      const badge = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v.toFixed(2) + ' m²'; };
+      const badge = (id, v) => {
+        const e = document.getElementById(id);
+        if (e) e.textContent = v.toFixed(2) + ' m²';
+      };
       const hw = list => list.reduce((s, [a, f]) => s + num(a) * num(f), 0);
       const doors = (key, room, label) => appState.rows[key].forEach((r, i) =>
         add('door', room, `${label} Kapağı (Tip ${i + 1})`, appState.materials[key], 'door', r.width, r.height, r.count, 4));
@@ -1282,14 +1279,17 @@
       doors('mutfakKapak', 'Mutfak', 'Mutfak');
 
       const mAltK1 = g('mAlt1'), mAltK2 = g('mAlt2'), mAltCek = g('mAltCek'), mAltBuz = g('mAltBuz');
-      badge('mutfak-alt-k1-badge', mAltK1); badge('mutfak-alt-k2-badge', mAltK2);
-      badge('mutfak-alt-cek-badge', mAltCek); badge('mutfak-alt-buz-badge', mAltBuz);
+      badge('mutfak-alt-k1-badge', mAltK1);
+      badge('mutfak-alt-k2-badge', mAltK2);
+      badge('mutfak-alt-cek-badge', mAltCek);
+      badge('mutfak-alt-buz-badge', mAltBuz);
       const mAltTotalM2 = mAltK1 + mAltK2 + mAltCek + mAltBuz;
       document.getElementById('m-alt-total-m2').textContent = mAltTotalM2.toFixed(2);
       const mAltCost = mAltTotalM2 * num('m-alt-m2-price');
 
       const mUstK1 = g('mUst1'), mUstK2 = g('mUst2');
-      badge('mutfak-ust-k1-badge', mUstK1); badge('mutfak-ust-k2-badge', mUstK2);
+      badge('mutfak-ust-k1-badge', mUstK1);
+      badge('mutfak-ust-k2-badge', mUstK2);
       const mUstTotalM2 = mUstK1 + mUstK2;
       document.getElementById('m-ust-total-m2').textContent = mUstTotalM2.toFixed(2);
       const mUstCost = mUstTotalM2 * num('m-ust-m2-price');
@@ -1306,7 +1306,8 @@
         ['m-alt-ray-adet', 'm-alt-ray-fiyat'], ['m-alt-kasiklik-adet', 'm-alt-kasiklik-fiyat'],
         ['m-alt-kulp-adet', 'm-alt-kulp-fiyat'], ['m-ust-mentese-adet', 'm-ust-mentese-fiyat'],
         ['m-ust-deve-adet', 'm-ust-deve-fiyat'], ['m-ust-kulp-adet', 'm-ust-kulp-fiyat'],
-        ['m-ust-piston-adet', 'm-ust-piston-fiyat']]);
+        ['m-ust-piston-adet', 'm-ust-piston-fiyat']
+      ]);
       const mMat = mAltCost + mUstCost + mKapakCost + mTezgahCost + mHardware;
       const mLabor = calcLabor('mutfak', mMat);
       appState.computed.mutfak = {
@@ -1322,7 +1323,7 @@
         ]
       };
 
-      // ---- BANYO (asma: taban + kuşak) ----
+      // ---- BANYO ----
       const bMat = appState.materials.banyoGovde;
       body('bAlt', 'Banyo', 'Alt Lavabo', num('b-alt-en'), num('b-alt-yuk'), num('b-alt-derinlik'), 1, 'kusak', bMat);
       shelf('bAlt', 'Banyo', 'Alt Lavabo Rafı', 'b-alt-raf', bMat);
@@ -1333,7 +1334,8 @@
 
       const bAlt = g('bAlt');
       const bUst = g('bUst') + (num('b-ayna-en') * num('b-ayna-yuk')) / 10000;
-      badge('banyo-alt-badge', bAlt); badge('banyo-ust-badge', bUst);
+      badge('banyo-alt-badge', bAlt);
+      badge('banyo-ust-badge', bUst);
       const bGovdeM2 = bAlt + bUst;
       document.getElementById('b-govde-total-m2').textContent = bGovdeM2.toFixed(2);
       const bGovdeCost = bGovdeM2 * num('b-govde-m2-price');
@@ -1342,8 +1344,10 @@
       document.getElementById('b-kapak-total-m2').textContent = bKapakRes.totalM2.toFixed(2);
       const bTezM2 = (num('b-tez-en') * num('b-tez-boy')) / 10000;
       const bTezCost = bTezM2 * num('b-tez-m2-price') + num('b-lavabo-fixed');
-      const bHardware = hw([['b-mentese-adet', 'b-mentese-fiyat'], ['b-ray-adet', 'b-ray-fiyat'],
-        ['b-kulp-adet', 'b-kulp-fiyat'], ['b-ayak-adet', 'b-ayak-fiyat']]);
+      const bHardware = hw([
+        ['b-mentese-adet', 'b-mentese-fiyat'], ['b-ray-adet', 'b-ray-fiyat'],
+        ['b-kulp-adet', 'b-kulp-fiyat'], ['b-ayak-adet', 'b-ayak-fiyat']
+      ]);
       const bMatSub = bGovdeCost + bKapakCost + bTezCost + bHardware;
       const bLabor = calcLabor('banyo', bMatSub);
       appState.computed.banyo = {
@@ -1367,16 +1371,19 @@
       doors('vestiyerKapak', 'Vestiyer', 'Vestiyer');
 
       const vAna = g('vAna'), vBench = g('vBench');
-      badge('vestiyer-govde-badge', vAna); badge('vestiyer-bench-badge', vBench);
+      badge('vestiyer-govde-badge', vAna);
+      badge('vestiyer-bench-badge', vBench);
       const vGovdeM2 = vAna + vBench;
       document.getElementById('v-govde-total-m2').textContent = vGovdeM2.toFixed(2);
       const vGovdeCost = vGovdeM2 * num('v-govde-m2-price') + num('v-minder-fiyat');
       const vKapakRes = calcDynamicGroup('vestiyerKapak');
       const vKapakCost = vKapakRes.totalM2 * num('v-kapak-m2-price');
       document.getElementById('v-kapak-total-m2').textContent = vKapakRes.totalM2.toFixed(2);
-      const vHardware = hw([['v-boru-metre', 'v-boru-fiyat'], ['v-kanca-adet', 'v-kanca-fiyat'],
+      const vHardware = hw([
+        ['v-boru-metre', 'v-boru-fiyat'], ['v-kanca-adet', 'v-kanca-fiyat'],
         ['v-surgu-adet', 'v-surgu-fiyat'], ['v-mentese-adet', 'v-mentese-fiyat'],
-        ['v-ray-adet', 'v-ray-fiyat'], ['v-kulp-adet', 'v-kulp-fiyat']]);
+        ['v-ray-adet', 'v-ray-fiyat'], ['v-kulp-adet', 'v-kulp-fiyat']
+      ]);
       const vMatSub = vGovdeCost + vKapakCost + vHardware;
       const vLabor = calcLabor('vestiyer', vMatSub);
       appState.computed.vestiyer = {
@@ -1400,17 +1407,20 @@
       doors('gardiropKapak', 'Gardırop', 'Gardırop');
 
       const gK1 = g('gK1'), gK2 = g('gK2'), gCek = g('gCek');
-      badge('gardirop-k1-badge', gK1); badge('gardirop-k2-badge', gK2);
+      badge('gardirop-k1-badge', gK1);
+      badge('gardirop-k2-badge', gK2);
       const gGovdeM2 = gK1 + gK2 + gCek;
       document.getElementById('g-govde-total-m2').textContent = gGovdeM2.toFixed(2);
       const gGovdeCost = gGovdeM2 * num('g-govde-m2-price');
       const gKapakRes = calcDynamicGroup('gardiropKapak');
       const gKapakCost = gKapakRes.totalM2 * num('g-kapak-m2-price');
       document.getElementById('g-kapak-total-m2').textContent = gKapakRes.totalM2.toFixed(2);
-      const gHardware = hw([['g-surgu-adet', 'g-surgu-fiyat'], ['g-boru-metre', 'g-boru-fiyat'],
+      const gHardware = hw([
+        ['g-surgu-adet', 'g-surgu-fiyat'], ['g-boru-metre', 'g-boru-fiyat'],
         ['g-led-metre', 'g-led-fiyat'], ['g-mentese-adet', 'g-mentese-fiyat'],
         ['g-ray-adet', 'g-ray-fiyat'], ['g-kulp-adet', 'g-kulp-fiyat'],
-        ['g-pantolon-adet', 'g-pantolon-fiyat']]);
+        ['g-pantolon-adet', 'g-pantolon-fiyat']
+      ]);
       const gMatSub = gGovdeCost + gKapakCost + gHardware;
       const gLabor = calcLabor('gardirop', gMatSub);
       appState.computed.gardirop = {
@@ -1428,7 +1438,6 @@
       updateSummaryPanel();
     };
 
-    // ---------- Kesim listesi: aynı parça listesinden ----------
     window.buildWorkshopCutList = function () {
       const list = (appState.partsByRoom || []).map(x => {
         const m2 = x.en * x.boy / 10000 * x.adet;
@@ -1446,8 +1455,11 @@
         tb.innerHTML = '<tr><td colspan="8" class="py-6 text-center text-slate-400">Henüz ölçü girilmedi.</td></tr>';
       }
       list.forEach(it => {
-        if (it.category === 'door') doorM2 += it.m2; else if (it.category === 'back') backM2 += it.m2; else bodyM2 += it.m2;
-        pvc += it.pvcM; pieces += it.adet;
+        if (it.category === 'door') doorM2 += it.m2;
+        else if (it.category === 'back') backM2 += it.m2;
+        else bodyM2 += it.m2;
+        pvc += it.pvcM;
+        pieces += it.adet;
         const tooLong = Math.max(it.en, it.boy) > 366 || Math.min(it.en, it.boy) > 183;
         const tr = document.createElement('tr');
         tr.className = 'hover:bg-slate-50';
@@ -1473,46 +1485,71 @@
       set('opt-total-pieces', `${pieces} Adet`);
     };
 
-    // ---------- 5) Maliyet: bulanık, üzerine gelince göster ----------
     function applyMask() {
       const on = !appState.showMaterialPrices;
       document.querySelectorAll('#active-room-breakdown .material-price-col, #summary-active-mat-total, #summary-active-labor-total')
         .forEach(el => {
           el.classList.remove('hidden');
           el.classList.toggle('cost-mask', on);
-          if (!el.dataset.maskBound) { el.dataset.maskBound = 1; el.addEventListener('click', () => el.classList.toggle('revealed')); }
+          if (!el.dataset.maskBound) {
+            el.dataset.maskBound = 1;
+            el.addEventListener('click', () => el.classList.toggle('revealed'));
+          }
         });
       const n = document.getElementById('hidden-price-notice');
-      if (n) { n.classList.toggle('hidden', !on); const s = n.querySelector('span'); if (s) s.textContent = 'Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.'; }
+      if (n) {
+        n.classList.toggle('hidden', !on);
+        const s = n.querySelector('span');
+        if (s) s.textContent = 'Müşteri modu: maliyetler bulanık. Fare üzerine gelince (telefonda dokununca) görünür.';
+      }
       const h = document.getElementById('visibility-hint');
       if (h) h.textContent = on ? 'Kapalı: maliyetler bulanık, üzerine gelince görünür' : 'Açık: maliyetler her zaman görünür';
     }
+
     window.togglePriceVisibility = function () {
       appState.showMaterialPrices = document.getElementById('toggle-material-prices').checked;
-      updateSummaryPanel
-    const origSummary = window.updateSummaryPanel;
-    window.updateSummaryPanel = function () {
-      const s = appState.showMaterialPrices; appState.showMaterialPrices = true;
-      origSummary(); appState.showMaterialPrices = s; applyMask();
+      updateSummaryPanel();
     };
 
-    // Sıfırlamada varsayılan derinlikleri geri yükle
-    const origReset = window.resetAllFields;
-    window.resetAllFields = function (k) { origReset(k); applyDefaults(); calculateAll(); };
+    const origSummary = window.updateSummaryPanel;
+    window.updateSummaryPanel = function () {
+      const s = appState.showMaterialPrices;
+      appState.showMaterialPrices = true;
+      origSummary();
+      appState.showMaterialPrices = s;
+      applyMask();
+    };
 
-    // ---------- Başlat ----------
+    const origReset = window.resetAllFields;
+    window.resetAllFields = function (k) {
+      origReset(k);
+      applyDefaults();
+      calculateAll();
+    };
+
     function init() {
-      field('m-alt-k1-raf-boy', 'm-alt-k1-der', 'Derinlik (cm)'); field('m-alt-k1-raf-boy', 'm-alt-k1-modul', 'Modül Sayısı');
-      field('m-alt-k2-raf-boy', 'm-alt-k2-der', 'Derinlik (cm)'); field('m-alt-k2-raf-boy', 'm-alt-k2-modul', 'Modül Sayısı');
-      field('m-ust-k1-raf-boy', 'm-ust-k1-der', 'Derinlik (cm)'); field('m-ust-k1-raf-boy', 'm-ust-k1-modul', 'Modül Sayısı');
-      field('m-ust-k2-raf-boy', 'm-ust-k2-der', 'Derinlik (cm)'); field('m-ust-k2-raf-boy', 'm-ust-k2-modul', 'Modül Sayısı');
+      field('m-alt-k1-raf-boy', 'm-alt-k1-der', 'Derinlik (cm)');
+      field('m-alt-k1-raf-boy', 'm-alt-k1-modul', 'Modül Sayısı');
+      field('m-alt-k2-raf-boy', 'm-alt-k2-der', 'Derinlik (cm)');
+      field('m-alt-k2-raf-boy', 'm-alt-k2-modul', 'Modül Sayısı');
+      field('m-ust-k1-raf-boy', 'm-ust-k1-der', 'Derinlik (cm)');
+      field('m-ust-k1-raf-boy', 'm-ust-k1-modul', 'Modül Sayısı');
+      field('m-ust-k2-raf-boy', 'm-ust-k2-der', 'Derinlik (cm)');
+      field('m-ust-k2-raf-boy', 'm-ust-k2-modul', 'Modül Sayısı');
       field('b-ust-raf-boy', 'b-ust-der', 'Dolap Derinlik (cm)');
       const t = document.getElementById('toggle-material-prices');
-      if (t) { t.checked = false; appState.showMaterialPrices = false; }
+      if (t) {
+        t.checked = false;
+        appState.showMaterialPrices = false;
+      }
       calculateAll();
     }
-    if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
-    else init();
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
+    } else {
+      init();
+    }
   })();
   </script>
 </body>
