@@ -1489,8 +1489,7 @@
     }
     window.togglePriceVisibility = function () {
       appState.showMaterialPrices = document.getElementById('toggle-material-prices').checked;
-      updateSummaryPanel();
-    };
+      updateSummaryPanel
     const origSummary = window.updateSummaryPanel;
     window.updateSummaryPanel = function () {
       const s = appState.showMaterialPrices; appState.showMaterialPrices = true;
