@@ -28,9 +28,12 @@
     <!-- Üst Başlık ve Mod / Sıfırla Barı -->
     <header class="bg-slate-900 text-white rounded-2xl p-5 shadow-xl no-print">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center font-extrabold text-lg shadow">
-            BM
+        <div class="flex items-center gap-3.5">
+          <div class="bg-white rounded-xl px-3 py-1.5 shadow flex items-center justify-center shrink-0">
+            <img src="gorseller/42408.jpg" alt="Birlik Mobilya"
+              onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
+              class="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[220px] object-contain" />
+            <span id="logo-fallback" class="hidden font-extrabold text-sm text-slate-900 px-1">BM</span>
           </div>
           <div>
             <div id="header-company-name" class="text-xl md:text-2xl font-extrabold tracking-tight">Birlik Mobilya</div>
@@ -353,17 +356,31 @@
 
           <div id="contract-doc-body" class="space-y-4 text-xs leading-relaxed"></div>
 
-          <!-- İmza Alanı -->
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-xs text-slate-800">Sözleşme İmza Alanı</span>
-              <button type="button" onclick="clearSignature()"
-                class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">
-                İmzayı Temizle
-              </button>
+          <!-- Çift İmza Alanı: Müşteri & Birlik Mobilya (Fehmi ÖZDEMİR) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="sig-customer-label" class="font-bold text-xs text-slate-800">Müşteri İmzası</span>
+                <button type="button" onclick="clearSignature('sig-customer')"
+                  class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">
+                  İmzayı Temizle
+                </button>
+              </div>
+              <canvas id="sig-customer" width="420" height="130"
+                class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
             </div>
-            <canvas id="signature-canvas" width="620" height="140"
-              class="w-full h-36 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
+
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-xs text-slate-800">Birlik Mobilya — Fehmi ÖZDEMİR</span>
+                <button type="button" onclick="clearSignature('sig-company')"
+                  class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">
+                  İmzayı Temizle
+                </button>
+              </div>
+              <canvas id="sig-company" width="420" height="130"
+                class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
+            </div>
           </div>
         </section>
 
@@ -695,7 +712,6 @@
 
       if (en > 0 && boy > 0 && der > 0) {
         if (mod.isAlt) {
-          // Mutfak alt: yan dikmeler 2x + taban + tezgah altı 2x10cm kuşak + ayak gizleme alt kuşak
           const yanM2 = (2 * der * boy) / 10000;
           const tabanM2 = (en * der) / 10000;
           const ustKusakM2 = (2 * en * 10) / 10000;
@@ -707,7 +723,6 @@
           parts.push({ sec: roomLabel, mod: label, part: 'Üst Kuşak (10cm)', mat: 'MDFLAM', en, boy: 10, adet: 2 });
           parts.push({ sec: roomLabel, mod: label, part: 'Alt Kuşak', mat: 'MDFLAM', en, boy: 10, adet: 1 });
         } else {
-          // Diğer tüm dolaplar: sağ/sol/alt/üst 2x mantığıyla (2x yan + 2x alt/üst)
           const yanM2 = (2 * der * boy) / 10000;
           const altUstM2 = (2 * en * der) / 10000;
           m2 += yanM2 + altUstM2;
@@ -761,7 +776,6 @@
     function renderHardwareTable() {
       const tbody = document.getElementById('hardware-tbody');
       if (!tbody) return;
-      const m2Price = num('cfg-m2-price');
 
       tbody.innerHTML = HARDWARE_ITEMS.map(item => {
         const autoQty = appState.autoHw[item] || 0;
@@ -923,7 +937,6 @@
         roomTotals.tv += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
       });
 
-      // Kapak olan modüllerde otomatik: 1 Menteşe + 1 Deve Menteşe + 2 Kulp
       appState.autoHw['Menteşe'] = totalDoors;
       appState.autoHw['Deve Menteşe'] = totalDoors;
       appState.autoHw['Kulp'] = totalDoors * 2;
@@ -979,6 +992,9 @@
       const kahveKapak = document.getElementById('cfg-kahve-kapak')?.value || 'MDFLAM';
       const totalAmt = (parseFloat(totalM2) || 0) * num('cfg-m2-price');
 
+      const custSigLbl = document.getElementById('sig-customer-label');
+      if (custSigLbl) custSigLbl.textContent = `Müşteri İmzası (${cust})`;
+
       box.innerHTML = `
         <div class="flex flex-wrap justify-between gap-2 border-b pb-3">
           <div>
@@ -995,7 +1011,7 @@
           <div>Mutfak Tezgahı: <strong>${tezgah}</strong></div>
           <div>Kahve Köşesi Kapak: <strong>${kahveKapak}</strong></div>
         </div>
-        <p>İşbu belge kapsamında hazırlanan özel ölçü dekorasyon işlerinin toplam tutarı <strong class="account-only">${fmt(totalAmt)}</strong> olup, imzalanması ile birlikte üretim süreci başlatılır.</p>
+        <p>İşbu belge kapsamında hazırlanan özel ölçü dekorasyon işlerinin toplam tutarı <strong class="account-only">${fmt(totalAmt)}</strong> olup, taraflarca imzalanması ile birlikte üretim süreci başlatılır.</p>
       `;
     }
 
@@ -1121,8 +1137,8 @@
       }
     }
 
-    function initSignaturePad() {
-      const canvas = document.getElementById('signature-canvas');
+    function bindSignatureCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       ctx.strokeStyle = '#0f172a';
@@ -1153,8 +1169,13 @@
       canvas.addEventListener('pointercancel', () => { drawing = false; });
     }
 
-    function clearSignature() {
-      const canvas = document.getElementById('signature-canvas');
+    function initSignaturePad() {
+      bindSignatureCanvas('sig-customer');
+      bindSignatureCanvas('sig-company');
+    }
+
+    function clearSignature(canvasId) {
+      const canvas = document.getElementById(canvasId);
       if (!canvas) return;
       canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     }
