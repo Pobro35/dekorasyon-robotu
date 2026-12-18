@@ -30,14 +30,14 @@
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex items-center gap-3.5">
           <div class="bg-white rounded-xl px-3 py-1.5 shadow flex items-center justify-center shrink-0">
-            <img src="42408.jpeg" alt="Birlik Mobilya"
+            <img src="./gorseller/42408.jpeg" alt="Birlik Mobilya"
               onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');"
               class="h-9 sm:h-10 w-auto max-w-[180px] sm:max-w-[220px] object-contain" />
             <span id="logo-fallback" class="hidden font-extrabold text-sm text-slate-900 px-1">BM</span>
           </div>
           <div>
             <div id="header-company-name" class="text-xl md:text-2xl font-extrabold tracking-tight">Birlik Mobilya</div>
-            <div class="text-xs text-slate-300">Özel İmalat Ölçü, Teknik Kesim, Sözleşme & Muhasebe Sistemi</div>
+            <div class="text-xs text-slate-300">Özel İmalat Ölçü, Kesap, Sözleşme & Muhasebe Sistemi</div>
           </div>
         </div>
 
@@ -59,7 +59,7 @@
         </div>
       </div>
 
-      <!-- 10 Bölüm Sekmesi (Yalnızca Bölüm İsimleri) -->
+      <!-- 10 Bölüm Sekmesi -->
       <nav class="flex flex-wrap gap-1.5 mt-4 pt-4 border-t border-slate-800">
         <button type="button" data-sec="1" onclick="switchSection(1)" class="sec-btn px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Mutfak</button>
         <button type="button" data-sec="2" onclick="switchSection(2)" class="sec-btn px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Banyo</button>
@@ -81,16 +81,10 @@
         <section id="sec-1" class="sec-panel bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h2 class="text-lg font-bold">Mutfak</h2>
-            <button type="button" onclick="addExtraModule('mutfak')"
-              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
-              + Modül Ekle
-            </button>
+            <button type="button" onclick="addExtraModule('mutfak')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">+ Modül Ekle</button>
           </div>
-
           <div id="mutfak-fixed-modules" class="space-y-3"></div>
           <div id="mutfak-extra-modules" class="space-y-3"></div>
-
-          <!-- Mutfak Çekmece Modülü -->
           <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-amber-950">Çekmece</h3>
@@ -105,31 +99,17 @@
                   <option value="Alt Sağ">Alt Sağ</option>
                 </select>
               </div>
-              <div>
-                <label class="block font-semibold mb-1">Adet</label>
-                <input id="m-cek-adet" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" />
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">En (cm)</label>
-                <input id="m-cek-en" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" />
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">Boy (cm)</label>
-                <input id="m-cek-boy" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" />
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">Derinlik (cm)</label>
-                <input id="m-cek-der" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" />
-              </div>
+              <div><label class="block font-semibold mb-1">Adet</label><input id="m-cek-adet" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">En (cm)</label><input id="m-cek-en" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Boy (cm)</label><input id="m-cek-boy" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" /></div>
+              <div><label class="block font-semibold mb-1">Derinlik (cm)</label><input id="m-cek-der" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-2 rounded-xl border bg-white text-sm" /></div>
             </div>
           </div>
         </section>
 
         <!-- 2. BANYO -->
         <section id="sec-2" class="sec-panel hidden bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <div class="border-b pb-3">
-            <h2 class="text-lg font-bold">Banyo</h2>
-          </div>
+          <div class="border-b pb-3"><h2 class="text-lg font-bold">Banyo</h2></div>
           <div id="banyo-modules" class="space-y-3"></div>
         </section>
 
@@ -138,16 +118,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h2 class="text-lg font-bold">Vestiyer</h2>
             <div class="flex items-center gap-3 text-xs font-bold">
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="vestiyerKapakTip" value="Menteşeli" checked onchange="appState.vestiyerKapakTip=this.value;recalcAll()" /> Menteşeli
-              </label>
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="vestiyerKapakTip" value="Sürgülü" onchange="appState.vestiyerKapakTip=this.value;recalcAll()" /> Sürgülü
-              </label>
-              <button type="button" onclick="addExtraModule('vestiyer')"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
-                + Modül Ekle
-              </button>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="vestiyerKapakTip" value="Menteşeli" checked onchange="appState.vestiyerKapakTip=this.value;recalcAll()" /> Menteşeli</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="vestiyerKapakTip" value="Sürgülü" onchange="appState.vestiyerKapakTip=this.value;recalcAll()" /> Sürgülü</label>
+              <button type="button" onclick="addExtraModule('vestiyer')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">+ Modül Ekle</button>
             </div>
           </div>
           <div id="vestiyer-modules" class="space-y-3"></div>
@@ -159,16 +132,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h2 class="text-lg font-bold">Gardırop</h2>
             <div class="flex items-center gap-3 text-xs font-bold">
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="gardiropKapakTip" value="Menteşeli" checked onchange="appState.gardiropKapakTip=this.value;recalcAll()" /> Menteşeli
-              </label>
-              <label class="flex items-center gap-1 cursor-pointer">
-                <input type="radio" name="gardiropKapakTip" value="Sürgülü" onchange="appState.gardiropKapakTip=this.value;recalcAll()" /> Sürgülü
-              </label>
-              <button type="button" onclick="addExtraModule('gardirop')"
-                class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
-                + Modül Ekle
-              </button>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="gardiropKapakTip" value="Menteşeli" checked onchange="appState.gardiropKapakTip=this.value;recalcAll()" /> Menteşeli</label>
+              <label class="flex items-center gap-1 cursor-pointer"><input type="radio" name="gardiropKapakTip" value="Sürgülü" onchange="appState.gardiropKapakTip=this.value;recalcAll()" /> Sürgülü</label>
+              <button type="button" onclick="addExtraModule('gardirop')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">+ Modül Ekle</button>
             </div>
           </div>
           <div id="gardirop-modules" class="space-y-3"></div>
@@ -177,9 +143,7 @@
 
         <!-- 5. KAHVE KÖŞESİ -->
         <section id="sec-5" class="sec-panel hidden bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
-          <div class="border-b pb-3">
-            <h2 class="text-lg font-bold">Kahve Köşesi</h2>
-          </div>
+          <div class="border-b pb-3"><h2 class="text-lg font-bold">Kahve Köşesi</h2></div>
           <div id="kahve-modules" class="space-y-3"></div>
           <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
             <h3 class="font-bold text-sm text-amber-950">Çekmece</h3>
@@ -196,10 +160,7 @@
         <section id="sec-6" class="sec-panel hidden bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h2 class="text-lg font-bold">TV Ünitesi</h2>
-            <button type="button" onclick="addExtraModule('tv')"
-              class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">
-              + Modül Ekle
-            </button>
+            <button type="button" onclick="addExtraModule('tv')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold no-print">+ Modül Ekle</button>
           </div>
           <div id="tv-modules" class="space-y-3"></div>
           <div id="tv-extra-modules" class="space-y-3"></div>
@@ -211,7 +172,6 @@
             <h2 class="text-lg font-bold">Hırdavat</h2>
             <span class="text-xs font-semibold text-slate-500">Kapak menteşe ve kulpları otomatik toplanır</span>
           </div>
-
           <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-900 text-white">
@@ -231,15 +191,17 @@
 
         <!-- 8. MALZEME & ATÖLYE -->
         <section id="sec-8" class="sec-panel hidden bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-5">
-          <div class="border-b pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
             <h2 class="text-lg font-bold">Malzeme & Atölye</h2>
+            <span class="text-xs font-extrabold text-cyan-800 bg-cyan-50 px-3 py-1 rounded-lg">
+              Toplam PVC: <span id="sum-total-pvc">0.00</span> m
+            </span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs bg-slate-50 p-4 rounded-xl border">
             <div>
-              <label class="block font-bold mb-1">Şirket Adı (İleride Değiştirilebilir)</label>
-              <input id="cfg-company-name" type="text" value="Birlik Mobilya" oninput="updateCompanyName(this.value)"
-                class="w-full px-3 py-2 rounded-xl border bg-white font-semibold" />
+              <label class="block font-bold mb-1">Şirket Adı</label>
+              <input id="cfg-company-name" type="text" value="Birlik Mobilya" oninput="updateCompanyName(this.value)" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold" />
             </div>
             <div>
               <label class="block font-bold mb-1">Kapak Türü</label>
@@ -270,6 +232,32 @@
               </select>
             </div>
             <div>
+              <label class="block font-bold mb-1">Panel Kalınlığı (cm)</label>
+              <select id="cfg-panel-cm" onchange="syncWorkshopCfg();recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold">
+                <option value="1.8" selected>1.8 cm (18 mm)</option>
+                <option value="1.6">1.6 cm (16 mm)</option>
+                <option value="2.5">2.5 cm (25 mm)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Kapak Derz Payı (cm)</label>
+              <input id="cfg-derz-cm" type="number" step="0.1" min="0" value="0.3" onchange="syncWorkshopCfg();recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Arkalık Kalınlığı</label>
+              <select id="cfg-arkalik-kalinlik" onchange="syncWorkshopCfg();recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold">
+                <option value="3mm" selected>3 mm</option>
+                <option value="8mm">8 mm</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Arkalık Montaj Tipi</label>
+              <select id="cfg-arkalik-tipi" onchange="syncWorkshopCfg();recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold">
+                <option value="kanal" selected>Kanal İçi</option>
+                <option value="cakma">Arkadan Çakma</option>
+              </select>
+            </div>
+            <div>
               <label class="block font-bold mb-1">Gövde / Plaka Seçimi</label>
               <select id="cfg-plate-mode" onchange="recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-semibold">
                 <option value="auto">Otomatik Uygun Plaka (280x210 / 366x183)</option>
@@ -279,12 +267,10 @@
             </div>
             <div class="account-only">
               <label class="block font-bold mb-1">m² Birim Fiyatı (₺)</label>
-              <input id="cfg-m2-price" type="number" min="0" value="2400" oninput="recalcAll()"
-                class="w-full px-3 py-2 rounded-xl border bg-white font-bold" />
+              <input id="cfg-m2-price" type="number" min="0" value="2400" oninput="recalcAll()" class="w-full px-3 py-2 rounded-xl border bg-white font-bold" />
             </div>
           </div>
 
-          <!-- Uygun Plakaya Göre Teknik Çizim -->
           <div class="p-4 rounded-xl bg-slate-900 text-white space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -296,7 +282,6 @@
             <div id="plate-layout-canvas" class="relative w-full h-60 bg-slate-800 rounded-xl border border-slate-700 overflow-hidden p-1"></div>
           </div>
 
-          <!-- Kesim Listesi -->
           <div class="overflow-x-auto border rounded-xl">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-900 text-white">
@@ -307,6 +292,7 @@
                   <th class="py-2 px-3 text-right">En (cm)</th>
                   <th class="py-2 px-3 text-right">Boy (cm)</th>
                   <th class="py-2 px-3 text-center">Adet</th>
+                  <th class="py-2 px-3 text-right">PVC (m)</th>
                   <th class="py-2 px-3 text-right">Alan (m²)</th>
                 </tr>
               </thead>
@@ -320,103 +306,60 @@
           <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 no-print">
             <h2 class="text-lg font-bold">Proforma & Sözleşme</h2>
             <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="saveProjectRecord()"
-                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-                Projeyi Kaydet
-              </button>
-              <button type="button" onclick="window.print()"
-                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-                PDF / Yazdır
-              </button>
+              <button type="button" onclick="saveProjectRecord()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Projeyi Kaydet</button>
+              <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">PDF / Yazdır</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs no-print bg-slate-50 p-3.5 rounded-xl border">
-            <div>
-              <label class="block font-semibold mb-1">Müşteri Adı Soyadı</label>
-              <input id="doc-customer-name" type="text" placeholder="Ad Soyad" oninput="renderContractPreview()"
-                class="w-full px-3 py-2 rounded-xl border bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">Proje Durumu</label>
-              <select id="doc-project-status" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold">
-                <option value="Onay Bekleyen">Onay Bekleyen</option>
-                <option value="Onaylı">Onaylı</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">Taksit Sayısı</label>
-              <input id="doc-installment-count" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" />
-            </div>
-            <div>
-              <label class="block font-semibold mb-1">İlk Taksit Tarihi</label>
-              <input id="doc-installment-date" type="date" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" />
-            </div>
+            <div><label class="block font-semibold mb-1">Müşteri Adı Soyadı</label><input id="doc-customer-name" type="text" placeholder="Ad Soyad" oninput="renderContractPreview()" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            <div><label class="block font-semibold mb-1">Proje Durumu</label><select id="doc-project-status" class="w-full px-3 py-2 rounded-xl border bg-white text-sm font-bold"><option value="Onay Bekleyen">Onay Bekleyen</option><option value="Onaylı">Onaylı</option></select></div>
+            <div><label class="block font-semibold mb-1">Taksit Sayısı</label><input id="doc-installment-count" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
+            <div><label class="block font-semibold mb-1">İlk Taksit Tarihi</label><input id="doc-installment-date" type="date" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
           </div>
 
           <div id="contract-doc-body" class="space-y-4 text-xs leading-relaxed"></div>
 
-          <!-- Çift İmza Alanı: Müşteri & Birlik Mobilya (Fehmi ÖZDEMİR) -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between">
                 <span id="sig-customer-label" class="font-bold text-xs text-slate-800">Müşteri İmzası</span>
-                <button type="button" onclick="clearSignature('sig-customer')"
-                  class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">
-                  İmzayı Temizle
-                </button>
+                <button type="button" onclick="clearSignature('sig-customer')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">İmzayı Temizle</button>
               </div>
-              <canvas id="sig-customer" width="420" height="130"
-                class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
+              <canvas id="sig-customer" width="420" height="130" class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
             </div>
 
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="font-bold text-xs text-slate-800">Birlik Mobilya — Fehmi ÖZDEMİR</span>
-                <button type="button" onclick="clearSignature('sig-company')"
-                  class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">
-                  İmzayı Temizle
-                </button>
+                <button type="button" onclick="clearSignature('sig-company')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold no-print">İmzayı Temizle</button>
               </div>
-              <canvas id="sig-company" width="420" height="130"
-                class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
+              <canvas id="sig-company" width="420" height="130" class="w-full h-32 bg-white rounded-xl border-2 border-dashed border-slate-300 touch-none cursor-crosshair"></canvas>
             </div>
           </div>
         </section>
 
-        <!-- 10. MUHASEBE (SADECE HESAP MODU) -->
+        <!-- 10. MUHASEBE -->
         <section id="sec-10" class="sec-panel account-only hidden bg-white/95 backdrop-blur rounded-2xl p-5 shadow-sm border border-slate-200 space-y-6">
-          <div class="border-b pb-3">
-            <h2 class="text-lg font-bold">Muhasebe</h2>
-          </div>
-
-          <!-- Taksit Günü Hatırlatıcıları -->
+          <div class="border-b pb-3"><h2 class="text-lg font-bold">Muhasebe</h2></div>
           <div class="p-4 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
             <h3 class="text-sm font-extrabold text-amber-950">Taksit Günü Hatırlatıcısı</h3>
             <div id="installment-reminders-list" class="space-y-2 text-xs"></div>
           </div>
-
-          <!-- Gider Ekleme -->
           <div class="p-4 rounded-xl bg-rose-50/60 border border-rose-200 space-y-3">
             <h3 class="text-sm font-bold text-rose-950">Gider Ekle</h3>
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
               <div><label class="block font-semibold mb-1">Gider Adı</label><input id="exp-name" type="text" placeholder="Örn: Kira" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Tutar (₺)</label><input id="exp-val" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
               <div><label class="block font-semibold mb-1">Tarih</label><input id="exp-date" type="date" class="w-full px-3 py-2 rounded-xl border bg-white text-sm" /></div>
-              <div class="flex items-end">
-                <button type="button" onclick="addExpenseItem()" class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold">+ Gider Ekle</button>
-              </div>
+              <div class="flex items-end"><button type="button" onclick="addExpenseItem()" class="w-full px-3 py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold">+ Gider Ekle</button></div>
             </div>
             <div id="expenses-list" class="space-y-1.5 text-xs"></div>
           </div>
-
-          <!-- Onaylı Projeler (Tarih Sırasına Göre) -->
           <div class="space-y-2">
             <h3 class="text-sm font-bold text-emerald-900">Onaylı Projeler (Tarih Sırasına Göre)</h3>
             <div id="approved-projects-list" class="space-y-2 text-xs"></div>
           </div>
-
-          <!-- Onay Bekleyen Projeler -->
           <div class="space-y-2">
             <h3 class="text-sm font-bold text-indigo-900">Onay Bekleyen Projeler</h3>
             <div id="pending-projects-list" class="space-y-2 text-xs"></div>
@@ -434,15 +377,13 @@
               <span id="sum-total-m2">0.00</span> m²
             </span>
           </div>
-
           <div id="sum-breakdown" class="space-y-1.5 text-xs"></div>
-
           <div class="p-3.5 rounded-xl bg-slate-900 text-white space-y-1.5 text-xs account-only">
             <div class="flex justify-between"><span>Tahmini Malzeme:</span><strong id="sum-mat-cost">0,00 ₺</strong></div>
             <div class="flex justify-between"><span>Hırdavat Toplamı:</span><strong id="sum-hw-cost">0,00 ₺</strong></div>
             <div class="flex justify-between"><span>Aylık Giderler:</span><strong id="sum-exp-cost">0,00 ₺</strong></div>
             <div class="flex justify-between text-emerald-400 font-extrabold text-sm pt-1 border-t border-slate-800">
-              <span>Genel Toplam:</span><span id="sum-grand-total">0,00 ₺</span>
+              <span>Genel Toplam:</span><span id="sum-grand-total">0,00 ₺</strong>
             </div>
           </div>
         </div>
@@ -451,7 +392,15 @@
   </div>
 
   <script>
-    const STORAGE_KEY_DATA = 'birlik_mobilya_sistem_v1';
+    const STORAGE_KEY_DATA = 'birlik_mobilya_kesap_v1';
+
+    const WORKSHOP_CFG = {
+      panelCm: 1.8,
+      derzCm: 0.3,
+      rafBoslukCm: 0.4,
+      arkalikKalinlik: '3mm',
+      arkalikTipi: 'kanal'
+    };
 
     const FIXED_MODULES = {
       mutfak: [
@@ -465,37 +414,22 @@
         { key: 'm-buzdolabi', name: 'Buzdolabı Dolabı', defBoy: 0, defDer: 0, isAlt: false }
       ],
       banyo: [
-        { key: 'b-alt', name: 'Alt Dolap', defBoy: 0, defDer: 0, isAlt: false },
+        { key: 'b-alt', name: 'Alt Dolap', defBoy: 0, defDer: 0, isAlt: true, isBanyoAlt: true },
         { key: 'b-ust', name: 'Üst Dolap', defBoy: 0, defDer: 0, isAlt: false }
       ],
-      vestiyer: [
-        { key: 'v-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }
-      ],
-      gardirop: [
-        { key: 'g-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }
-      ],
+      vestiyer: [{ key: 'v-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }],
+      gardirop: [{ key: 'g-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }],
       kahve: [
         { key: 'k-alt', name: 'Alt Dolap', defBoy: 0, defDer: 0, isAlt: false },
         { key: 'k-ust', name: 'Üst Dolap', defBoy: 0, defDer: 0, isAlt: false, hasGlass: true },
         { key: 'k-yan', name: 'Yan Dolap', defBoy: 0, defDer: 0, isAlt: false, hasGlass: true }
       ],
-      tv: [
-        { key: 'tv-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }
-      ]
+      tv: [{ key: 'tv-ana', name: 'Ana Gövde', defBoy: 0, defDer: 0, isAlt: false }]
     };
 
     const HARDWARE_ITEMS = [
-      'Kulp',
-      'Menteşe',
-      'Deve Menteşe',
-      'Frenli Ray',
-      'Piston',
-      'Ayak',
-      'Askı Borusu',
-      'Vestiyer Askı',
-      'Ray',
-      'Sabitleme Kiti',
-      'Aç Kapa Aparatı'
+      'Kulp', 'Menteşe', 'Deve Menteşe', 'Frenli Ray', 'Piston', 'Ayak',
+      'Askı Borusu', 'Vestiyer Askı', 'Ray', 'Sabitleme Kiti', 'Aç Kapa Aparatı'
     ];
 
     const appState = {
@@ -508,14 +442,10 @@
       hwPrices: {},
       expenses: [],
       projects: [],
-      cutList: [],
       autoHw: { Kulp: 0, 'Menteşe': 0, 'Deve Menteşe': 0 }
     };
 
-    HARDWARE_ITEMS.forEach(k => {
-      appState.hwExtra[k] = 0;
-      appState.hwPrices[k] = 0;
-    });
+    HARDWARE_ITEMS.forEach(k => { appState.hwExtra[k] = 0; appState.hwPrices[k] = 0; });
 
     function num(id) {
       const el = document.getElementById(id);
@@ -526,9 +456,15 @@
 
     function fmt(v) {
       return (Number.isFinite(v) ? v : 0).toLocaleString('tr-TR', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
+        minimumFractionDigits: 2, maximumFractionDigits: 2
       }) + ' ₺';
+    }
+
+    function syncWorkshopCfg() {
+      WORKSHOP_CFG.panelCm = num('cfg-panel-cm') || 1.8;
+      WORKSHOP_CFG.derzCm = Math.max(0, parseFloat(document.getElementById('cfg-derz-cm')?.value) || 0);
+      WORKSHOP_CFG.arkalikKalinlik = document.getElementById('cfg-arkalik-kalinlik')?.value || '3mm';
+      WORKSHOP_CFG.arkalikTipi = document.getElementById('cfg-arkalik-tipi')?.value || 'kanal';
     }
 
     function updateCompanyName(val) {
@@ -543,20 +479,13 @@
       appState.mode = m === 'account' ? 'account' : 'customer';
       const isAcc = appState.mode === 'account';
       document.body.classList.toggle('customer-mode', !isAcc);
-
-      const bCust = document.getElementById('btn-mode-customer');
-      const bAcc = document.getElementById('btn-mode-account');
-      if (bCust && bAcc) {
-        bCust.className = !isAcc
-          ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950'
-          : 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
-        bAcc.className = isAcc
-          ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
-          : 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
-      }
-      if (!isAcc && appState.activeSection === 10) {
-        switchSection(1);
-      }
+      document.getElementById('btn-mode-customer').className = !isAcc
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-500 text-slate-950'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+      document.getElementById('btn-mode-account').className = isAcc
+        ? 'px-3.5 py-2 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
+        : 'px-3.5 py-2 rounded-lg text-xs font-bold text-slate-300 hover:text-white';
+      if (!isAcc && appState.activeSection === 10) switchSection(1);
       recalcAll();
     }
 
@@ -564,16 +493,13 @@
       if (sec === 10 && appState.mode !== 'account') return;
       appState.activeSection = sec;
       document.querySelectorAll('.sec-panel').forEach(p => p.classList.add('hidden'));
-      const target = document.getElementById(`sec-${sec}`);
-      if (target) target.classList.remove('hidden');
-
+      document.getElementById(`sec-${sec}`)?.classList.remove('hidden');
       document.querySelectorAll('.sec-btn').forEach(b => {
         const active = parseInt(b.dataset.sec, 10) === sec;
         b.classList.toggle('bg-indigo-600', active);
         b.classList.toggle('text-white', active);
         b.classList.toggle('bg-slate-800', !active);
       });
-
       if (sec === 9) renderContractPreview();
       if (sec === 10) renderAccounting();
       recalcAll();
@@ -581,19 +507,13 @@
 
     function moduleCardHtml(mod, isExtra = false, room = '') {
       const glassOpt = mod.hasGlass
-        ? `<label class="flex items-center gap-1.5 text-xs font-bold text-cyan-800 cursor-pointer">
-             <input id="${mod.key}-cam" type="checkbox" onchange="recalcAll()" /> Cam Kapak
-           </label>`
+        ? `<label class="flex items-center gap-1.5 text-xs font-bold text-cyan-800 cursor-pointer"><input id="${mod.key}-cam" type="checkbox" onchange="recalcAll()" /> Cam Kapak</label>`
         : '';
-
       const titleField = isExtra
-        ? `<input id="${mod.key}-title" type="text" value="${mod.name}" oninput="recalcAll()"
-             class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-slate-900" />`
+        ? `<input id="${mod.key}-title" type="text" value="${mod.name}" oninput="recalcAll()" class="px-2.5 py-1 rounded-lg border border-indigo-300 bg-white text-xs font-bold text-slate-900" />`
         : `<span class="font-bold text-sm text-slate-900">${mod.name}</span>`;
-
       const delBtn = isExtra
-        ? `<button type="button" onclick="removeExtraModule('${room}', '${mod.key}')"
-             class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold no-print">Sil</button>`
+        ? `<button type="button" onclick="removeExtraModule('${room}', '${mod.key}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold no-print">Sil</button>`
         : '';
 
       return `
@@ -605,7 +525,6 @@
               ${delBtn}
             </div>
           </div>
-
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-xs">
             <div><label class="block font-semibold mb-1">En (cm)</label><input id="${mod.key}-en" type="number" min="0" value="0" oninput="recalcAll()" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-sm" /></div>
             <div><label class="block font-semibold mb-1">Boy (cm)</label><input id="${mod.key}-boy" type="number" min="0" value="${mod.defBoy || 0}" oninput="recalcAll()" class="w-full px-2.5 py-1.5 rounded-lg border bg-white text-sm" /></div>
@@ -620,42 +539,21 @@
     }
 
     function renderAllModuleContainers() {
-      document.getElementById('mutfak-fixed-modules').innerHTML =
-        FIXED_MODULES.mutfak.map(m => moduleCardHtml(m, false, 'mutfak')).join('');
-      document.getElementById('mutfak-extra-modules').innerHTML =
-        appState.extraModules.mutfak.map(m => moduleCardHtml(m, true, 'mutfak')).join('');
-
-      document.getElementById('banyo-modules').innerHTML =
-        FIXED_MODULES.banyo.map(m => moduleCardHtml(m, false, 'banyo')).join('');
-
-      document.getElementById('vestiyer-modules').innerHTML =
-        FIXED_MODULES.vestiyer.map(m => moduleCardHtml(m, false, 'vestiyer')).join('');
-      document.getElementById('vestiyer-extra-modules').innerHTML =
-        appState.extraModules.vestiyer.map(m => moduleCardHtml(m, true, 'vestiyer')).join('');
-
-      document.getElementById('gardirop-modules').innerHTML =
-        FIXED_MODULES.gardirop.map(m => moduleCardHtml(m, false, 'gardirop')).join('');
-      document.getElementById('gardirop-extra-modules').innerHTML =
-        appState.extraModules.gardirop.map(m => moduleCardHtml(m, true, 'gardirop')).join('');
-
-      document.getElementById('kahve-modules').innerHTML =
-        FIXED_MODULES.kahve.map(m => moduleCardHtml(m, false, 'kahve')).join('');
-
-      document.getElementById('tv-modules').innerHTML =
-        FIXED_MODULES.tv.map(m => moduleCardHtml(m, false, 'tv')).join('');
-      document.getElementById('tv-extra-modules').innerHTML =
-        appState.extraModules.tv.map(m => moduleCardHtml(m, true, 'tv')).join('');
+      document.getElementById('mutfak-fixed-modules').innerHTML = FIXED_MODULES.mutfak.map(m => moduleCardHtml(m, false, 'mutfak')).join('');
+      document.getElementById('mutfak-extra-modules').innerHTML = appState.extraModules.mutfak.map(m => moduleCardHtml(m, true, 'mutfak')).join('');
+      document.getElementById('banyo-modules').innerHTML = FIXED_MODULES.banyo.map(m => moduleCardHtml(m, false, 'banyo')).join('');
+      document.getElementById('vestiyer-modules').innerHTML = FIXED_MODULES.vestiyer.map(m => moduleCardHtml(m, false, 'vestiyer')).join('');
+      document.getElementById('vestiyer-extra-modules').innerHTML = appState.extraModules.vestiyer.map(m => moduleCardHtml(m, true, 'vestiyer')).join('');
+      document.getElementById('gardirop-modules').innerHTML = FIXED_MODULES.gardirop.map(m => moduleCardHtml(m, false, 'gardirop')).join('');
+      document.getElementById('gardirop-extra-modules').innerHTML = appState.extraModules.gardirop.map(m => moduleCardHtml(m, true, 'gardirop')).join('');
+      document.getElementById('kahve-modules').innerHTML = FIXED_MODULES.kahve.map(m => moduleCardHtml(m, false, 'kahve')).join('');
+      document.getElementById('tv-modules').innerHTML = FIXED_MODULES.tv.map(m => moduleCardHtml(m, false, 'tv')).join('');
+      document.getElementById('tv-extra-modules').innerHTML = appState.extraModules.tv.map(m => moduleCardHtml(m, true, 'tv')).join('');
     }
 
     function addExtraModule(room) {
       const idx = appState.extraModules[room].length + 1;
-      appState.extraModules[room].push({
-        key: `${room}-ext-${Date.now()}-${idx}`,
-        name: `Ek Modül ${idx}`,
-        defBoy: 0,
-        defDer: 0,
-        isAlt: false
-      });
+      appState.extraModules[room].push({ key: `${room}-ext-${Date.now()}-${idx}`, name: `Ek Modül ${idx}`, defBoy: 0, defDer: 0, isAlt: false });
       renderAllModuleContainers();
       recalcAll();
     }
@@ -669,32 +567,26 @@
     function resetMeasurementsToZero() {
       appState.extraModules = { mutfak: [], vestiyer: [], gardirop: [], tv: [] };
       renderAllModuleContainers();
-
       document.querySelectorAll('input[type="number"]').forEach(inp => {
-        if (inp.id === 'cfg-m2-price') return;
-        if (inp.id.startsWith('hwp-')) return;
+        if (inp.id === 'cfg-m2-price' || inp.id === 'cfg-derz-cm' || inp.id.startsWith('hwp-')) return;
         inp.value = '0';
       });
-
-      document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.checked = false;
-      });
-
+      document.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = false; });
       FIXED_MODULES.mutfak.forEach(m => {
         const b = document.getElementById(`${m.key}-boy`);
         const d = document.getElementById(`${m.key}-der`);
         if (b && m.defBoy) b.value = m.defBoy;
         if (d && m.defDer) d.value = m.defDer;
       });
-
-      HARDWARE_ITEMS.forEach(k => {
-        appState.hwExtra[k] = 0;
-      });
-
+      HARDWARE_ITEMS.forEach(k => { appState.hwExtra[k] = 0; });
       recalcAll();
     }
 
-    function computeModule(mod, isExtra, roomLabel, kapakMaterial) {
+    // Kesap (atölye) hesap motoru — tüm modüller için ortak
+    function computeModuleKesap(mod, isExtra, roomLabel, kapakMaterial, kapakTipi = 'Menteşeli') {
+      const t = WORKSHOP_CFG.panelCm;
+      const d = WORKSHOP_CFG.derzCm;
+
       const en = num(`${mod.key}-en`);
       const boy = num(`${mod.key}-boy`);
       const der = num(`${mod.key}-der`);
@@ -707,106 +599,121 @@
         ? ((document.getElementById(`${mod.key}-title`)?.value || mod.name).trim() || mod.name)
         : mod.name;
 
-      let m2 = 0;
       const parts = [];
+      let m2 = 0;
+      let pvcMeters = 0;
+
+      const addPart = (part, mat, pEn, pBoy, adet, pvcSideFactor = 2) => {
+        if (pEn <= 0 || pBoy <= 0 || adet <= 0) return;
+        const area = (pEn * pBoy * adet) / 10000;
+        const partPvc = (pvcSideFactor * (pEn + pBoy) * adet) / 100;
+        m2 += area;
+        pvcMeters += partPvc;
+        parts.push({
+          sec: roomLabel,
+          mod: label,
+          part,
+          mat,
+          en: Number(pEn.toFixed(1)),
+          boy: Number(pBoy.toFixed(1)),
+          adet,
+          pvcM: Number(partPvc.toFixed(2))
+        });
+      };
 
       if (en > 0 && boy > 0 && der > 0) {
-        if (mod.isAlt) {
-          const yanM2 = (2 * der * boy) / 10000;
-          const tabanM2 = (en * der) / 10000;
-          const ustKusakM2 = (2 * en * 10) / 10000;
-          const altKusakM2 = (en * 10) / 10000;
-          m2 += yanM2 + tabanM2 + ustKusakM2 + altKusakM2;
+        const innerEn = Math.max(1, en - 2 * t);
+        const bazaCm = mod.isBanyoAlt ? 10 : 0;
+        const dikmeBoy = Math.max(1, boy - bazaCm);
 
-          parts.push({ sec: roomLabel, mod: label, part: 'Yan Dikme', mat: 'MDFLAM', en: der, boy, adet: 2 });
-          parts.push({ sec: roomLabel, mod: label, part: 'Taban', mat: 'MDFLAM', en, boy: der, adet: 1 });
-          parts.push({ sec: roomLabel, mod: label, part: 'Üst Kuşak (10cm)', mat: 'MDFLAM', en, boy: 10, adet: 2 });
-          parts.push({ sec: roomLabel, mod: label, part: 'Alt Kuşak', mat: 'MDFLAM', en, boy: 10, adet: 1 });
+        addPart('Yan Dikme', 'MDFLAM', der, dikmeBoy, 2, 2);
+
+        if (mod.isAlt && roomLabel === 'Mutfak') {
+          addPart('Taban', 'MDFLAM', innerEn, der, 1, 2);
+          addPart('Üst Kuşak (10cm)', 'MDFLAM', innerEn, 10, 2, 2);
+          addPart('Alt Kuşak', 'MDFLAM', innerEn, 10, 1, 2);
         } else {
-          const yanM2 = (2 * der * boy) / 10000;
-          const altUstM2 = (2 * en * der) / 10000;
-          m2 += yanM2 + altUstM2;
+          addPart('Alt/Üst Tabla', 'MDFLAM', innerEn, der, 2, 2);
+          if (bazaCm > 0) addPart('Baza / Ayak Kuşağı', 'MDFLAM', innerEn, bazaCm, 1, 2);
+        }
 
-          parts.push({ sec: roomLabel, mod: label, part: 'Yan Dikme', mat: 'MDFLAM', en: der, boy, adet: 2 });
-          parts.push({ sec: roomLabel, mod: label, part: 'Alt/Üst Tabla', mat: 'MDFLAM', en, boy: der, adet: 2 });
+        const arkaMat = `Arkalık (${WORKSHOP_CFG.arkalikKalinlik})`;
+        if (WORKSHOP_CFG.arkalikTipi === 'cakma') {
+          addPart('Arkalık', arkaMat, en, boy, 1, 0);
+        } else {
+          addPart('Arkalık', arkaMat, Math.max(1, en - 2 * t - 0.4), Math.max(1, boy - 2 * t - 0.4), 1, 0);
         }
       }
 
       if (rafAdet > 0 && rafEn > 0 && rafDer > 0) {
-        const rafM2 = (rafAdet * rafEn * rafDer) / 10000;
-        m2 += rafM2;
-        parts.push({ sec: roomLabel, mod: label, part: 'İç Raf', mat: 'MDFLAM', en: rafEn, boy: rafDer, adet: rafAdet });
+        addPart('İç Raf', 'MDFLAM', Math.max(1, rafEn - WORKSHOP_CFG.rafBoslukCm), Math.max(1, rafDer - 2), rafAdet, 2);
       }
 
       if (kapak > 0 && en > 0 && boy > 0) {
-        const kEn = Math.max(10, Math.round(en / kapak));
-        const kM2 = (kapak * kEn * boy) / 10000;
-        m2 += kM2;
-        parts.push({
-          sec: roomLabel,
-          mod: label,
-          part: isGlass ? 'Cam Kapak' : 'Kapak',
-          mat: isGlass ? 'Cam Kapak' : kapakMaterial,
-          en: kEn,
-          boy,
-          adet: kapak
-        });
+        const overlapPay = kapakTipi === 'Sürgülü' ? (kapak - 1) * 2.5 : (kapak + 1) * d;
+        const kEn = Math.max(1, (en - overlapPay) / kapak);
+        const kBoy = Math.max(1, boy - 2 * d);
+        addPart(
+          isGlass ? 'Cam Kapak' : 'Kapak',
+          isGlass ? 'Cam Kapak' : kapakMaterial,
+          kEn,
+          kBoy,
+          kapak,
+          2
+        );
       }
 
       const badge = document.getElementById(`${mod.key}-m2`);
       if (badge) badge.textContent = `${m2.toFixed(2)} m²`;
 
-      return { m2, kapak, parts };
+      return { m2, kapak, pvcMeters, parts };
     }
 
-    function computeDrawerBlock(prefix, secName, matName) {
+    function computeDrawerKesap(prefix, secName, matName) {
+      const t = WORKSHOP_CFG.panelCm;
       const adet = num(`${prefix}-adet`);
       const en = num(`${prefix}-en`);
       const boy = num(`${prefix}-boy`);
       const der = num(`${prefix}-der`);
-      if (adet <= 0 || en <= 0 || boy <= 0 || der <= 0) return { m2: 0, parts: [] };
-      const m2 = adet * ((en * boy) / 10000 + (2 * der * boy) / 10000);
+      if (adet <= 0 || en <= 0 || boy <= 0 || der <= 0) return { m2: 0, pvcMeters: 0, parts: [] };
+
+      const onArkaEn = Math.max(1, en - 2 * t - 2.6);
+      const yanEn = Math.max(1, der - 2);
+      const m2 = adet * ((onArkaEn * boy * 2 + yanEn * boy * 2) / 10000);
+      const pvcMeters = adet * ((2 * (onArkaEn + boy) * 2 + 2 * (yanEn + boy) * 2) / 100);
+
       const parts = [
-        { sec: secName, mod: 'Çekmece', part: 'Çekmece Ön/Arka', mat: matName, en, boy, adet: adet * 2 },
-        { sec: secName, mod: 'Çekmece', part: 'Çekmece Yan', mat: 'MDFLAM', en: der, boy, adet: adet * 2 }
+        { sec: secName, mod: 'Çekmece', part: 'Çekmece Ön/Arka', mat: matName, en: Number(onArkaEn.toFixed(1)), boy, adet: adet * 2, pvcM: Number(((2 * (onArkaEn + boy) * adet * 2) / 100).toFixed(2)) },
+        { sec: secName, mod: 'Çekmece', part: 'Çekmece Yan', mat: 'MDFLAM', en: Number(yanEn.toFixed(1)), boy, adet: adet * 2, pvcM: Number(((2 * (yanEn + boy) * adet * 2) / 100).toFixed(2)) }
       ];
-      return { m2, parts };
+      return { m2, pvcMeters, parts };
     }
 
     function renderHardwareTable() {
       const tbody = document.getElementById('hardware-tbody');
       if (!tbody) return;
-
       tbody.innerHTML = HARDWARE_ITEMS.map(item => {
         const autoQty = appState.autoHw[item] || 0;
         const extraQty = appState.hwExtra[item] || 0;
         const totalQty = autoQty + extraQty;
         const unitPrice = appState.hwPrices[item] || 0;
-        const lineTotal = totalQty * unitPrice;
-
         return `
           <tr>
             <td class="py-2 px-3 font-bold text-slate-900">${item}</td>
             <td class="py-2 px-3 text-center font-semibold text-indigo-700">${autoQty}</td>
-            <td class="py-2 px-3 text-center">
-              <input type="number" min="0" value="${extraQty}"
-                onchange="appState.hwExtra['${item}']=parseFloat(this.value)||0;recalcAll()"
-                class="w-20 px-2 py-1 rounded border text-center font-semibold" />
-            </td>
+            <td class="py-2 px-3 text-center"><input type="number" min="0" value="${extraQty}" onchange="appState.hwExtra['${item}']=parseFloat(this.value)||0;recalcAll()" class="w-20 px-2 py-1 rounded border text-center font-semibold" /></td>
             <td class="py-2 px-3 text-center font-extrabold text-slate-900">${totalQty}</td>
-            <td class="py-2 px-3 text-right account-only">
-              <input id="hwp-${item}" type="number" min="0" value="${unitPrice}"
-                onchange="appState.hwPrices['${item}']=parseFloat(this.value)||0;recalcAll()"
-                class="w-24 px-2 py-1 rounded border text-right font-semibold" />
-            </td>
-            <td class="py-2 px-3 text-right font-bold text-emerald-800 account-only">${fmt(lineTotal)}</td>
+            <td class="py-2 px-3 text-right account-only"><input id="hwp-${item}" type="number" min="0" value="${unitPrice}" onchange="appState.hwPrices['${item}']=parseFloat(this.value)||0;recalcAll()" class="w-24 px-2 py-1 rounded border text-right font-semibold" /></td>
+            <td class="py-2 px-3 text-right font-bold text-emerald-800 account-only">${fmt(totalQty * unitPrice)}</td>
           </tr>
         `;
       }).join('');
     }
 
-    function renderPlateAndCutList(allParts, totalM2) {
-      appState.cutList = allParts;
+    function renderPlateAndCutList(allParts, totalM2, totalPvc) {
+      const pvcEl = document.getElementById('sum-total-pvc');
+      if (pvcEl) pvcEl.textContent = totalPvc.toFixed(2);
+
       const tbody = document.getElementById('cutlist-tbody');
       if (tbody) {
         tbody.innerHTML = allParts.length
@@ -820,45 +727,41 @@
                   <td class="py-2 px-3 text-right">${p.en}</td>
                   <td class="py-2 px-3 text-right">${p.boy}</td>
                   <td class="py-2 px-3 text-center font-bold">${p.adet}</td>
+                  <td class="py-2 px-3 text-right text-cyan-800 font-semibold">${p.pvcM.toFixed(2)}</td>
                   <td class="py-2 px-3 text-right font-bold">${area.toFixed(2)}</td>
                 </tr>
               `;
             }).join('')
-          : '<tr><td colspan="7" class="py-5 text-center text-slate-400">Henüz ölçü girilmedi.</td></tr>';
+          : '<tr><td colspan="8" class="py-5 text-center text-slate-400">Henüz ölçü girilmedi.</td></tr>';
       }
 
+      const panelParts = allParts.filter(p => !p.mat.startsWith('Arkalık'));
       const mode = document.getElementById('cfg-plate-mode')?.value || 'auto';
-      const maxDim = allParts.reduce((m, p) => Math.max(m, p.en, p.boy), 0);
+      const maxDim = panelParts.reduce((m, p) => Math.max(m, p.en, p.boy), 0);
 
       let chosen = { w: 280, h: 210, label: '280 × 210 cm' };
-      if (mode === '366x183') {
-        chosen = { w: 366, h: 183, label: '366 × 183 cm' };
-      } else if (mode === 'auto' && maxDim > 280) {
-        chosen = { w: 366, h: 183, label: '366 × 183 cm' };
-      }
+      if (mode === '366x183') chosen = { w: 366, h: 183, label: '366 × 183 cm' };
+      else if (mode === 'auto' && maxDim > 280) chosen = { w: 366, h: 183, label: '366 × 183 cm' };
 
+      const panelM2 = panelParts.reduce((s, p) => s + (p.en * p.boy * p.adet) / 10000, 0);
       const plateM2 = (chosen.w * chosen.h) / 10000;
-      const platesNeeded = totalM2 > 0 ? Math.ceil((totalM2 * 1.1) / plateM2) : 0;
+      const platesNeeded = panelM2 > 0 ? Math.ceil((panelM2 * 1.1) / plateM2) : 0;
 
-      const titleEl = document.getElementById('plate-drawing-title');
-      const subEl = document.getElementById('plate-drawing-sub');
-      const badgeEl = document.getElementById('plate-count-badge');
-      if (titleEl) titleEl.textContent = `Teknik Plaka Yerleşim Çizimi (${chosen.label})`;
-      if (subEl) subEl.textContent = `En büyük parça: ${maxDim} cm • Plaka alanı: ${plateM2.toFixed(2)} m² • %10 fire ile yerleşim`;
-      if (badgeEl) badgeEl.textContent = `${platesNeeded} Plaka`;
+      document.getElementById('plate-drawing-title').textContent = `Teknik Plaka Yerleşim Çizimi (${chosen.label})`;
+      document.getElementById('plate-drawing-sub').textContent =
+        `Panel: ${WORKSHOP_CFG.panelCm} cm • Derz: ${WORKSHOP_CFG.derzCm} cm • Arkalık: ${WORKSHOP_CFG.arkalikKalinlik} (${WORKSHOP_CFG.arkalikTipi}) • En büyük parça: ${maxDim} cm`;
+      document.getElementById('plate-count-badge').textContent = `${platesNeeded} Plaka`;
 
       const canvas = document.getElementById('plate-layout-canvas');
       if (!canvas) return;
       canvas.innerHTML = '';
-
       let cx = 0, cy = 0, rowH = 0;
-      allParts.slice(0, 30).forEach(p => {
+      panelParts.slice(0, 30).forEach(p => {
         for (let i = 0; i < Math.min(p.adet, 6); i++) {
           const pw = Math.min(chosen.w, Math.max(25, p.en));
           const ph = Math.min(chosen.h, Math.max(20, p.boy));
           if (cx + pw > chosen.w) { cx = 0; cy += rowH; rowH = 0; }
           if (cy + ph > chosen.h) return;
-
           const div = document.createElement('div');
           div.style.left = `${(cx / chosen.w) * 100}%`;
           div.style.top = `${(cy / chosen.h) * 100}%`;
@@ -867,7 +770,6 @@
           div.className = 'absolute bg-indigo-500/80 border border-indigo-200 rounded flex items-center justify-center text-[9px] font-bold text-white px-0.5 text-center';
           div.textContent = `${p.en}×${p.boy}`;
           canvas.appendChild(div);
-
           cx += pw;
           rowH = Math.max(rowH, ph);
         }
@@ -875,71 +777,43 @@
     }
 
     function recalcAll() {
+      syncWorkshopCfg();
       const kapakMat = document.getElementById('cfg-kapak-turu')?.value || 'MDFLAM';
       const kahveKapakMat = document.getElementById('cfg-kahve-kapak')?.value || 'MDFLAM';
 
       const roomTotals = { mutfak: 0, banyo: 0, vestiyer: 0, gardirop: 0, kahve: 0, tv: 0 };
       let totalDoors = 0;
+      let totalPvc = 0;
       const allParts = [];
 
-      FIXED_MODULES.mutfak.forEach(m => {
-        const r = computeModule(m, false, 'Mutfak', kapakMat);
-        roomTotals.mutfak += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      appState.extraModules.mutfak.forEach(m => {
-        const r = computeModule(m, true, 'Mutfak', kapakMat);
-        roomTotals.mutfak += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      const mDrw = computeDrawerBlock('m-cek', 'Mutfak', kapakMat);
-      roomTotals.mutfak += mDrw.m2; allParts.push(...mDrw.parts);
+      const runRoom = (roomKey, roomLabel, fixedList, extraList, kapakTipi, matOverride) => {
+        fixedList.forEach(m => {
+          const r = computeModuleKesap(m, false, roomLabel, matOverride, kapakTipi);
+          roomTotals[roomKey] += r.m2; totalDoors += r.kapak; totalPvc += r.pvcMeters; allParts.push(...r.parts);
+        });
+        (extraList || []).forEach(m => {
+          const r = computeModuleKesap(m, true, roomLabel, matOverride, kapakTipi);
+          roomTotals[roomKey] += r.m2; totalDoors += r.kapak; totalPvc += r.pvcMeters; allParts.push(...r.parts);
+        });
+      };
+
+      runRoom('mutfak', 'Mutfak', FIXED_MODULES.mutfak, appState.extraModules.mutfak, 'Menteşeli', kapakMat);
+      const mDrw = computeDrawerKesap('m-cek', 'Mutfak', kapakMat);
+      roomTotals.mutfak += mDrw.m2; totalPvc += mDrw.pvcMeters; allParts.push(...mDrw.parts);
       const mDrwLbl = document.getElementById('mutfak-drawer-summary');
-      if (mDrwLbl) {
-        const yon = document.getElementById('m-cek-yon')?.value || 'Alt Sol';
-        mDrwLbl.textContent = `${yon} • ${mDrw.m2.toFixed(2)} m²`;
-      }
+      if (mDrwLbl) mDrwLbl.textContent = `${document.getElementById('m-cek-yon')?.value || 'Alt Sol'} • ${mDrw.m2.toFixed(2)} m²`;
 
-      FIXED_MODULES.banyo.forEach(m => {
-        const r = computeModule(m, false, 'Banyo', kapakMat);
-        roomTotals.banyo += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-
-      FIXED_MODULES.vestiyer.forEach(m => {
-        const r = computeModule(m, false, 'Vestiyer', kapakMat);
-        roomTotals.vestiyer += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      appState.extraModules.vestiyer.forEach(m => {
-        const r = computeModule(m, true, 'Vestiyer', kapakMat);
-        roomTotals.vestiyer += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-
-      FIXED_MODULES.gardirop.forEach(m => {
-        const r = computeModule(m, false, 'Gardırop', kapakMat);
-        roomTotals.gardirop += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      appState.extraModules.gardirop.forEach(m => {
-        const r = computeModule(m, true, 'Gardırop', kapakMat);
-        roomTotals.gardirop += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-
-      FIXED_MODULES.kahve.forEach(m => {
-        const r = computeModule(m, false, 'Kahve Köşesi', kahveKapakMat);
-        roomTotals.kahve += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      const kDrw = computeDrawerBlock('k-cek', 'Kahve Köşesi', kahveKapakMat);
-      roomTotals.kahve += kDrw.m2; allParts.push(...kDrw.parts);
-
-      FIXED_MODULES.tv.forEach(m => {
-        const r = computeModule(m, false, 'TV Ünitesi', kapakMat);
-        roomTotals.tv += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
-      appState.extraModules.tv.forEach(m => {
-        const r = computeModule(m, true, 'TV Ünitesi', kapakMat);
-        roomTotals.tv += r.m2; totalDoors += r.kapak; allParts.push(...r.parts);
-      });
+      runRoom('banyo', 'Banyo', FIXED_MODULES.banyo, [], 'Menteşeli', kapakMat);
+      runRoom('vestiyer', 'Vestiyer', FIXED_MODULES.vestiyer, appState.extraModules.vestiyer, appState.vestiyerKapakTip, kapakMat);
+      runRoom('gardirop', 'Gardırop', FIXED_MODULES.gardirop, appState.extraModules.gardirop, appState.gardiropKapakTip, kapakMat);
+      runRoom('kahve', 'Kahve Köşesi', FIXED_MODULES.kahve, [], 'Menteşeli', kahveKapakMat);
+      const kDrw = computeDrawerKesap('k-cek', 'Kahve Köşesi', kahveKapakMat);
+      roomTotals.kahve += kDrw.m2; totalPvc += kDrw.pvcMeters; allParts.push(...kDrw.parts);
+      runRoom('tv', 'TV Ünitesi', FIXED_MODULES.tv, appState.extraModules.tv, 'Menteşeli', kapakMat);
 
       appState.autoHw['Menteşe'] = totalDoors;
       appState.autoHw['Deve Menteşe'] = totalDoors;
-      appState.autoHw['Kulp'] = totalDoors;
+      appState.autoHw['Kulp'] = totalDoors * 2;
 
       renderHardwareTable();
 
@@ -954,12 +828,8 @@
 
       document.getElementById('sum-total-m2').textContent = totalM2.toFixed(2);
       document.getElementById('sum-breakdown').innerHTML = [
-        ['Mutfak', roomTotals.mutfak],
-        ['Banyo', roomTotals.banyo],
-        ['Vestiyer', roomTotals.vestiyer],
-        ['Gardırop', roomTotals.gardirop],
-        ['Kahve Köşesi', roomTotals.kahve],
-        ['TV Ünitesi', roomTotals.tv]
+        ['Mutfak', roomTotals.mutfak], ['Banyo', roomTotals.banyo], ['Vestiyer', roomTotals.vestiyer],
+        ['Gardırop', roomTotals.gardirop], ['Kahve Köşesi', roomTotals.kahve], ['TV Ünitesi', roomTotals.tv]
       ].map(([label, val]) => `
         <div class="flex justify-between py-1 border-b border-slate-100">
           <span class="font-semibold text-slate-700">${label}</span>
@@ -967,16 +837,12 @@
         </div>
       `).join('');
 
-      const sMat = document.getElementById('sum-mat-cost');
-      const sHw = document.getElementById('sum-hw-cost');
-      const sExp = document.getElementById('sum-exp-cost');
-      const sGrand = document.getElementById('sum-grand-total');
-      if (sMat) sMat.textContent = fmt(matCost);
-      if (sHw) sHw.textContent = fmt(hwCost);
-      if (sExp) sExp.textContent = fmt(expCost);
-      if (sGrand) sGrand.textContent = fmt(matCost + hwCost);
+      document.getElementById('sum-mat-cost').textContent = fmt(matCost);
+      document.getElementById('sum-hw-cost').textContent = fmt(hwCost);
+      document.getElementById('sum-exp-cost').textContent = fmt(expCost);
+      document.getElementById('sum-grand-total').textContent = fmt(matCost + hwCost);
 
-      renderPlateAndCutList(allParts, totalM2);
+      renderPlateAndCutList(allParts, totalM2, totalPvc);
       renderContractPreview();
       persistData();
     }
@@ -1017,26 +883,12 @@
 
     function saveProjectRecord() {
       const cust = (document.getElementById('doc-customer-name')?.value || '').trim();
-      if (!cust) {
-        alert('Lütfen müşteri adı soyadı girin.');
-        return;
-      }
+      if (!cust) { alert('Lütfen müşteri adı soyadı girin.'); return; }
       const status = document.getElementById('doc-project-status')?.value || 'Onay Bekleyen';
       const installments = Math.max(0, parseInt(document.getElementById('doc-installment-count')?.value || '0', 10));
       const firstDate = document.getElementById('doc-installment-date')?.value || new Date().toISOString().slice(0, 10);
       const totalM2 = parseFloat(document.getElementById('sum-total-m2')?.textContent || '0') || 0;
-      const amount = totalM2 * num('cfg-m2-price');
-
-      appState.projects.push({
-        id: Date.now(),
-        customer: cust,
-        status,
-        date: new Date().toISOString().slice(0, 10),
-        m2: totalM2,
-        amount,
-        installments,
-        firstDate
-      });
+      appState.projects.push({ id: Date.now(), customer: cust, status, date: new Date().toISOString().slice(0, 10), m2: totalM2, amount: totalM2 * num('cfg-m2-price'), installments, firstDate });
       persistData();
       renderAccounting();
       alert('Proje kaydedildi.');
@@ -1056,85 +908,40 @@
 
     function renderAccounting() {
       const expBox = document.getElementById('expenses-list');
-      if (expBox) {
-        expBox.innerHTML = appState.expenses.length
-          ? appState.expenses.map(e => `
-              <div class="flex justify-between items-center p-2 rounded-lg bg-white border">
-                <span><strong>${e.name}</strong> (${e.date})</span>
-                <strong class="text-rose-700">${fmt(e.amount)}</strong>
-              </div>
-            `).join('')
-          : '<div class="text-slate-400">Gider kaydı yok.</div>';
-      }
+      if (expBox) expBox.innerHTML = appState.expenses.length
+        ? appState.expenses.map(e => `<div class="flex justify-between items-center p-2 rounded-lg bg-white border"><span><strong>${e.name}</strong> (${e.date})</span><strong class="text-rose-700">${fmt(e.amount)}</strong></div>`).join('')
+        : '<div class="text-slate-400">Gider kaydı yok.</div>';
 
-      const approved = appState.projects
-        .filter(p => p.status === 'Onaylı')
-        .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
+      const approved = appState.projects.filter(p => p.status === 'Onaylı').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
       const pending = appState.projects.filter(p => p.status !== 'Onaylı');
 
-      const appBox = document.getElementById('approved-projects-list');
-      if (appBox) {
-        appBox.innerHTML = approved.length
-          ? approved.map(p => `
-              <div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                <div><strong>${p.customer}</strong> <span class="text-slate-500">(${p.date} • ${p.m2.toFixed(2)} m²)</span></div>
-                <strong class="text-emerald-900">${fmt(p.amount)}</strong>
-              </div>
-            `).join('')
-          : '<div class="text-slate-400">Onaylı proje bulunmuyor.</div>';
-      }
+      document.getElementById('approved-projects-list').innerHTML = approved.length
+        ? approved.map(p => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div><strong>${p.customer}</strong> <span class="text-slate-500">(${p.date} • ${p.m2.toFixed(2)} m²)</span></div><strong class="text-emerald-900">${fmt(p.amount)}</strong></div>`).join('')
+        : '<div class="text-slate-400">Onaylı proje bulunmuyor.</div>';
 
-      const penBox = document.getElementById('pending-projects-list');
-      if (penBox) {
-        penBox.innerHTML = pending.length
-          ? pending.map(p => `
-              <div class="flex justify-between items-center p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
-                <div><strong>${p.customer}</strong> <span class="text-slate-500">(${p.date} • ${p.m2.toFixed(2)} m²)</span></div>
-                <button type="button" onclick="approveProject(${p.id})"
-                  class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Onayla</button>
-              </div>
-            `).join('')
-          : '<div class="text-slate-400">Onay bekleyen proje bulunmuyor.</div>';
-      }
+      document.getElementById('pending-projects-list').innerHTML = pending.length
+        ? pending.map(p => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-indigo-50 border border-indigo-200"><div><strong>${p.customer}</strong> <span class="text-slate-500">(${p.date} • ${p.m2.toFixed(2)} m²)</span></div><button type="button" onclick="approveProject(${p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Onayla</button></div>`).join('')
+        : '<div class="text-slate-400">Onay bekleyen proje bulunmuyor.</div>';
 
-      const remBox = document.getElementById('installment-reminders-list');
-      if (remBox) {
-        const reminders = [];
-        approved.forEach(p => {
-          if (p.installments > 0 && p.firstDate) {
-            const perInst = p.amount / p.installments;
-            const base = new Date(p.firstDate + 'T00:00:00');
-            for (let i = 0; i < p.installments; i++) {
-              const due = new Date(base.getFullYear(), base.getMonth() + i, base.getDate());
-              reminders.push({
-                customer: p.customer,
-                no: i + 1,
-                totalInst: p.installments,
-                dueStr: due.toLocaleDateString('tr-TR'),
-                amount: perInst
-              });
-            }
+      const reminders = [];
+      approved.forEach(p => {
+        if (p.installments > 0 && p.firstDate) {
+          const perInst = p.amount / p.installments;
+          const base = new Date(p.firstDate + 'T00:00:00');
+          for (let i = 0; i < p.installments; i++) {
+            const due = new Date(base.getFullYear(), base.getMonth() + i, base.getDate());
+            reminders.push({ customer: p.customer, no: i + 1, totalInst: p.installments, dueStr: due.toLocaleDateString('tr-TR'), amount: perInst });
           }
-        });
-        remBox.innerHTML = reminders.length
-          ? reminders.map(r => `
-              <div class="flex justify-between items-center p-2 rounded-lg bg-white border border-amber-200">
-                <span><strong>${r.customer}</strong> — ${r.no}/${r.totalInst}. Taksit Vadesi: <strong>${r.dueStr}</strong></span>
-                <strong class="text-amber-950">${fmt(r.amount)}</strong>
-              </div>
-            `).join('')
-          : '<div class="text-amber-900">Hatırlatılacak aktif taksit planı bulunmuyor.</div>';
-      }
+        }
+      });
+      document.getElementById('installment-reminders-list').innerHTML = reminders.length
+        ? reminders.map(r => `<div class="flex justify-between items-center p-2 rounded-lg bg-white border border-amber-200"><span><strong>${r.customer}</strong> — ${r.no}/${r.totalInst}. Taksit Vadesi: <strong>${r.dueStr}</strong></span><strong class="text-amber-950">${fmt(r.amount)}</strong></div>`).join('')
+        : '<div class="text-amber-900">Hatırlatılacak aktif taksit planı bulunmuyor.</div>';
     }
 
     function approveProject(id) {
       const proj = appState.projects.find(p => p.id === id);
-      if (proj) {
-        proj.status = 'Onaylı';
-        persistData();
-        renderAccounting();
-      }
+      if (proj) { proj.status = 'Onaylı'; persistData(); renderAccounting(); }
     }
 
     function bindSignatureCanvas(canvasId) {
@@ -1145,39 +952,19 @@
       ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
       let drawing = false;
-
       const pos = e => {
         const rect = canvas.getBoundingClientRect();
-        const sx = canvas.width / rect.width;
-        const sy = canvas.height / rect.height;
-        return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+        return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
       };
-
-      canvas.addEventListener('pointerdown', e => {
-        drawing = true;
-        const p = pos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      });
-      canvas.addEventListener('pointermove', e => {
-        if (!drawing) return;
-        const p = pos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      });
+      canvas.addEventListener('pointerdown', e => { drawing = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+      canvas.addEventListener('pointermove', e => { if (!drawing) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
       canvas.addEventListener('pointerup', () => { drawing = false; });
       canvas.addEventListener('pointercancel', () => { drawing = false; });
     }
 
-    function initSignaturePad() {
-      bindSignatureCanvas('sig-customer');
-      bindSignatureCanvas('sig-company');
-    }
-
     function clearSignature(canvasId) {
       const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+      if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
     }
 
     function persistData() {
@@ -1208,7 +995,8 @@
     }
 
     renderAllModuleContainers();
-    initSignaturePad();
+    bindSignatureCanvas('sig-customer');
+    bindSignatureCanvas('sig-company');
     loadData();
     resetMeasurementsToZero();
     setMode('customer');
