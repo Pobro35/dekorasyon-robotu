@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -124,12 +125,12 @@ function askPin(title, onSubmit) {
 </script>
 
 <script>
-/* nesting.js — KIRLANGIÇ plaka yerleşim modülü (MaxRects, döndürme, testere payı) */
+/* nesting.js — KIRLANGIÇ plaka yerleşim modülü (MaxRects, döndürme, 3mm testere payı, minimum fire) */
 (function (root) {
   'use strict';
   const EPS = 1e-6;
   const DEFAULTS = {
-    sheetW: 366, sheetH: 183, kerf: 0.4, margin: 1, allowRotate: true,
+    sheetW: 366, sheetH: 183, kerf: 0.3, margin: 1, allowRotate: true,
     sheetFor: null,
     skipMats: ['Cam Kapak']
   };
@@ -188,7 +189,8 @@ function askPin(title, onSubmit) {
     (a, b) => b.area - a.area,
     (a, b) => Math.max(b.w, b.h) - Math.max(a.w, a.h) || b.area - a.area,
     (a, b) => b.h - a.h || b.w - a.w,
-    (a, b) => b.w - a.w || b.h - a.h
+    (a, b) => b.w - a.w || b.h - a.h,
+    (a, b) => (b.w + b.h) - (a.w + a.h)
   ];
 
   function packOnce(items, W, H, o, cmp) {
@@ -201,14 +203,27 @@ function askPin(title, onSubmit) {
     return { bins, unplaced };
   }
 
+  // Minimum fire oranına göre en iyi yerleşimi seç
   function packGroup(items, W, H, o) {
     let best = null;
+    const sheetArea = W * H;
     SORTS.forEach(cmp => {
       const r = packOnce(items, W, H, o, cmp);
-      const waste = r.bins.length ? r.bins[r.bins.length - 1].placed.reduce((s, p) => s + p.w * p.h, 0) : 0;
-      if (!best || r.unplaced.length < best.unplaced.length ||
-        (r.unplaced.length === best.unplaced.length && (r.bins.length < best.bins.length ||
-          (r.bins.length === best.bins.length && waste > best.lastUsed)))) { best = r; best.lastUsed = waste; }
+      const totalUsed = r.bins.reduce((sum, b) => sum + b.placed.reduce((s, p) => s + p.w * p.h, 0), 0);
+      const totalArea = r.bins.length * sheetArea;
+      const wasteRatio = totalArea > 0 ? (1 - totalUsed / totalArea) : 1;
+      const lastUsed = r.bins.length ? r.bins[r.bins.length - 1].placed.reduce((s, p) => s + p.w * p.h, 0) : 0;
+      if (
+        !best ||
+        r.unplaced.length < best.unplaced.length ||
+        (r.unplaced.length === best.unplaced.length && r.bins.length < best.bins.length) ||
+        (r.unplaced.length === best.unplaced.length && r.bins.length === best.bins.length && wasteRatio < best.wasteRatio - EPS) ||
+        (r.unplaced.length === best.unplaced.length && r.bins.length === best.bins.length && Math.abs(wasteRatio - best.wasteRatio) < EPS && lastUsed > best.lastUsed)
+      ) {
+        best = r;
+        best.wasteRatio = wasteRatio;
+        best.lastUsed = lastUsed;
+      }
     });
     return best;
   }
@@ -251,13 +266,14 @@ function askPin(title, onSubmit) {
 
   function renderHtml(res) {
     if (!res.groups.length) return '<div class="text-xs text-slate-400 p-3">Henüz yerleştirilecek parça yok.</div>';
-    const pct = v => (v * 100).toFixed(0);
-    let html = `<div class="text-xs text-slate-300 mb-2">Toplam <strong>${res.totals.sheets}</strong> plaka • Ortalama doluluk <strong>%${pct(res.totals.utilization)}</strong> • Testere payı ${f1(res.options.kerf * 10)} mm</div>`;
+    const pct = v => (v * 100).toFixed(1);
+    const fire = ((1 - res.totals.utilization) * 100).toFixed(1);
+    let html = `<div class="text-xs text-slate-300 mb-2">Toplam <strong>${res.totals.sheets}</strong> plaka • Ortalama doluluk <strong>%${pct(res.totals.utilization)}</strong> • Fire <strong>%${fire}</strong> • Testere payı <strong>${f1(res.options.kerf * 10)} mm</strong></div>`;
     res.groups.forEach(g => {
       html += `<div class="mb-4"><div class="text-sm font-bold text-white mb-1">${esc(g.mat)} — ${g.sheets.length} plaka (${g.sheetW}×${g.sheetH} cm)</div>`;
       if (g.unplaced.length) html += `<div class="text-xs font-bold text-rose-300 bg-rose-950/60 border border-rose-800 rounded p-2 mb-2">⚠ Plakaya sığmayan ${g.unplaced.length} parça: ${g.unplaced.slice(0, 6).map(u => esc(u.part.part) + ' ' + u.w + '×' + u.h).join(', ')}</div>`;
       g.sheets.forEach(s => {
-        html += `<div class="mb-2"><div class="text-[11px] text-slate-300 mb-0.5">Plaka ${s.no} • %${pct(s.utilization)} dolu • ${s.placed.length} parça</div>${sheetSvg(s, g.sheetW, g.sheetH)}</div>`;
+        html += `<div class="mb-2"><div class="text-[11px] text-slate-300 mb-0.5">Plaka ${s.no} • %${pct(s.utilization)} dolu • Fire %${((1 - s.utilization) * 100).toFixed(1)} • ${s.placed.length} parça</div>${sheetSvg(s, g.sheetW, g.sheetH)}</div>`;
       });
       html += '</div>';
     });
@@ -623,7 +639,6 @@ function facadeSvg(room, o = {}) {
         const uStart = x0 + uPositions[0] * s;
         const uWidth = (uPositions[uPositions.length - 1] + up[up.length - 1].en - uPositions[0]) * s;
         const maxUh = Math.max(...up.map(u => u.boy));
-        const uTopY = Y(upBase + maxUh);
         const uBotY = Y(upBase);
         g += R(uStart, uBotY, uWidth, 5 * s, st.c, '#475569', 'opacity="0.88"');
       }
@@ -1034,7 +1049,7 @@ let tmr; const sched = () => { clearTimeout(tmr); tmr = setTimeout(recalc, 200);
 function recalc() {
   readCfg(); const P = S.prices, parts = [], rm = {}; let doors = 0, hinged = 0;
   { const mL0 = layout('mutfak'); S.nm = {}; mL0.lA.concat(mL0.lB, mL0.uA, mL0.uB).forEach(x => { if (x.gen) S.nm[x.k] = x.name; }); }
-  for (const [r, [label, mods]] of Object.entries(ROOMS)) {
+  for (const [r, [label]] of Object.entries(ROOMS)) {
     rm[r] = 0; const tip = $('tip-' + r)?.value || 'Menteşeli';
     activeMods(r).forEach(m => { const x = calcMod(r, label, m, tip); rm[r] += x.m2; doors += x.doors; hinged += x.hinged; parts.push(...x.parts); if (m.ank) { const u = ucMod(m); if (u) { const y2 = calcMod(r, label, u, tip); rm[r] += y2.m2; doors += y2.doors; hinged += y2.hinged; parts.push(...y2.parts); } } });
     const dr = r === 'mutfak' ? calcDrawer('m-cek', label) : r === 'kahve' ? calcDrawer('k-cek', label) : [];
@@ -1090,11 +1105,10 @@ function recalc() {
 function renderSide() {
   const c = S.calc, acc = S.mode === 'account';
   $('side').innerHTML = `<div class="flex justify-between border-b pb-2"><b class="text-base">Özet${acc ? ' <span class="text-[10px] font-bold text-emerald-700">• HESAP MODU</span>' : ''}</b><span class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold">${c.m2.toFixed(2)} m²</span></div>`
-    + Object.entries(c.rm).map(([r, v]) => `<div class="flex justify-between border-b border-slate-100 py-1"><span>${ROOMS[r][0]}</span><b>${v.toFixed(2)} m²${!acc && c.roomTot && c.roomTot[r] > 0 ? ' • ' + fmt(c.roomTot[r]) : ''}</b></div>`).join('')
-    + (acc ? `<div class="flex justify-between font-bold text-slate-700"><span>Gereken plaka</span><span>${c.res.totals.sheets} adet • %${(c.res.totals.utilization * 100).toFixed(0)} doluluk</span></div>` : '')
+    + Object.entries(c.rm).map(([r, v]) => `<div class="flex justify-between border-b border-slate-100 py-1"><span>${ROOMS[r][0]}</span><b>${v.toFixed(2)} m²</b></div>`).join('')
+    + (acc ? `<div class="flex justify-between font-bold text-slate-700"><span>Gereken plaka</span><span>${c.res.totals.sheets} adet • %${(c.res.totals.utilization * 100).toFixed(1)} doluluk</span></div>` : '')
     + (acc && c.res.totals.unplaced ? `<div class="p-2 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold">⚠ ${c.res.totals.unplaced} parça plakaya sığmıyor</div>` : '')
-    + (acc ? `<div class="p-3 rounded-xl bg-slate-900 text-white space-y-1">${Object.keys(ROOMS).filter(r => c.roomNet[r] > 0).map(r => `<div class="flex justify-between"><span>${ROOMS[r][0]}</span><b>${fmt(c.roomNet[r])}</b></div>`).join('')}<div class="flex justify-between border-t border-slate-700 pt-1"><span>KDV hariç</span><b>${fmt(c.net)}</b></div><div class="flex justify-between"><span>KDV (%${S.prices.kdv})</span><b>${fmt(c.kdv)}</b></div></div><details class="text-[11px]"><summary class="cursor-pointer font-bold text-slate-600">Kalem detayı (işçilik + kâr dahil)</summary>${c.lines.map(l => `<div class="flex justify-between"><span>${esc(l[0])}</span><b>${fmt(l[1] * (c.sub ? c.F : 1))}</b></div>`).join('')}${c.tezCost > 0 ? `<div class="flex justify-between"><span>Mutfak tezgahı (${c.tez.toFixed(2)} m²)</span><b>${fmt(c.tezCost)}</b></div>` : ''}</details>` : '')
-    + `<div class="p-3 rounded-xl bg-emerald-600 text-white flex justify-between items-center text-sm"><span class="font-bold">Genel Toplam (KDV dahil)</span><b class="text-lg">${fmt(c.total)}</b></div>`;
+    + (acc ? `<div class="p-3 rounded-xl bg-slate-900 text-white space-y-1">${Object.keys(ROOMS).filter(r => c.roomNet[r] > 0).map(r => `<div class="flex justify-between"><span>${ROOMS[r][0]}</span><b>${fmt(c.roomNet[r])}</b></div>`).join('')}<div class="flex justify-between border-t border-slate-700 pt-1"><span>KDV hariç</span><b>${fmt(c.net)}</b></div><div class="flex justify-between"><span>KDV (%${S.prices.kdv})</span><b>${fmt(c.kdv)}</b></div></div><details class="text-[11px]"><summary class="cursor-pointer font-bold text-slate-600">Kalem detayı (işçilik + kâr dahil)</summary>${c.lines.map(l => `<div class="flex justify-between"><span>${esc(l[0])}</span><b>${fmt(l[1] * (c.sub ? c.F : 1))}</b></div>`).join('')}${c.tezCost > 0 ? `<div class="flex justify-between"><span>Mutfak tezgahı (${c.tez.toFixed(2)} m²)</span><b>${fmt(c.tezCost)}</b></div>` : ''}</details><div class="p-3 rounded-xl bg-emerald-600 text-white flex justify-between items-center text-sm"><span class="font-bold">Genel Toplam (KDV dahil)</span><b class="text-lg">${fmt(c.total)}</b></div>` : '');
 }
 function renderCut() {
   const c = S.calc; $('plates').innerHTML = Nesting.renderHtml(c.res);
@@ -1359,3 +1373,4 @@ init();
 </script>
 </body>
 </html>
+```
