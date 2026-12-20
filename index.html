@@ -361,7 +361,7 @@ function layout(room) {
     const isUp = (room === 'mutfak' && k.startsWith('m-ust')) || (room === 'banyo' && (k === 'b-ust' || m.bm));
     return {
       k, name: m.x ? ($(k + '-title')?.value || m.n) : m.n, en, boy, der: v('-der'),
-      kp: en > 0 ? modKp(m, en) : 0, gen: !!m.gen, mirror: !!m.mirror, bm: !!m.bm, asp: m.ank ? ($(k + '-asp')?.value || 'Düz (60 cm)') : '', cust: !!(m.x && ($(k + '-title')?.value || '').trim() && !/^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(($(k + '-title')?.value || '').trim())),
+      kp: en > 0 ? modKp(m, en) : 0, gen: !!m.gen, mirror: !!m.mirror, bm: !!m.bm, asp: m.ank ? ($(k + '-asp')?.value || 'Düz (60 cm)') : '', uc: (m.ank && $(k + '-uc')?.checked && v('-uc-en') > 0 && ($(k + '-asp')?.value || 'Düz (60 cm)') !== 'Yok') ? { en: v('-uc-en'), boy: v('-uc-boy'), kp: Math.round(v('-uc-kapak')) || 1 } : null, cust: !!(m.x && ($(k + '-title')?.value || '').trim() && !/^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(($(k + '-title')?.value || '').trim())),
       ra: Math.round(v('-raf-adet')),
       aski: v('-aski'),
       dikme: Math.round(v('-dikme')),
@@ -376,7 +376,7 @@ function layout(room) {
   }).filter(x => x.en > 0 && x.boy > 0);
 
   let lower = all.filter(x => !x.up);
-  const upper = all.filter(x => x.up), isL = room === 'mutfak' && $('m-plan')?.value === 'L';
+  let upper = all.filter(x => x.up), isL = room === 'mutfak' && $('m-plan')?.value === 'L';
 
   // Çekmece modülünü de sıralamaya dahil et
   const dp = room === 'mutfak' ? 'm-cek' : room === 'kahve' ? 'k-cek' : '';
@@ -394,6 +394,7 @@ function layout(room) {
     base.splice(Math.min(x.sira - 1, base.length), 0, x);
   });
   lower = base;
+  { const ub = upper.filter(x => !(x.sira > 0)); upper.filter(x => x.sira > 0).sort((a, b) => a.sira - b.sira).forEach(x => ub.splice(Math.min(x.sira - 1, ub.length), 0, x)); upper = ub; }
   if (room === 'mutfak') { let na = 0, nu = 0; lower.forEach(x => { if (x.gen && !x.cust) x.name = 'Alt ' + (++na); }); upper.forEach(x => { if (x.gen && !x.cust) x.name = 'Üst ' + (++nu); }); }
 
   const nB = (l, n) => isL ? Math.max(0, Math.min(Math.round(n) || 0, l.length - 1)) : 0;
@@ -412,7 +413,7 @@ function facadeSvg(room, o = {}) {
 
   const upBase = room === 'banyo' ? Math.max(125, refH + 45) : ustKot();
   const sum = l => l.reduce((a, x) => a + x.en, 0);
-  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) r.push({ s: x, e: x + m.en }); x += m.en; }); return r; };
+  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
   const uPos = (l, iv) => {
     if (room === 'banyo') { let bx = 0; if (lA[0]) { bx = lA[0].en / 2 - sum(l) / 2; if (bx < 0) bx = Math.max(0, (sum(lA) - sum(l)) / 2); } return l.map(m => { const p = bx; bx += m.en; return p; }); }
     let x = 0;
@@ -432,7 +433,7 @@ function facadeSvg(room, o = {}) {
   const D = (x, y, w, h, e) => Kapak.door(x, y, w, h, { id: pid, st, model, kulp, s, ...e });
   const doors = (m, x, y, w, h, up, mid, kp) => {
     let q = ''; const dw = w / kp;
-    for (let i = 0; i < kp; i++) q += D(x + i * dw + 1, y + 1, dw - 2, h - 2, { glass: m.glass, side: (kp === 1 || i < kp / 2) ? 'r' : 'l', pos: mid ? 'mid' : up ? 'bot' : 'top' });
+    for (let i = 0; i < kp; i++) q += D(x + i * dw + 1, y + 1, dw - 2, h - 2, { glass: m.glass, side: (m.k === 'b-ust-sag' && kp === 1) ? 'l' : (kp === 1 || i < kp / 2) ? 'r' : 'l', pos: mid ? 'mid' : up ? 'bot' : 'top' });
     return q;
   };
 
@@ -535,7 +536,7 @@ function facadeSvg(room, o = {}) {
     let q = D(x + 1, y + 1, w - 2, Math.max(2, tt - 1), { kulp: 'Kulpsuz' });
     q += oven(x, y + tt + gp, w, fh);
     q += m.atip === 'Çekmece' ? D(x + 1, y + h - ab, w - 2, ab - 1, { hor: 1 }) : D(x + 1, y + h - ab, w - 2, ab - 1, { kulp: 'Kulpsuz' });
-    if (m.ocak) hobs.push([x, w, m.asp]);
+    if (m.ocak) hobs.push([x, w, m.asp, m.uc]);
     return q;
   };
   const ankDet = (m, x, y, w, h) => {
@@ -557,11 +558,16 @@ function facadeSvg(room, o = {}) {
   };
 
   const mirrorSvg = (x, y, w, h) => R(x, y, w, h, '#dbeafe', '#64748b', 'stroke-width="1.6"') + `<path d="M${f1(x + w * .15)} ${f1(y + h)}L${f1(x + w * .5)} ${f1(y)}L${f1(x + w * .62)} ${f1(y)}L${f1(x + w * .27)} ${f1(y + h)}Z" fill="#fff" opacity=".55"/>` + T(x + w / 2, y + h / 2, 'Ayna', 9, '#475569', 700);
-  const hood = (hx, hw, type, up) => {
-    const bot = Y(upBase), top = Y(upBase + (up.length ? Math.max(...up.map(u => u.boy)) : 100)), c = '#cbd5e1', sk = '#64748b', dw2 = Math.min(hw * .34, 32 * s), bh = (type === 'Piramit' ? 38 : 12) * s;
-    let q = R(hx + hw / 2 - dw2 / 2, top, dw2, Math.max(0, bot - top - bh), '#e2e8f0', sk);
-    q += type === 'Piramit' ? `<path d="M${f1(hx + 2)} ${f1(bot)}L${f1(hx + hw / 2 - dw2 / 2)} ${f1(bot - bh)}H${f1(hx + hw / 2 + dw2 / 2)}L${f1(hx + hw - 2)} ${f1(bot)}Z" fill="${c}" stroke="${sk}"/>` : R(hx + 2, bot - bh, hw - 4, bh, c, sk, 'rx="2"');
-    if (type === 'Teleskopik') q += R(hx + hw / 2 - dw2 / 2 + 2, top + (bot - top - bh) * .45, dw2 - 4, (bot - top - bh) * .1, '#94a3b8');
+  const hood = (hx, hw, type, up, uc) => {
+    const bot = Y(upBase), top = Y(upBase + (up.length ? Math.max(...up.map(u => u.boy)) : 100)), c = '#cbd5e1', sk = '#64748b', dw2 = Math.min(hw * .34, 32 * s), bh = (type === 'Piramit' ? 38 : 12) * s, slabTop = bot - bh;
+    let q = '';
+    if (uc && uc.en > 0 && uc.boy > 0) {
+      const cw = uc.en * s, cx = hx + hw / 2 - cw / 2, ch = Math.min(uc.boy * s, Math.max(0, slabTop - top));
+      q += R(hx + hw / 2 - dw2 / 2, top + ch, dw2, Math.max(0, slabTop - top - ch), '#e2e8f0', sk);
+      q += R(cx, top, cw, ch, '#e2e8f0', '#475569', 'stroke-width="1.2"') + doors({ glass: false, k: 'uc' }, cx, top, cw, ch, true, false, uc.kp || 1);
+    } else q += R(hx + hw / 2 - dw2 / 2, top, dw2, Math.max(0, slabTop - top), '#e2e8f0', sk);
+    q += type === 'Piramit' ? `<path d="M${f1(hx + 2)} ${f1(bot)}L${f1(hx + hw / 2 - dw2 / 2)} ${f1(slabTop)}H${f1(hx + hw / 2 + dw2 / 2)}L${f1(hx + hw - 2)} ${f1(bot)}Z" fill="${c}" stroke="${sk}"/>` : R(hx + 2, slabTop, hw - 4, bh, c, sk, 'rx="2"');
+    if (type === 'Teleskopik') q += R(hx + hw / 2 - dw2 / 2 + 2, slabTop - 10 * s, dw2 - 4, 4 * s, '#94a3b8');
     return q + T(hx + hw / 2, bot - bh / 2 + 3, 'Aspiratör', 7.5, '#334155', 700);
   };
   const row = (list, base, up, x0, iv = []) => {
@@ -578,7 +584,7 @@ function facadeSvg(room, o = {}) {
         if (m.drawer) { const hh = h / m.dn; for (let i = 0; i < m.dn; i++) g += o.detail ? R(x + 1, y + i * hh + 1, w - 2, hh - 2, '#f8fafc', '#64748b', 'stroke-dasharray="4 3"') : D(x + 1, y + i * hh + 1, w - 2, hh - 2, { hor: 1 }); }
         else if (m.ank) g += ank(m, x, y, w, h);
         else if (m.kp > 0) {
-          g += doors(m, x, y, w, h, up, m.tall, m.kp);
+          g += doors(m, x, y, w, (room === 'mutfak' && m.alt && !up && !m.notez) ? Math.max(h * .5, h - 10 * s) : h, up, m.tall, m.kp);
           if (o.xray && m.ra > 0) for (let i = 1; i <= m.ra; i++) { const ry = y + h * i / (m.ra + 1); g += `<line x1="${f1(x + 2)}" y1="${f1(ry)}" x2="${f1(x + w - 2)}" y2="${f1(ry)}" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/>`; }
         } else if (m.ra > 0) for (let i = 1; i <= m.ra; i++) { const ry = y + h * i / (m.ra + 1); g += `<line x1="${f1(x + 1)}" y1="${f1(ry)}" x2="${f1(x + w - 1)}" y2="${f1(ry)}" stroke="#475569" stroke-width="3"/>`; }
       }
@@ -613,14 +619,12 @@ function facadeSvg(room, o = {}) {
         const maxUh = Math.max(...up.map(u => u.boy));
         const uTopY = Y(upBase + maxUh);
         const uBotY = Y(upBase);
-        g += R(uStart, uTopY - 10 * s, uWidth, 10 * s, st.c, '#475569', 'opacity="0.88"');
-        g += T(uStart + uWidth / 2, uTopY - 5 * s + 2.5, 'Üst Alın Kuşağı (10 cm)', 7.5, '#1e293b', 700);
-        g += R(uStart, uBotY, uWidth, 4 * s, st.c, '#475569', 'opacity="0.88"');
+        g += R(uStart, uBotY, uWidth, 5 * s, st.c, '#475569', 'opacity="0.88"');
       }
     }
-    hobs.splice(0).forEach(([hx, hw, ha]) => {
+    hobs.splice(0).forEach(([hx, hw, ha, huc]) => {
       const ty = Y(refH + 3);
-      if (ha && ha !== 'Yok') g += hood(hx, hw, ha, up);
+      if (ha && ha !== 'Yok') g += hood(hx, hw, ha, up, huc);
       g += R(hx + 4, ty - 3.2 * s, hw - 8, 3.2 * s, '#111827', '#000', 'rx="1.5"') + `<circle cx="${f1(hx + hw * .3)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/><circle cx="${f1(hx + hw * .7)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/>` + T(hx + hw / 2, ty - 3.2 * s - 3, 'Ocak', 8, '#475569', 700);
     });
     sinks.splice(0).forEach(([sx, sw]) => {
@@ -771,15 +775,15 @@ const ROOMS = {
   vestiyer: ['Vestiyer', [M('v-ana', 'Ana Gövde', 0, 45, { aski: 1 })]],
   gardirop: ['Gardırop', [M('g-ana', 'Ana Gövde', 0, 60, { aski: 1, ward: 1 })]],
   kahve: ['Kahve Köşesi', [M('k-alt', 'Alt Dolap', 0, 50), M('k-ust', 'Üst Dolap', 0, 33, { glass: 1 }), M('k-yan', 'Yan Dolap', 0, 45, { glass: 1 })]],
-  tv: ['TV Ünitesi', [M('tv-ana', 'Ana Gövde', 0, 35)]]
+  tv: ['TV Ünitesi', [M('tv-ana', 'Ana Gövde', 0, 35, { lam: 1 })]]
 };
 
-const HW = ['Kulp', 'Menteşe', 'Deve Menteşe', 'Frenli Ray', 'Piston', 'Ayak', 'Askı Borusu', 'Sürgü Mekanizma', 'Sabitleme Kiti', 'Aspiratör'];
-const PDEF = { govde: 1550, kapak: 2650, arka: 350, cam: 3000, ayna: 2500, pvc: 25, tezgah: 5400, nakliye: 0, isc: 20, kar: 15, kdv: 20, gecerlilik: 15, kapora: 40 };
+const HW = ['Kulp', 'Menteşe', 'Deve Menteşe', 'Frenli Ray', 'Piston', 'Ayak', 'Askı Borusu', 'Sürgü Mekanizma', 'Askı elemanı ( L Demir )', 'Kaşıklık'];
+const PDEF = { govde: 1550, kapak: 2650, arka: 350, cam: 3000, ayna: 2500, lambri: 1800, pvc: 25, tezgah: 5400, nakliye: 0, isc: 38, kdv: 20, gecerlilik: 15, kapora: 40 };
 const PLAB = {
-  govde: 'Gövde m² (₺)', kapak: 'Kapak m² (₺)', arka: 'Arkalık m² (₺)', cam: 'Cam kapak m² (₺)', ayna: 'Ayna m² (₺)',
+  govde: 'Gövde m² (₺)', kapak: 'Kapak m² (₺)', arka: 'Arkalık m² (₺)', cam: 'Cam kapak m² (₺)', ayna: 'Ayna m² (₺)', lambri: 'Lambri panel m² (₺)',
   pvc: 'PVC bant metre (₺)', tezgah: 'Tezgah m² (₺)', nakliye: 'Nakliye ve Taşıma Ücreti (₺)',
-  isc: 'İşçilik/Montaj (%)', kar: 'Kâr marjı (%)', kdv: 'KDV (%)', gecerlilik: 'Teklif geçerlilik (gün)', kapora: 'Kapora (%)'
+  isc: 'İşçilik + Kâr (%)', kdv: 'KDV (%)', gecerlilik: 'Teklif geçerlilik (gün)', kapora: 'Kapora (%)'
 };
 const S = { mode: 'customer', tab: 'mutfak', extra: {}, hw: {}, hwP: {}, prices: { ...PDEF, ...LS.get('krl_prices', {}) }, calc: null };
 HW.forEach(h => { S.hw[h] = 0; S.hwP[h] = 0; });
@@ -799,7 +803,7 @@ const TABS = [
 ];
 
 function buildTabs() {
-  $('tabs').innerHTML = TABS.filter(t => !t[2] || S.mode === 'account').map(([k, l]) =>
+  $('tabs').innerHTML = TABS.filter(t => (!t[2] || S.mode === 'account') && !(t[0] === 'hw' && S.mode !== 'account')).map(([k, l]) =>
     `<button onclick="goTab('${k}')" class="px-3 py-2 rounded-xl text-xs font-bold ${S.tab === k ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${l}</button>`).join('');
   document.querySelectorAll('.tab').forEach(e => e.classList.toggle('hidden', e.id !== 't-' + S.tab));
   ['customer', 'account'].forEach(m => $('b-' + m).className = 'px-3 py-2 rounded-lg ' + (S.mode === m ? 'bg-amber-500 text-slate-950' : 'bg-slate-700 hover:bg-slate-600'));
@@ -845,9 +849,10 @@ function card(m, r) {
       ${m.dw ? sel(k + '-dik', 'Yan dikme', ['Yok', 'Sol', 'Sağ', 'İkisi']) : ''}
     </div>
     <div id="${k}-raf-info" class="text-[11px] font-semibold text-sky-800 bg-sky-50 border border-sky-200 rounded-lg px-2.5 py-1 hidden"></div>
-    ${isKitchenAlt && !m.fridge && !m.ank ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-sira', 'Konum sırası (0=oto)', 0)}</div>` : ''}
+    ${(isKitchenAlt || (r === 'mutfak' && k.startsWith('m-ust'))) && !m.fridge && !m.ank ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-sira', 'Konum sırası (0=oto)', 0)}</div>` : ''}
+    ${m.lam ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-lam-adet', 'Lambri panel adedi')}${inp(k + '-lam-en', 'Panel en (cm)')}${inp(k + '-lam-boy', 'Panel boy (cm)')}</div>` : ''}
     ${m.fridge ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-nis', 'Buzdolabı yük. (cm)', 185)}${sel(k + '-dik', 'Yan dikme', ['İkisi', 'Sol', 'Sağ', 'Yok'])}${inp(k + '-sira', 'Konum sırası (1=en sol)', 0)}</div>` : ''}
-    ${m.ank ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-ust', 'Üst kuşak (cm)', 8.2)}${inp(k + '-firin', 'Fırın nişi (cm)', 57.6)}${inp(k + '-altb', 'Alt bölüm (cm)', 17.3)}${sel(k + '-atip', 'Alt bölüm tipi', ['Sabit panel', 'Çekmece'])}${inp(k + '-sira', 'Konum sırası (1=en sol)', 0)}<label class="text-xs font-bold self-end pb-2"><input id="${k}-ocak" type="checkbox" checked> Ankastre ocak</label>${sel(k + '-asp', 'Aspiratör', ['Düz (60 cm)', 'Piramit', 'Teleskopik', 'Yok'])}</div>` : ''}
+    ${m.ank ? `<div class="grid grid-cols-3 gap-2">${inp(k + '-ust', 'Üst kuşak (cm)', 8.2)}${inp(k + '-firin', 'Fırın nişi (cm)', 57.6)}${inp(k + '-altb', 'Alt bölüm (cm)', 17.3)}${sel(k + '-atip', 'Alt bölüm tipi', ['Sabit panel', 'Çekmece'])}${inp(k + '-sira', 'Konum sırası (1=en sol)', 0)}<label class="text-xs font-bold self-end pb-2"><input id="${k}-ocak" type="checkbox" checked> Ankastre ocak</label>${sel(k + '-asp', 'Aspiratör', ['Düz (60 cm)', 'Piramit', 'Teleskopik', 'Yok'])}<label class="text-xs font-bold self-end pb-2"><input id="${k}-uc" type="checkbox" checked> Aspiratör üstü dolap (boruyu kapatır)</label>${inp(k + '-uc-en', 'Üst dolap en (cm)', 65)}${inp(k + '-uc-boy', 'Üst dolap boy (cm)', 65)}${inp(k + '-uc-der', 'Üst dolap der. (cm)', 33)}${inp(k + '-uc-kapak', 'Üst dolap kapak', 1)}</div>` : ''}
   </div>`;
 }
 
@@ -858,7 +863,7 @@ function buildRooms() {
   Object.entries(ROOMS).forEach(([r, [label, mods]]) => {
     $('t-' + r).innerHTML = `<div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-lg">${label}</h2><div class="flex gap-2 items-center text-xs">${(r === 'vestiyer' || r === 'gardirop') ? `<select id="tip-${r}" class="border rounded px-2 py-1 font-bold"><option>Menteşeli</option><option>Sürgülü</option></select>` : ''}${r === 'banyo' ? `<span class="font-bold text-slate-600">Üst:</span><select id="b-ust-tip" onchange="bathMode();recalc()" class="border rounded px-2 py-1 font-bold"><option>Dolap</option><option>Ayna</option></select>` : ''}<button onclick="addMod('${r}')" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">${r === 'banyo' ? '+ Alt Modül' : '+ Modül'}</button></div></div>`
       + mods.concat(S.extra[r] || []).map(m => card(m, r)).join('')
-      + (r === 'mutfak' ? drw('m-cek', 'Mutfak') + `<div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200"><b class="text-sm">Tezgah parçaları</b><div class="grid grid-cols-4 gap-2 mt-2">${inp('t1-en', '1. En')}${inp('t1-boy', '1. Boy')}${inp('t2-en', '2. En')}${inp('t2-boy', '2. Boy')}</div></div><div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><b class="text-sm">Mutfak planı</b><div class="grid grid-cols-3 gap-2 mt-2">${sel('m-plan', 'Plan', ['Düz', 'L'])}${inp('m-l-alt', 'Dönüş duvarı: alt modül sayısı')}${inp('m-l-ust', 'Dönüş duvarı: üst modül sayısı')}${inp('m-ust-kot', 'Üst dolap alt kotu (cm, 0=oto)')}</div><p class="text-[11px] text-slate-500 mt-1">L seçilirse listedeki son N modül dönüş (B) duvarında sayılır.</p></div>` : '')
+      + (r === 'mutfak' ? drw('m-cek', 'Mutfak') + `<div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200"><b class="text-sm">Mutfak tezgahı</b><div class="grid grid-cols-2 gap-2 mt-2">${inp('t-m2', 'Tezgah toplam m²')}</div><p class="text-[11px] text-slate-500 mt-1">Tezgah fiyatı genel fiyatın üzerine eklenir (işçilik/kâr uygulanmaz).</p></div><div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><b class="text-sm">Mutfak planı</b><div class="grid grid-cols-3 gap-2 mt-2">${sel('m-plan', 'Plan', ['Düz', 'L'])}${inp('m-l-alt', 'Dönüş duvarı: alt modül sayısı')}${inp('m-l-ust', 'Dönüş duvarı: üst modül sayısı')}${inp('m-ust-kot', 'Üst dolap alt kotu (cm, 0=oto)')}</div><p class="text-[11px] text-slate-500 mt-1">L seçilirse listedeki son N modül dönüş (B) duvarında sayılır.</p></div>` : '')
       + (r === 'kahve' ? drw('k-cek', 'Kahve Köşesi') : '');
   });
   bathMode();
@@ -869,7 +874,7 @@ function init() {
   $('main').innerHTML = [...Object.keys(ROOMS), 'hw', 'face', 'cut', 'doc', 'proj', 'set', 'acc'].map(k => `<section id="t-${k}" class="tab hidden ${box}"></section>`).join('');
   buildRooms();
   $('t-cut').innerHTML = `<div class="flex flex-wrap justify-between gap-2 border-b pb-2"><h2 class="font-bold text-lg">Kesim Listesi & Plaka Yerleşimi</h2><div class="flex gap-2 text-xs font-bold no-print"><button onclick="dl('kesim-listesi.csv',partsCsv())" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Parça CSV</button><button onclick="dl('plaka-yerlesim.csv',Nesting.toCsv(S.calc.res))" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white">Yerleşim CSV</button></div></div>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${sel('cfg-kapak', 'Kapak türü', ['MDFLAM', 'Lake', 'Akrilik', 'Membran', 'High Gloss'])}${sel('cfg-panel', 'Panel (cm)', ['1.8', '1.6', '2.5'])}${inp('cfg-derz', 'Derz payı (cm)', 0.3)}${sel('cfg-arka', 'Arkalık', ['3mm', '8mm'])}${sel('cfg-arkatip', 'Arkalık tipi', ['kanal', 'cakma'])}${sel('cfg-sheet', 'Plaka (cm)', ['366x183', '280x210'])}${inp('cfg-kerf', 'Testere payı (mm)', 4)}${sel('cfg-tez', 'Tezgah türü', ['Çimstone', 'Granit', 'Mermerit', 'Lambri/Tezgah'])}</div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${sel('cfg-kapak', 'Kapak türü', ['MDFLAM', 'Lake', 'Akrilik', 'Membran', 'High Gloss'])}${sel('cfg-panel', 'Panel (cm)', ['1.8', '1.6', '2.5'])}${inp('cfg-derz', 'Derz payı (cm)', 0.3)}${sel('cfg-arka', 'Arkalık', ['3mm', '8mm'])}${sel('cfg-arkatip', 'Arkalık tipi', ['kanal', 'cakma'])}${sel('cfg-sheet', 'Plaka (cm)', ['366x183', '280x210'])}${inp('cfg-kerf', 'Testere payı (mm)', 3)}${sel('cfg-tez', 'Tezgah türü', ['Çimstone', 'Granit', 'Mermerit', 'Lambri/Tezgah'])}</div>
   <div id="plates" class="bg-slate-900 text-white rounded-xl p-3"></div><div id="cut-table" class="overflow-x-auto border rounded-xl"></div>`;
   $('t-face').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><h2 class="font-bold text-lg">Cephe Çizimi</h2><div class="flex flex-wrap items-center gap-2 text-xs font-bold no-print"><select id="f-room" class="border rounded-lg px-2 py-1.5">${Object.entries(ROOMS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><select id="f-model" class="border rounded-lg px-2 py-1.5">${Kapak.MODELS.map(x => `<option>${x}</option>`).join('')}</select><select id="f-renk" class="border rounded-lg px-2 py-1.5">${Object.keys(Kapak.RENK).map(x => `<option>${x}</option>`).join('')}</select><select id="f-kulp" class="border rounded-lg px-2 py-1.5">${Kapak.KULP.map(x => `<option>${x}</option>`).join('')}</select><select id="f-view" class="border rounded-lg px-2 py-1.5"><option value="front">Cephe</option><option value="detail">İç Detay</option></select><label class="flex items-center gap-1"><input id="f-int" type="checkbox"> Raflar saydam</label><button onclick="faceDl(1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">PNG</button><button onclick="faceDl(0)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white">SVG</button></div></div><div class="text-[11px] font-bold text-slate-600">Kapak modelleri (dokunarak seçin — yalnızca <b>Düz</b> modelde kapak PVC bandı hesaplanır)</div><div id="face-gal"></div><div id="face-svg"></div><p class="text-[11px] text-slate-500">Mutfakta alt baza kuşağı (10 cm), üst alın kuşağı (10 cm) ve üst alt ışık bandı otomatik çizilir. Banyoda alt/üst dolap arasında lavabo görseli yer alır.</p>`;
   $('t-doc').innerHTML = `<div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border">${txt('d-name', 'Müşteri adı')}${txt('d-tel', 'Telefon')}${txt('d-adr', 'Adres', '', 'sm:col-span-2')}${txt('d-no', 'Belge no', 'SZL-' + new Date().getFullYear() + '-001')}${txt('d-firma', 'Firma adı', 'KIRLANGIÇ')}<button onclick="window.print()" class="self-end px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">PDF / Yazdır</button></div><div id="doc-prev" class="bg-white p-5 border rounded-xl text-xs leading-relaxed space-y-3"></div>`;
@@ -888,7 +893,7 @@ function readCfg() {
     arkaKal: $('cfg-arka')?.value || '3mm',
     arkaTip: $('cfg-arkatip')?.value || 'kanal',
     sheet: ($('cfg-sheet')?.value || '366x183').split('x').map(Number),
-    kerf: (num('cfg-kerf') || 4) / 10,
+    kerf: (num('cfg-kerf') || 3) / 10,
     model: $('f-model')?.value || 'Düz'
   };
 }
@@ -907,6 +912,7 @@ function upTop() { const b = ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].filter(k =
 function modBoy(m) { const b = num(m.k + '-boy'); if (b > 0) return b; if (m.ank) return 85; if (m.fridge) return Math.max(0, upTop() - (num(m.k + '-nis') || 185)); return 0; }
 function modKp(m, en) { if (m.ank || m.dw || m.mirror) return 0; if ($(m.k + '-acik')?.checked) return 0; const k = Math.round(num(m.k + '-kapak')); return k > 0 ? k : Math.max(1, Math.ceil(en / 60)); }
 
+function ucMod(m) { if (!m.ank || !$(m.k + '-uc')?.checked || !$(m.k + '-ocak')?.checked || ($(m.k + '-asp')?.value || 'Düz (60 cm)') === 'Yok' || !(num(m.k + '-en') > 0) || !(num(m.k + '-uc-en') > 0)) return null; return { k: m.k + '-uc', n: 'Aspiratör Üstü Dolap', b: 0, d: 33, up: 1 }; }
 function calcMod(room, label, m, tip) {
   const k = m.k, g = s => num(k + s), t = C.panel, dz = C.derz, en = g('-en'), boy = modBoy(m), der = g('-der');
   const kp = en > 0 ? modKp(m, en) : 0;
@@ -932,6 +938,7 @@ function calcMod(room, label, m, tip) {
     const dk = $(k + '-dik')?.value || 'Yok';
     const dn = dk === 'İkisi' ? 2 : (dk === 'Sol' || dk === 'Sağ') ? 1 : 0;
     if (en > 0 && boy > 0 && der > 0 && dn > 0) add('Bulaşık Mak. Yan Dikme', 'MDFLAM', 'body', der, boy, dn, boy);
+    if (en > 0 && boy > 0) add('Kontraplak Arka Panel', 'Kontraplak (4mm)', 'back', en, boy, 1, 0);
     const m2 = parts.reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0);
     const b = $(k + '-m2'); if (b) b.textContent = m2.toFixed(2) + ' m²';
     return { parts, m2, doors: 0, hinged: 0 };
@@ -980,7 +987,7 @@ function calcMod(room, label, m, tip) {
   const infoEl = $(k + '-raf-info');
   if (ra > 0 && en > 0 && der > 0 && boy > 0) {
     const bayW = dikme > 0 ? Math.max(1, (ie - dikme * t) / (dikme + 1)) : ie;
-    const rafEn = Math.max(1, bayW - 0.2), rafDer = Math.max(1, der - 2), rafAralik = (icYuk - ra * t) / (ra + 1);
+    const rafEn = Math.max(1, bayW), rafDer = Math.max(1, der - 1), rafAralik = (icYuk - ra * t) / (ra + 1);
     add('İç Raf (oto)', 'MDFLAM', 'body', rafEn, rafDer, ra, rafEn);
     if (infoEl) {
       infoEl.classList.remove('hidden');
@@ -992,10 +999,11 @@ function calcMod(room, label, m, tip) {
 
   if (kp > 0 && en > 0 && boy > 0) {
     const ov = tip === 'Sürgülü' ? (kp - 1) * 2.5 : (kp + 1) * dz;
-    const kw = Math.max(1, (en - ov) / kp), kh = Math.max(1, boy - 2 * dz);
+    const kw = Math.max(1, (en - ov) / kp), kh = Math.max(1, boy - (room === 'mutfak' && m.alt && !m.fridge ? 10 : 0) - 2 * dz);
     const doorPvc = (!glass && C.model === 'Düz') ? 2 * (kw + kh) : 0;
     add(glass ? 'Cam Kapak' : 'Kapak', glass ? 'Cam Kapak' : C.kapak, glass ? 'glass' : 'door', kw, kh, kp, doorPvc);
   }
+  if (m.lam && Math.round(g('-lam-adet')) > 0 && g('-lam-en') > 0 && g('-lam-boy') > 0) add('Lambri Duvar Paneli', 'Lambri', 'lambri', g('-lam-en'), g('-lam-boy'), Math.round(g('-lam-adet')), 0);
 
   const m2 = parts.reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0);
   const b = $(k + '-m2'); if (b) b.textContent = m2.toFixed(2) + ' m²';
@@ -1019,7 +1027,7 @@ function recalc() {
   { const mL0 = layout('mutfak'); S.nm = {}; mL0.lA.concat(mL0.lB, mL0.uA, mL0.uB).forEach(x => { if (x.gen) S.nm[x.k] = x.name; }); }
   for (const [r, [label, mods]] of Object.entries(ROOMS)) {
     rm[r] = 0; const tip = $('tip-' + r)?.value || 'Menteşeli';
-    activeMods(r).forEach(m => { const x = calcMod(r, label, m, tip); rm[r] += x.m2; doors += x.doors; hinged += x.hinged; parts.push(...x.parts); });
+    activeMods(r).forEach(m => { const x = calcMod(r, label, m, tip); rm[r] += x.m2; doors += x.doors; hinged += x.hinged; parts.push(...x.parts); if (m.ank) { const u = ucMod(m); if (u) { const y2 = calcMod(r, label, u, tip); rm[r] += y2.m2; doors += y2.doors; hinged += y2.hinged; parts.push(...y2.parts); } } });
     const dr = r === 'mutfak' ? calcDrawer('m-cek', label) : r === 'kahve' ? calcDrawer('k-cek', label) : [];
     dr.forEach(p => rm[r] += p.en * p.boy * p.adet / 10000); parts.push(...dr);
   }
@@ -1036,15 +1044,14 @@ function recalc() {
   };
   if (altEn > 0) addKusak('Alt Baza Kuşağı (10 cm)', altEn, 10);
   if (ustEn > 0) {
-    addKusak('Üst Alın Kuşağı (10 cm)', ustEn, 10);
-    addKusak('Üst Dolap Alt Kuşak / Işık Bandı', ustEn, 6);
+    addKusak('Üst Dolap Alt Kuşak (5 cm)', ustEn, 5);
   }
 
   const A = c => parts.filter(p => p.cat === c).reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0);
-  const body = A('body'), door = A('door'), glass = A('glass'), back = A('back'), mirror = A('mirror'), pvc = parts.reduce((s, p) => s + p.pvcM, 0), tez = (num('t1-en') * num('t1-boy') + num('t2-en') * num('t2-boy')) / 10000;
-  const auto = { 'Menteşe': hinged * 2, 'Kulp': doors, 'Aspiratör': mLay.lA.concat(mLay.lB).filter(x => x.ank && x.ocak && x.asp !== 'Yok').length }; const hwQ = h => (auto[h] || 0) + (S.hw[h] || 0);
+  const body = A('body'), door = A('door'), glass = A('glass'), back = A('back'), mirror = A('mirror'), pvc = parts.reduce((s, p) => s + p.pvcM, 0), tez = num('t-m2'), lam = A('lambri');
+  const auto = { 'Menteşe': hinged * 2, 'Kulp': doors, 'Ayak': 4 * mLay.lA.concat(mLay.lB).filter(x => (x.alt || x.ank || x.drawer) && !x.fridge).length }; const hwQ = h => (auto[h] || 0) + (S.hw[h] || 0);
   const hwCost = HW.reduce((s, h) => s + hwQ(h) * (S.hwP[h] || 0), 0);
-  const plateCost = body * P.govde + door * P.kapak + back * P.arka + glass * P.cam + pvc * P.pvc + tez * P.tezgah;
+  const plateCost = body * P.govde + door * P.kapak + back * P.arka + glass * P.cam + pvc * P.pvc;
   const nakliye = +P.nakliye || 0;
   const lines = [
     [`Gövde (${body.toFixed(2)} m²)`, body * P.govde],
@@ -1053,13 +1060,16 @@ function recalc() {
     [`Cam kapak (${glass.toFixed(2)} m²)`, glass * P.cam],
     [`Ayna (${mirror.toFixed(2)} m²)`, mirror * (P.ayna || 0)],
     [`PVC kenar bandı (${pvc.toFixed(1)} m)`, pvc * P.pvc],
-    [`Tezgah (${tez.toFixed(2)} m²)`, tez * P.tezgah],
+    [`Lambri duvar paneli (${lam.toFixed(2)} m²)`, lam * (P.lambri || 0)],
     ['Hırdavat & aksesuar', hwCost],
     ['Nakliye ve Taşıma Ücreti', nakliye]
   ].filter(l => l[1] > 0);
-  const sub = lines.reduce((s, l) => s + l[1], 0), labor = sub * P.isc / 100, kar = (sub + labor) * P.kar / 100, net = sub + labor + kar, kdv = net * P.kdv / 100, F = sub > 0 ? net / sub : 1;
+  const sub = lines.reduce((s, l) => s + l[1], 0), labor = sub * P.isc / 100, kar = 0, tezCost = tez * P.tezgah, net = sub + labor + tezCost, kdv = net * P.kdv / 100, F = sub > 0 ? (sub + labor) / sub : 1;
+  const roomNet = {}, roomTot = {};
+  { const rr = {}; let sr = 0; Object.keys(ROOMS).forEach(r => { const pr = parts.filter(p => p.sec === ROOMS[r][0]), Z = c => pr.filter(p => p.cat === c).reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0); rr[r] = Z('body') * P.govde + Z('door') * P.kapak + Z('back') * P.arka + Z('glass') * P.cam + Z('mirror') * (P.ayna || 0) + Z('lambri') * (P.lambri || 0) + pr.reduce((s, p) => s + p.pvcM, 0) * P.pvc; sr += rr[r]; });
+    const rest = hwCost + nakliye; Object.keys(ROOMS).forEach(r => { roomNet[r] = (sr > 0 ? (rr[r] + rest * rr[r] / sr) * F : 0) + (r === 'mutfak' ? tezCost : 0); roomTot[r] = roomNet[r] * (1 + P.kdv / 100); }); }
   const res = Nesting.nest(parts, { sheetW: C.sheet[0], sheetH: C.sheet[1], kerf: C.kerf, margin: 1, skipMats: ['Cam Kapak', 'Ayna'] });
-  S.calc = { parts, rm, lines, sub, labor, kar, net, kdv, total: net + kdv, F, auto, hwQ, res, hwCost, plateCost, nakliye, m2: Object.values(rm).reduce((a, b) => a + b, 0) };
+  S.calc = { parts, rm, lines, sub, labor, kar, net, kdv, total: net + kdv, F, auto, hwQ, res, hwCost, plateCost, nakliye, tez, tezCost, roomNet, roomTot, m2: Object.values(rm).reduce((a, b) => a + b, 0) };
   renderSide(); renderDoc(); warnAndTitles();
   if (S.tab === 'cut') renderCut();
   if (S.tab === 'face') renderFace();
@@ -1071,10 +1081,10 @@ function recalc() {
 function renderSide() {
   const c = S.calc, acc = S.mode === 'account';
   $('side').innerHTML = `<div class="flex justify-between border-b pb-2"><b class="text-base">Özet</b><span class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold">${c.m2.toFixed(2)} m²</span></div>`
-    + Object.entries(c.rm).map(([r, v]) => `<div class="flex justify-between border-b border-slate-100 py-1"><span>${ROOMS[r][0]}</span><b>${v.toFixed(2)} m²</b></div>`).join('')
-    + `<div class="flex justify-between font-bold text-slate-700"><span>Gereken plaka</span><span>${c.res.totals.sheets} adet • %${(c.res.totals.utilization * 100).toFixed(0)} doluluk</span></div>`
-    + (c.res.totals.unplaced ? `<div class="p-2 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold">⚠ ${c.res.totals.unplaced} parça plakaya sığmıyor</div>` : '')
-    + (acc ? `<div class="p-3 rounded-xl bg-slate-900 text-white space-y-1">${c.lines.map(l => `<div class="flex justify-between"><span>${esc(l[0])}</span><b>${fmt(l[1])}</b></div>`).join('')}<div class="flex justify-between border-t border-slate-700 pt-1"><span>İşçilik (%${S.prices.isc})</span><b>${fmt(c.labor)}</b></div><div class="flex justify-between"><span>Kâr (%${S.prices.kar})</span><b>${fmt(c.kar)}</b></div><div class="flex justify-between"><span>KDV hariç</span><b>${fmt(c.net)}</b></div><div class="flex justify-between"><span>KDV (%${S.prices.kdv})</span><b>${fmt(c.kdv)}</b></div></div>` : '')
+    + Object.entries(c.rm).map(([r, v]) => `<div class="flex justify-between border-b border-slate-100 py-1"><span>${ROOMS[r][0]}</span><b>${v.toFixed(2)} m²${c.roomTot && c.roomTot[r] > 0 ? ' • ' + fmt(c.roomTot[r]) : ''}</b></div>`).join('')
+    + (acc ? `<div class="flex justify-between font-bold text-slate-700"><span>Gereken plaka</span><span>${c.res.totals.sheets} adet • %${(c.res.totals.utilization * 100).toFixed(0)} doluluk</span></div>` : '')
+    + (acc && c.res.totals.unplaced ? `<div class="p-2 rounded bg-rose-50 border border-rose-200 text-rose-700 font-bold">⚠ ${c.res.totals.unplaced} parça plakaya sığmıyor</div>` : '')
+    + (acc ? `<div class="p-3 rounded-xl bg-slate-900 text-white space-y-1">${c.lines.map(l => `<div class="flex justify-between"><span>${esc(l[0])}</span><b>${fmt(l[1])}</b></div>`).join('')}<div class="flex justify-between border-t border-slate-700 pt-1"><span>İşçilik + Kâr (%${S.prices.isc})</span><b>${fmt(c.labor)}</b></div>${c.tezCost > 0 ? `<div class="flex justify-between"><span>Tezgah (${c.tez.toFixed(2)} m²)</span><b>${fmt(c.tezCost)}</b></div>` : ''}<div class="flex justify-between"><span>KDV hariç</span><b>${fmt(c.net)}</b></div><div class="flex justify-between"><span>KDV (%${S.prices.kdv})</span><b>${fmt(c.kdv)}</b></div></div>` : '')
     + `<div class="p-3 rounded-xl bg-emerald-600 text-white flex justify-between items-center text-sm"><span class="font-bold">Genel Toplam (KDV dahil)</span><b class="text-lg">${fmt(c.total)}</b></div>`;
 }
 function renderCut() {
@@ -1083,13 +1093,14 @@ function renderCut() {
 }
 function renderHw() {
   const c = S.calc, acc = S.mode === 'account'; if (!c) return;
-  $('t-hw').innerHTML = `<h2 class="font-bold text-lg border-b pb-2">Hırdavat</h2><div class="text-[11px] text-slate-500">Otomatik: menteşeli kapak başına 2 menteşe, kapak başına 1 kulp (sürgülüde menteşe yok).</div><div class="overflow-x-auto border rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">Kalem</th><th>Otomatik</th><th>İlave</th><th>Toplam</th>${acc ? '<th>Birim ₺</th><th class="text-right pr-2">Tutar</th>' : ''}</tr></thead><tbody class="divide-y">${HW.map(h => `<tr class="text-center"><td class="p-2 text-left font-bold">${h}</td><td>${c.auto[h] || 0}</td><td><input type="number" min="0" value="${S.hw[h]}" onchange="S.hw['${h}']=parseFloat(this.value)||0;recalc()" class="w-16 border rounded text-center"></td><td class="font-extrabold">${c.hwQ(h)}</td>${acc ? `<td><input type="number" min="0" value="${S.hwP[h]}" onchange="S.hwP['${h}']=parseFloat(this.value)||0;LS.set('krl_hwp',S.hwP);recalc()" class="w-20 border rounded text-right"></td><td class="text-right pr-2 font-bold">${fmt(c.hwQ(h) * S.hwP[h])}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
+  $('t-hw').innerHTML = `<h2 class="font-bold text-lg border-b pb-2">Hırdavat</h2><div class="text-[11px] text-slate-500">Otomatik: menteşeli kapak başına 2 menteşe, kapak başına 1 kulp (sürgülüde menteşe yok). Her alt dolap modülü için 4 ayak otomatik eklenir.</div><div class="overflow-x-auto border rounded-xl"><table class="w-full text-xs"><thead class="bg-slate-900 text-white"><tr><th class="p-2 text-left">Kalem</th><th>Otomatik</th><th>İlave</th><th>Toplam</th>${acc ? '<th>Birim ₺</th><th class="text-right pr-2">Tutar</th>' : ''}</tr></thead><tbody class="divide-y">${HW.map(h => `<tr class="text-center"><td class="p-2 text-left font-bold">${h}</td><td>${c.auto[h] || 0}</td><td><input type="number" min="0" value="${S.hw[h]}" onchange="S.hw['${h}']=parseFloat(this.value)||0;recalc()" class="w-16 border rounded text-center"></td><td class="font-extrabold">${c.hwQ(h)}</td>${acc ? `<td><input type="number" min="0" value="${S.hwP[h]}" onchange="S.hwP['${h}']=parseFloat(this.value)||0;LS.set('krl_hwp',S.hwP);recalc()" class="w-20 border rounded text-right"></td><td class="text-right pr-2 font-bold">${fmt(c.hwQ(h) * S.hwP[h])}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
 function renderDoc() {
   const c = S.calc, P = S.prices, v = id => esc($(id)?.value || '');
   const date = new Date().toLocaleDateString('tr-TR'), until = new Date(Date.now() + P.gecerlilik * 864e5).toLocaleDateString('tr-TR');
   const vis = Object.keys(ROOMS).map(r => [r, facadeSvg(r, { small: 1 })]).filter(x => x[1]), visHtml = vis.length ? `<div class="grid sm:grid-cols-2 gap-2">${vis.map(x => x[1]).join('')}</div>` : '';
-  const rows = c.lines.map((l, i) => `<tr><td class="p-1.5">${i + 1}</td><td class="p-1.5">${esc(l[0])}</td><td class="p-1.5 text-right">${fmt(l[1] * (c.sub ? c.F : 1))}</td></tr>`).join('');
+  const dl = S.mode === 'account' ? c.lines.map(l => [l[0], l[1] * (c.sub ? c.F : 1)]).concat(c.tezCost > 0 ? [[`Mutfak tezgahı (${c.tez.toFixed(2)} m²)`, c.tezCost]] : []) : Object.keys(ROOMS).filter(r => c.roomNet[r] > 0).map(r => [ROOMS[r][0], c.roomNet[r]]);
+  const rows = dl.map((l, i) => `<tr><td class="p-1.5">${i + 1}</td><td class="p-1.5">${esc(l[0])}</td><td class="p-1.5 text-right">${fmt(l[1])}</td></tr>`).join('');
   const k = c.total * P.kapora / 100, o = (c.total - k) / 2;
   $('doc-prev').innerHTML = `<div class="flex flex-wrap justify-between items-center border-b-2 border-slate-900 pb-3 gap-2">
     <div>${brandLogo(false, 'PROFORMA FATURA / İMALAT SÖZLEŞMESİ')}</div>
@@ -1277,60 +1288,4 @@ function approveProj(id) {
   if (!p.fin) p.fin = { kapora: Math.round(p.total * S.prices.kapora / 100), kaporaPaid: false, kaporaDate: p.date, taksitAdet: 2, taksitGun: 15, taksitler: [] };
   const ex = EXP(), today = new Date().toISOString().slice(0, 10);
   if (p.plateCost > 0) ex.push({ id: Date.now() + 1, n: `${p.name} — Plaka/Malzeme`, a: +p.plateCost.toFixed(2), d: today, paid: false });
-  if (p.hwCost > 0) ex.push({ id: Date.now() + 2, n: `${p.name} — Hırdavat`, a: +p.hwCost.toFixed(2), d: today, paid: false });
-  LS.set('krl_exp', ex);
-  LS.set('krl_projects', l);
-  renderProj();
-  toast('Proje onaylandı; plaka ve hırdavat giderleri cari hesaba eklendi.');
-}
-function delProj(id) {
-  askConfirm('Proje Sil', 'Bu proje kalıcı olarak silinsin mi?', () => {
-    LS.set('krl_projects', LS.get('krl_projects', []).filter(x => x.id !== id)); renderProj(); toast('Proje silindi.');
-  });
-}
-function dl(name, text, type = 'text/csv;charset=utf-8') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
-function partsCsv() { return '\uFEFF' + [['Bolum', 'Modul', 'Parca', 'Malzeme', 'En_cm', 'Boy_cm', 'Adet', 'PVC_m', 'm2'], ...S.calc.parts.map(p => [p.sec, p.mod, p.part, p.mat, p.en, p.boy, p.adet, p.pvcM, (p.en * p.boy * p.adet / 1e4).toFixed(2)])].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'); }
-function exportAll() { dl('kirlangic-projeler.json', JSON.stringify({ ver: 3, projects: LS.get('krl_projects', []), expenses: EXP() }, null, 1), 'application/json'); }
-function importAll(el) {
-  const f = el.files[0]; if (!f) return; const r = new FileReader();
-  r.onload = () => {
-    try {
-      const d = JSON.parse(r.result); if (!Array.isArray(d.projects)) throw 0;
-      const cur = LS.get('krl_projects', []), ids = new Set(cur.map(p => p.id));
-      LS.set('krl_projects', [...cur, ...d.projects.filter(p => !ids.has(p.id))]);
-      if (Array.isArray(d.expenses) && !EXP().length) LS.set('krl_exp', d.expenses);
-      renderProj(); toast('İçe aktarıldı.');
-    } catch (_) { toast('Geçersiz proje dosyası.'); }
-  };
-  r.readAsText(f); el.value = '';
-}
-
-/* ---------- Mod / PIN ---------- */
-async function sha(s) {
-  try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('krl:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
-  catch (_) { return btoa('krl:' + s); }
-}
-async function setMode(m) {
-  if (m === 'account') {
-    const h = LS.get('krl_pin', null);
-    if (!h) {
-      askPin('Hesap modu için yeni PIN belirleyin:', async p => { if (!p) return; LS.set('krl_pin', await sha(p)); applyMode(m); });
-      return;
-    } else {
-      askPin('Hesap modu PIN:', async p => { if (!p || await sha(p) !== h) { toast('Hatalı PIN'); return; } applyMode(m); });
-      return;
-    }
-  }
-  applyMode(m);
-}
-function applyMode(m) {
-  S.mode = m; if (m !== 'account' && ['set', 'acc'].includes(S.tab)) S.tab = 'mutfak';
-  buildTabs(); buildSet(); renderAcc(); renderHw(); recalc();
-}
-
-document.addEventListener('input', e => { if (e.target.closest('#app') && !e.target.closest('#t-hw,#t-set,#t-acc,#t-proj')) sched(); });
-document.addEventListener('change', e => { if (e.target.closest('#app') && (e.target.tagName === 'SELECT' || e.target.type === 'checkbox')) sched(); });
-init();
-</script>
-</body>
-</html>
+  if (p.hwCost > 0) ex.push({ id: Date.n
