@@ -781,15 +781,15 @@ function buildAutoKitchen() {
   $('t-auto').innerHTML = `
   <div class="border-b pb-2">
     <h2 class="font-bold text-lg">Otomatik Mutfak Ölçü Sihirbazı</h2>
-    <p class="text-xs text-slate-500">Duvar eni, boyu, derinliği ve modül sayısını girin; mutfak modülleri otomatik doldurulup cephe çizimi oluşturulsun.</p>
+    <p class="text-xs text-slate-500">Duvar enini ve modül sayısını girin (Üst: 100×33 cm, Alt: 74×60 cm sabittir); mutfak modülleri otomatik doldurulup cephe çizimi oluşturulsun.</p>
   </div>
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
     ${sel('am-plan', 'Mutfak Planı', ['Düz', 'L'])}
     ${inp('am-wall', 'Duvar Toplam Eni (cm)', 0)}
-    ${inp('am-alt-h', 'Alt Dolap Boyu (cm)', 74)}
-    ${inp('am-ust-h', 'Üst Dolap Boyu (cm)', 100)}
-    ${inp('am-alt-d', 'Alt Derinlik (cm)', 60)}
-    ${inp('am-ust-d', 'Üst Derinlik (cm)', 33)}
+    <div><label class="block text-[11px] font-semibold mb-1">Alt Dolap Boyu (cm)</label><input id="am-alt-h" type="number" value="74" readonly disabled class="w-full px-2 py-1.5 rounded-lg border bg-slate-100 text-slate-500 text-sm font-bold cursor-not-allowed"></div>
+    <div><label class="block text-[11px] font-semibold mb-1">Üst Dolap Boyu (cm)</label><input id="am-ust-h" type="number" value="100" readonly disabled class="w-full px-2 py-1.5 rounded-lg border bg-slate-100 text-slate-500 text-sm font-bold cursor-not-allowed"></div>
+    <div><label class="block text-[11px] font-semibold mb-1">Alt Derinlik (cm)</label><input id="am-alt-d" type="number" value="60" readonly disabled class="w-full px-2 py-1.5 rounded-lg border bg-slate-100 text-slate-500 text-sm font-bold cursor-not-allowed"></div>
+    <div><label class="block text-[11px] font-semibold mb-1">Üst Derinlik (cm)</label><input id="am-ust-d" type="number" value="33" readonly disabled class="w-full px-2 py-1.5 rounded-lg border bg-slate-100 text-slate-500 text-sm font-bold cursor-not-allowed"></div>
     ${inp('am-alt-n', 'Alt Dolap Adedi', 0)}
     ${inp('am-ust-n', 'Üst Dolap Adedi', 0)}
   </div>
@@ -806,8 +806,8 @@ function buildAutoKitchen() {
 
 function autoFillKitchen() {
   const wall = num('am-wall');
-  const altH = num('am-alt-h') || 74, ustH = num('am-ust-h') || 100;
-  const altD = num('am-alt-d') || 60, ustD = num('am-ust-d') || 33;
+  const altH = 74, ustH = 100;
+  const altD = 60, ustD = 33;
   const altN = Math.max(0, Math.min(3, Math.round(num('am-alt-n'))));
   const ustN = Math.max(0, Math.min(3, Math.round(num('am-ust-n'))));
 
