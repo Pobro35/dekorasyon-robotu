@@ -983,6 +983,23 @@ function autoFillKitchen() {
   setV('m-ank-en', hasAnk ? W.ank : 0); setV('m-ank-boy', altH); setV('m-ank-der', altD);
   // Ankastre içi alt bölüm + fırın + üst kuşak toplamı dolap boyuna (altH) eşit olsun
   setV('m-ank-ust', 8.2); setV('m-ank-firin', 57.6); setV('m-ank-altb', +(Math.max(8, altH - 8.2 - 57.6)).toFixed(1));
+    setV('m-ank-en', hasAnk ? W.ank : 0); setV('m-ank-boy', altH); setV('m-ank-der', altD);
+  // Ankastre içi alt bölüm + fırın + üst kuşak toplamı dolap boyuna (altH) eşit olsun
+  setV('m-ank-ust', 8.2); setV('m-ank-firin', 57.6); setV('m-ank-altb', +(Math.max(8, altH - 8.2 - 57.6)).toFixed(1));
+
+  // Aspiratör üstü dolap otomatik eklensin (65 cm en x 33 cm boy)
+  const ucCheck = $('m-ank-uc');
+  if (ucCheck) ucCheck.checked = hasAnk;
+  const ocakCheck = $('m-ank-ocak');
+  if (ocakCheck) ocakCheck.checked = hasAnk;
+  if (hasAnk) {
+    setV('m-ank-uc-en', 65);
+    setV('m-ank-uc-boy', 33);
+    setV('m-ank-uc-der', 33);
+    setV('m-ank-uc-kapak', 1);
+    setV('m-ank-uc-ac', 'Yukarı (piston)');
+    setV('m-ank-uc-piston', 2);
+  }
   setV('m-buz-en', hasBuz ? W.buz : 0);
   // Çekmeceler toplamda dolap boyuna (altH) eşit olsun
   setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', hasCek ? +(altH / W.cekN).toFixed(1) : 0); setV('m-cek-der', Math.max(40, altD - 10));
