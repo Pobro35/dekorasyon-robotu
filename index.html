@@ -763,59 +763,137 @@ function renderHome() {
   </div>`;
 }
 
-/* ---------- Otomatik Mutfak Sihirbazı ---------- */
-const AM_MODS = { lav: 'Lavabo (Eviye)', bul: 'Bulaşık Makinesi', ank: 'Ankastre Fırın', cek: 'Çekmece', buz: 'Buzdolabı' };
+/* ---------- Otomatik Mutfak Sihirbazı (Basit & Kullanışlı) ---------- */
+const AM_MODS = {
+  lav: { n: 'Lavabo (Eviye)', fixed: false, note: 'Modül eniyle eşit' },
+  bul: { n: 'Bulaşık Makinesi', fixed: true, def: 60 },
+  ank: { n: 'Ankastre Fırın', fixed: true, def: 58 },
+  cek: { n: 'Çekmece', fixed: false, note: 'Modül eniyle eşit', hasCount: true },
+  buz: { n: 'Buzdolabı', fixed: true, def: 74 }
+};
 let amOrder = ['lav', 'bul', 'ank', 'cek', 'buz'];
-const amVals = { lav: 0, bul: 0, ank: 0, cek: 0, buz: 0, cekN: 0 };
+const amOn = { lav: true, bul: false, ank: true, cek: false, buz: true };
+const amVals = { lav: 0, bul: 60, ank: 58, cek: 0, buz: 74, cekN: 3 };
+
 function renderAmOrder() {
   const box = $('am-order'); if (!box) return;
-  const ni = (k, v, ph) => `<input type="number" min="0" step="any" value="${v}" onchange="amVals['${k}']=Math.max(0,parseFloat(this.value)||0)" class="w-16 px-1.5 py-1 rounded border text-xs text-center" title="${ph}">`;
-  box.innerHTML = amOrder.map((k, i) => `<div class="flex flex-wrap items-center gap-2 bg-white border rounded-lg px-2 py-1.5 text-xs font-bold"><span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[11px]">${i + 1}</span><span class="flex-1 min-w-[110px]">${AM_MODS[k]}</span>${k === 'cek' ? ni('cekN', amVals.cekN, 'Adet') + '<span class="font-normal text-slate-500">adet</span>' : ''}${ni(k, amVals[k], 'En (cm)')}<span class="font-normal text-slate-500">cm</span><button type="button" onclick="moveAm(${i},-1)" ${i === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▲</button><button type="button" onclick="moveAm(${i},1)" ${i === amOrder.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▼</button></div>`).join('');
+  box.innerHTML = amOrder.map((k, i) => {
+    const m = AM_MODS[k];
+    const on = !!amOn[k];
+    const controls = m.hasCount
+      ? `<div class="flex items-center gap-1.5"><span class="text-[11px] text-slate-500">Adet:</span><input type="number" min="1" max="5" value="${amVals.cekN || 3}" ${on ? '' : 'disabled'} onchange="amVals.cekN=Math.max(1,parseInt(this.value)||1);updateAmPreview()" class="w-12 px-1.5 py-1 rounded-lg border text-xs text-center font-bold bg-white disabled:opacity-40"><span class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${m.note}</span></div>`
+      : m.fixed
+        ? `<div class="flex items-center gap-1"><input type="number" min="20" max="150" step="any" value="${amVals[k]}" ${on ? '' : 'disabled'} onchange="amVals['${k}']=Math.max(0,parseFloat(this.value)||0);updateAmPreview()" class="w-16 px-1.5 py-1 rounded-lg border text-xs text-center font-bold bg-white disabled:opacity-40"><span class="text-[11px] text-slate-500">cm</span></div>`
+        : `<span class="text-[10px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${m.note}</span>`;
+    return `<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border transition ${on ? 'bg-white border-indigo-200 shadow-sm' : 'bg-slate-50 border-slate-200 opacity-65'}">
+      <div class="flex items-center gap-2.5 min-w-[145px]">
+        <input type="checkbox" ${on ? 'checked' : ''} onchange="amOn['${k}']=this.checked;renderAmOrder();updateAmPreview()" class="w-4 h-4 accent-indigo-600 cursor-pointer">
+        <span class="w-5 h-5 rounded-full ${on ? 'bg-indigo-600 text-white' : 'bg-slate-300 text-slate-600'} flex items-center justify-center text-[10px] font-black">${i + 1}</span>
+        <span class="text-xs font-bold text-slate-800">${m.n}</span>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        ${controls}
+        <div class="flex gap-1">
+          <button type="button" onclick="moveAm(${i},-1)" ${i === 0 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold disabled:opacity-25">▲</button>
+          <button type="button" onclick="moveAm(${i},1)" ${i === amOrder.length - 1 ? 'disabled' : ''} class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold disabled:opacity-25">▼</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateAmPreview();
 }
+
 function moveAm(i, d) {
   const j = i + d; if (j < 0 || j >= amOrder.length) return;
   [amOrder[i], amOrder[j]] = [amOrder[j], amOrder[i]];
   renderAmOrder();
 }
+
+function updateAmPreview() {
+  const el = $('am-preview'); if (!el) return;
+  const wall = num('am-wall');
+  const altN = Math.max(0, Math.min(3, Math.round(num('am-alt-n'))));
+  const fixedW = (amOn.bul ? amVals.bul : 0) + (amOn.ank ? amVals.ank : 0) + (amOn.buz ? amVals.buz : 0);
+  const equalCount = altN + (amOn.lav ? 1 : 0) + (amOn.cek ? 1 : 0);
+  const remW = Math.max(0, wall - fixedW);
+  const eachAlt = equalCount > 0 && remW > 0 ? +(remW / equalCount).toFixed(1) : 0;
+
+  if (wall <= 0) {
+    el.innerHTML = `<span class="text-slate-500">Duvar enini girdiğinizde tahmini modül genişliği burada görünür.</span>`;
+    return;
+  }
+  el.innerHTML = `<b>Sabit modüller:</b> ${fixedW} cm &nbsp;•&nbsp; <b>Kalan boşluk:</b> ${remW.toFixed(0)} cm &nbsp;•&nbsp; <b>Eşit modül eni (${equalCount} adet):</b> <span class="text-indigo-700 font-black">${eachAlt} cm</span>`;
+}
+
 function buildAutoKitchen() {
   $('t-auto').innerHTML = `
-  <div class="border-b pb-2">
-    <h2 class="font-bold text-lg">Otomatik Mutfak Ölçü Sihirbazı</h2>
-    <p class="text-xs text-slate-500">Duvar eni, boyu, derinliği ve modül sayısını girin; mutfak modülleri otomatik doldurulup cephe çizimi oluşturulsun.</p>
+  <div class="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
+    <div>
+      <h2 class="font-extrabold text-lg text-slate-900">Otomatik Mutfak Sihirbazı</h2>
+      <p class="text-xs text-slate-500">Sadece duvar ölçüsünü girip modülleri işaretleyin; çizim ve kesim listesi otomatik hazırlansın.</p>
+    </div>
+    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+      <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border">Alt: 74×60 cm</span>
+      <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border">Üst: 100×33 cm</span>
+    </div>
   </div>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-    ${sel('am-plan', 'Mutfak Planı', ['Düz', 'L'])}
-    ${inp('am-wall', 'Duvar Toplam Eni (cm)', 0)}
-    ${inp('am-alt-h', 'Alt Dolap Boyu (cm)', 74)}
-    ${inp('am-ust-h', 'Üst Dolap Boyu (cm)', 100)}
-    ${inp('am-alt-d', 'Alt Derinlik (cm)', 60)}
-    ${inp('am-ust-d', 'Üst Derinlik (cm)', 33)}
-    ${inp('am-alt-n', 'Alt Dolap Adedi', 0)}
-    ${inp('am-ust-n', 'Üst Dolap Adedi', 0)}
-  </div>
-  <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
-    <div class="text-xs font-bold">Modül Ölçüsü ve Sıralaması <span class="font-normal text-slate-500">(soldan sağa; eni 0 olan modül eklenmez, ▲▼ ile yer değiştirin)</span></div>
-    <div id="am-order" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-  </div>
-  <div class="flex flex-wrap gap-2">
-    <button onclick="autoFillKitchen()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">Otomatik Doldur ve Çizime Git</button>
-    <button onclick="goTab('mutfak')" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Mutfak Detayına Geç</button>
+
+  <div class="space-y-4">
+    <!-- Adım 1 -->
+    <div class="p-3.5 rounded-2xl bg-slate-50 border space-y-2.5">
+      <div class="text-xs font-extrabold text-indigo-700 uppercase tracking-wide">1. Duvar ve Modül Sayısı</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        ${sel('am-plan', 'Mutfak Planı', ['Düz', 'L'])}
+        ${inp('am-wall', 'Duvar Eni (cm)', 0)}
+        ${inp('am-alt-n', 'Ek Alt Dolap', 1)}
+        ${inp('am-ust-n', 'Üst Dolap Adedi', 2)}
+      </div>
+    </div>
+
+    <!-- Adım 2 -->
+    <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+      <div class="flex flex-wrap justify-between items-center gap-1">
+        <div class="text-xs font-extrabold text-amber-800 uppercase tracking-wide">2. Modül Seçimi ve Sıralama</div>
+        <span class="text-[11px] text-slate-500">Soldan sağa diziliş (▲▼)</span>
+      </div>
+      <div id="am-order" class="space-y-1.5"></div>
+    </div>
+
+    <!-- Canlı Özet -->
+    <div id="am-preview" class="px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs text-slate-700"></div>
+
+    <!-- Aksiyon -->
+    <div class="flex flex-wrap gap-2 pt-1">
+      <button onclick="autoFillKitchen()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold shadow-sm">Çizimi Oluştur</button>
+      <button onclick="goTab('mutfak')" class="px-4 py-2.5 rounded-xl bg-white border hover:bg-slate-50 text-slate-700 text-xs font-bold">Mutfak Detayına Geç</button>
+    </div>
   </div>`;
+
+  ['am-wall', 'am-alt-n', 'am-ust-n'].forEach(id => {
+    const el = $(id);
+    if (el) el.addEventListener('input', updateAmPreview);
+  });
   renderAmOrder();
 }
 
 function autoFillKitchen() {
   const wall = num('am-wall');
-  const altH = num('am-alt-h') || 74, ustH = num('am-ust-h') || 100;
-  const altD = num('am-alt-d') || 60, ustD = num('am-ust-d') || 33;
+  const altH = 74, ustH = 100;
+  const altD = 60, ustD = 33;
   const altN = Math.max(0, Math.min(3, Math.round(num('am-alt-n'))));
   const ustN = Math.max(0, Math.min(3, Math.round(num('am-ust-n'))));
 
   const W = amVals;
-  const hasLav = W.lav > 0, hasBul = W.bul > 0, hasAnk = W.ank > 0, hasBuz = W.buz > 0, hasCek = W.cek > 0 && W.cekN > 0;
-  const fixedW = (hasLav ? W.lav : 0) + (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0) + (hasCek ? W.cek : 0);
-  const remW = Math.max(altN * 30, wall - fixedW);
-  const eachAlt = altN > 0 ? +(remW / altN).toFixed(1) : 0;
+  const hasLav = !!amOn.lav;
+  const hasBul = !!amOn.bul && W.bul > 0;
+  const hasAnk = !!amOn.ank && W.ank > 0;
+  const hasBuz = !!amOn.buz && W.buz > 0;
+  const hasCek = !!amOn.cek && W.cekN > 0;
+
+  const fixedW = (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0);
+  const equalCount = altN + (hasLav ? 1 : 0) + (hasCek ? 1 : 0);
+  const remW = Math.max(equalCount * 30, wall - fixedW);
+  const eachAlt = equalCount > 0 ? +(remW / equalCount).toFixed(1) : 0;
 
   const setV = (id, val) => { const e = $(id); if (e) e.value = val; };
   setV('m-plan', $('am-plan')?.value || 'Düz');
@@ -826,11 +904,11 @@ function autoFillKitchen() {
     setV(k + '-kapak', eachAlt >= 60 ? 2 : 1);
   });
 
-  setV('m-lavabo-en', hasLav ? W.lav : 0); setV('m-lavabo-boy', altH); setV('m-lavabo-der', altD); setV('m-lavabo-kapak', 2);
+  setV('m-lavabo-en', hasLav ? eachAlt : 0); setV('m-lavabo-boy', altH); setV('m-lavabo-der', altD); setV('m-lavabo-kapak', eachAlt >= 60 ? 2 : 1);
   setV('m-bulasik-en', hasBul ? W.bul : 0); setV('m-bulasik-boy', altH); setV('m-bulasik-der', altD);
   setV('m-ank-en', hasAnk ? W.ank : 0);
   setV('m-buz-en', hasBuz ? W.buz : 0);
-  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? W.cek : 0); setV('m-cek-boy', 25); setV('m-cek-der', Math.max(40, altD - 10));
+  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', 25); setV('m-cek-der', Math.max(40, altD - 10));
   { const on = { lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz }, id = { lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' }; let slot = 1; amOrder.forEach(k => { setV(id[k], on[k] ? slot++ : 0); }); }
 
   const upSpan = Math.max(ustN * 40, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
