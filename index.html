@@ -988,9 +988,9 @@ function autoFillKitchen() {
   }
   Object.keys(idMap).forEach(k => { if (!activeSeq.includes(k)) setV(idMap[k], 0); });
 
-  // Alt ve üst dolap sınırları her zaman eşit olsun:
-  // Üst dolap toplam alanı = duvar eni - (buzdolabı + ankastre/aspiratör alanı)
-  const upSpan = Math.max(0, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
+  // Alt dolap tam ende (wall) hesaplanır.
+  // Üst dolap toplam alanı = duvar eni - buzdolabı (74 cm veya girilen değer)
+  const upSpan = Math.max(0, wall - (hasBuz ? (W.buz || 74) : 0));
   const eachUst = ustN > 0 ? +(upSpan / ustN).toFixed(1) : 0;
   let usedUst = 0;
   ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].forEach((k, i) => {
