@@ -365,13 +365,23 @@ function facadeSvg(room, o = {}) {
   const upBase = room === 'banyo' ? Math.max(125, refH + 45) : ustKot();
   const sum = l => l.reduce((a, x) => a + x.en, 0);
   const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
-  const uPos = (l, iv) => {
+  const uPos = (l, iv, maxSpan) => {
     if (room === 'banyo') { let bx = 0; if (lA[0]) { bx = lA[0].en / 2 - sum(l) / 2; if (bx < 0) bx = Math.max(0, (sum(lA) - sum(l)) / 2); } return l.map(m => { const p = bx; bx += m.en; return p; }); }
     let x = 0;
-    return l.map(m => { let mv = true; while (mv) { mv = false; for (const v of iv) if (x < v.e - .01 && x + m.en > v.s + .01) { x = v.e; mv = true; } } const p = x; x += m.en; return p; });
+    return l.map(m => {
+      let mv = true;
+      while (mv) { mv = false; for (const v of iv) if (x < v.e - .01 && x + m.en > v.s + .01) { x = v.e; mv = true; } }
+      let p = x, w = m.en;
+      if (room === 'mutfak' && maxSpan > 0 && p + w > maxSpan) {
+        p = Math.max(0, maxSpan - w);
+      }
+      x = p + w;
+      return p;
+    });
   };
-  const uEnd = (l, iv) => { const p = uPos(l, iv); return l.length ? p[p.length - 1] + l[l.length - 1].en : 0; };
-  const ivA = tIv(lA), ivB = tIv(lB), wA = Math.max(sum(lA), uEnd(uA, ivA)), wB = Math.max(sum(lB), uEnd(uB, ivB)), two = wB > 0, gap = two ? 34 : 0;
+  const uEnd = (l, iv, maxSpan) => { const p = uPos(l, iv, maxSpan); return l.length ? Math.min(maxSpan || Infinity, p[p.length - 1] + l[l.length - 1].en) : 0; };
+  const spanA = sum(lA), spanB = sum(lB);
+  const ivA = tIv(lA), ivB = tIv(lB), wA = Math.max(spanA, uEnd(uA, ivA, spanA)), wB = Math.max(spanB, uEnd(uB, ivB, spanB)), two = wB > 0, gap = two ? 34 : 0;
   const lowH = Math.max(0, ...lA.concat(lB).map(x => x.tot)), ups = uA.concat(uB), upTop = ups.length ? upBase + Math.max(...ups.map(x => x.boy)) + (room === 'mutfak' ? 10 : 0) : (room === 'banyo' ? lowH + 55 : 0), H = Math.max(lowH, upTop);
   const VW = 720, VH = o.small ? 300 : 410, pL = 44, pR = 16, pT = 44, pB = 48, s = Math.min((VW - pL - pR - gap) / (wA + wB), (VH - pT - pB) / H), fy = VH - pB, Y = c => fy - c * s, X0 = pL + Math.max(0, (VW - pL - pR - ((wA + wB) * s + gap)) / 2);
   const st = Kapak.style(C.kapak, renk), pid = `k${room}${o.small ? 1 : 0}`, f1 = n => +n.toFixed(1), PC = '#c9b38a';
@@ -518,10 +528,10 @@ function facadeSvg(room, o = {}) {
   };
 
   const row = (list, base, up, x0, iv = []) => {
-    let x = x0; const pos = up ? uPos(list, iv) : [];
+    let x = x0; const maxSp = room === 'mutfak' ? (x0 === X0 ? spanA : spanB) : 0; const pos = up ? uPos(list, iv, maxSp) : [];
     list.forEach((m, mi) => {
       if (up) x = x0 + pos[mi] * s;
-      const w = m.en * s, h = m.boy * s, y = Y(base + (m.fridge ? m.nis : 0) + m.boy);
+      let w = m.en * s; if (up && room === 'mutfak' && maxSp > 0) { const rightLimit = x0 + maxSp * s; if (x + w > rightLimit) w = Math.max(0, rightLimit - x); } const h = m.boy * s, y = Y(base + (m.fridge ? m.nis : 0) + m.boy);
       if (m.fridge) g += fridge(m, x, Y(m.nis), w, m.nis * s);
       if (m.mirror) g += mirrorSvg(x, y, w, h);
       else if (m.dw) g += dishwasher(m, x, y, w, h);
@@ -556,7 +566,7 @@ function facadeSvg(room, o = {}) {
       let xx = x0, run = null; const segs = []; lo.forEach(m => { const w = m.en * s; if (!m.notez) { if (run) run.w += w; else run = { x: xx, w }; } else if (run) { segs.push(run); run = null; } xx += w; }); if (run) segs.push(run);
       { let bx = x0, br = null; const bsegs = []; lo.forEach(m => { const w = m.en * s; if (!m.notez && !m.dw) { if (br) br.w += w; else br = { x: bx, w }; } else if (br) { bsegs.push(br); br = null; } bx += w; }); if (br) bsegs.push(br); bsegs.forEach(r => { g += R(r.x, fy - 10 * s, r.w, 10 * s, '#94a3b8', '#475569', 'opacity="0.72"'); }); }
       segs.forEach(r => { g += R(r.x - 2, Y(refH + 3), r.w + 4, 3 * s, TCOL[$('cfg-tez')?.value] || '#e7e5e4', '#78716c'); });
-      if (up.length) { const uPositions = uPos(up, iv), uStart = x0 + uPositions[0] * s, uWidth = (uPositions[uPositions.length - 1] + up[up.length - 1].en - uPositions[0]) * s, uBotY = Y(upBase); g += R(uStart, uBotY, uWidth, 5 * s, st.c, '#475569', 'opacity="0.88"'); }
+      if (up.length) { const maxSp = x0 === X0 ? spanA : spanB; const uPositions = uPos(up, iv, maxSp), uStart = x0 + uPositions[0] * s, uEndX = Math.min(x0 + maxSp * s, x0 + (uPositions[uPositions.length - 1] + up[up.length - 1].en) * s), uWidth = Math.max(0, uEndX - uStart), uBotY = Y(upBase); g += R(uStart, uBotY, uWidth, 5 * s, st.c, '#475569', 'opacity="0.88"'); }
     }
     hobs.splice(0).forEach(([hx, hw, ha, huc]) => { const ty = Y(refH + 3); if (ha && ha !== 'Yok') g += hood(hx, hw, ha, up, huc); g += R(hx + 4, ty - 3.2 * s, hw - 8, 3.2 * s, '#111827', '#000', 'rx="1.5"') + `<circle cx="${f1(hx + hw * .3)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/><circle cx="${f1(hx + hw * .7)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/>` + T(hx + hw / 2, ty - 3.2 * s - 3, 'Ocak', 8, '#475569', 700); });
     sinks.splice(0).forEach(([sx, sw]) => { const ty = Y(refH + 3), cx = sx + sw / 2; g += R(sx + 6, ty - 2 * s, sw - 12, 2.2 * s, '#e2e8f0', '#475569') + `<path d="M${f1(cx)} ${f1(ty - 2 * s)} V${f1(ty - 14 * s)} Q${f1(cx)} ${f1(ty - 18 * s)} ${f1(cx + 8 * s)} ${f1(ty - 18 * s)} L${f1(cx + 10 * s)} ${f1(ty - 13 * s)}" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>` + T(cx, ty - 20 * s, 'Eviye', 8, '#0284c7', 700); });
