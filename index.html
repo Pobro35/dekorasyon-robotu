@@ -766,11 +766,11 @@ function renderHome() {
 /* ---------- Otomatik Mutfak Sihirbazı ---------- */
 const AM_MODS = { lav: 'Lavabo (Eviye)', bul: 'Bulaşık Makinesi', ank: 'Ankastre Fırın', cek: 'Çekmece', buz: 'Buzdolabı' };
 let amOrder = ['lav', 'bul', 'ank', 'cek', 'buz'];
-const amVals = { lav: 0, bul: 0, ank: 0, cek: 0, buz: 0, cekN: 0 };
+const amVals = { lav: 0, bul: 0, ank: 58, cek: 0, buz: 74, cekN: 0 };
 function renderAmOrder() {
   const box = $('am-order'); if (!box) return;
   const ni = (k, v, ph) => `<input type="number" min="0" step="any" value="${v}" onchange="amVals['${k}']=Math.max(0,parseFloat(this.value)||0)" class="w-16 px-1.5 py-1 rounded border text-xs text-center" title="${ph}">`;
-  box.innerHTML = amOrder.map((k, i) => `<div class="flex flex-wrap items-center gap-2 bg-white border rounded-lg px-2 py-1.5 text-xs font-bold"><span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[11px]">${i + 1}</span><span class="flex-1 min-w-[110px]">${AM_MODS[k]}</span>${k === 'cek' ? ni('cekN', amVals.cekN, 'Adet') + '<span class="font-normal text-slate-500">adet</span>' : ''}${ni(k, amVals[k], 'En (cm)')}<span class="font-normal text-slate-500">cm</span><button type="button" onclick="moveAm(${i},-1)" ${i === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▲</button><button type="button" onclick="moveAm(${i},1)" ${i === amOrder.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▼</button></div>`).join('');
+  box.innerHTML = amOrder.map((k, i) => `<div class="flex flex-wrap items-center gap-2 bg-white border rounded-lg px-2 py-1.5 text-xs font-bold"><span class="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[11px]">${i + 1}</span><span class="flex-1 min-w-[110px]">${AM_MODS[k]}</span>${k === 'cek' ? ni('cekN', amVals.cekN, 'Adet') + '<span class="font-normal text-slate-500">adet</span>' : ''}${(k === 'lav' || k === 'cek') ? '<span class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Modül eniyle eşit</span>' : ni(k, amVals[k], 'En (cm)') + '<span class="font-normal text-slate-500">cm</span>'}<button type="button" onclick="moveAm(${i},-1)" ${i === 0 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▲</button><button type="button" onclick="moveAm(${i},1)" ${i === amOrder.length - 1 ? 'disabled' : ''} class="px-2 py-0.5 rounded bg-slate-100 disabled:opacity-30">▼</button></div>`).join('');
 }
 function moveAm(i, d) {
   const j = i + d; if (j < 0 || j >= amOrder.length) return;
@@ -812,10 +812,11 @@ function autoFillKitchen() {
   const ustN = Math.max(0, Math.min(3, Math.round(num('am-ust-n'))));
 
   const W = amVals;
-  const hasLav = W.lav > 0, hasBul = W.bul > 0, hasAnk = W.ank > 0, hasBuz = W.buz > 0, hasCek = W.cek > 0 && W.cekN > 0;
-  const fixedW = (hasLav ? W.lav : 0) + (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0) + (hasCek ? W.cek : 0);
-  const remW = Math.max(altN * 30, wall - fixedW);
-  const eachAlt = altN > 0 ? +(remW / altN).toFixed(1) : 0;
+  const hasLav = true, hasBul = W.bul > 0, hasAnk = W.ank > 0, hasBuz = W.buz > 0, hasCek = W.cekN > 0;
+  const fixedW = (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0);
+  const equalCount = altN + (hasLav ? 1 : 0) + (hasCek ? 1 : 0);
+  const remW = Math.max(equalCount * 30, wall - fixedW);
+  const eachAlt = equalCount > 0 ? +(remW / equalCount).toFixed(1) : 0;
 
   const setV = (id, val) => { const e = $(id); if (e) e.value = val; };
   setV('m-plan', $('am-plan')?.value || 'Düz');
@@ -826,11 +827,11 @@ function autoFillKitchen() {
     setV(k + '-kapak', eachAlt >= 60 ? 2 : 1);
   });
 
-  setV('m-lavabo-en', hasLav ? W.lav : 0); setV('m-lavabo-boy', altH); setV('m-lavabo-der', altD); setV('m-lavabo-kapak', 2);
+  setV('m-lavabo-en', hasLav ? eachAlt : 0); setV('m-lavabo-boy', altH); setV('m-lavabo-der', altD); setV('m-lavabo-kapak', eachAlt >= 60 ? 2 : 1);
   setV('m-bulasik-en', hasBul ? W.bul : 0); setV('m-bulasik-boy', altH); setV('m-bulasik-der', altD);
   setV('m-ank-en', hasAnk ? W.ank : 0);
   setV('m-buz-en', hasBuz ? W.buz : 0);
-  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? W.cek : 0); setV('m-cek-boy', 25); setV('m-cek-der', Math.max(40, altD - 10));
+  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', 25); setV('m-cek-der', Math.max(40, altD - 10));
   { const on = { lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz }, id = { lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' }; let slot = 1; amOrder.forEach(k => { setV(id[k], on[k] ? slot++ : 0); }); }
 
   const upSpan = Math.max(ustN * 40, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
