@@ -822,7 +822,10 @@ function updateAmPreview() {
     el.innerHTML = `<span class="text-slate-500">Duvar enini girdiğinizde tahmini modül genişliği burada görünür.</span>`;
     return;
   }
-  el.innerHTML = `<b>Sabit modüller:</b> ${fixedW} cm &nbsp;•&nbsp; <b>Kalan boşluk:</b> ${remW.toFixed(0)} cm &nbsp;•&nbsp; <b>Eşit modül eni (${equalCount} adet):</b> <span class="text-indigo-700 font-black">${eachAlt} cm</span>`;
+  const activeSeq = amOrder.filter(k => amOn[k]);
+  const bIdx = activeSeq.indexOf('buz');
+  const edgeNote = !amOn.buz ? '' : (bIdx === 0 ? ' &nbsp;•&nbsp; <span class="text-amber-700 font-bold">Buzdolabı en solda (sola dolap eklenmez)</span>' : (bIdx === activeSeq.length - 1 ? ' &nbsp;•&nbsp; <span class="text-amber-700 font-bold">Buzdolabı en sağda (sağa dolap eklenmez)</span>' : ''));
+  el.innerHTML = `<b>Sabit modüller:</b> ${fixedW} cm &nbsp;•&nbsp; <b>Kalan boşluk:</b> ${remW.toFixed(0)} cm &nbsp;•&nbsp; <b>Eşit modül eni (${equalCount} adet):</b> <span class="text-indigo-700 font-black">${eachAlt} cm</span>${edgeNote}`;
 }
 
 function buildAutoKitchen() {
@@ -906,10 +909,40 @@ function autoFillKitchen() {
 
   setV('m-lavabo-en', hasLav ? eachAlt : 0); setV('m-lavabo-boy', altH); setV('m-lavabo-der', altD); setV('m-lavabo-kapak', eachAlt >= 60 ? 2 : 1);
   setV('m-bulasik-en', hasBul ? W.bul : 0); setV('m-bulasik-boy', altH); setV('m-bulasik-der', altD);
-  setV('m-ank-en', hasAnk ? W.ank : 0);
+  setV('m-ank-en', hasAnk ? W.ank : 0); setV('m-ank-boy', altH); setV('m-ank-der', altD);
+  // Ankastre içi alt bölüm + fırın + üst kuşak toplamı dolap boyuna (altH) eşit olsun
+  setV('m-ank-ust', 8.2); setV('m-ank-firin', 57.6); setV('m-ank-altb', +(Math.max(8, altH - 8.2 - 57.6)).toFixed(1));
   setV('m-buz-en', hasBuz ? W.buz : 0);
-  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', 25); setV('m-cek-der', Math.max(40, altD - 10));
-  { const on = { lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz }, id = { lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' }; let slot = 1; amOrder.forEach(k => { setV(id[k], on[k] ? slot++ : 0); }); }
+  // Çekmeceler toplamda dolap boyuna (altH) eşit olsun
+  setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', hasCek ? +(altH / W.cekN).toFixed(1) : 0); setV('m-cek-der', Math.max(40, altD - 10));
+  // Dolap bütünlüğü: Buzdolabı aktifse ve en solda/en sağdaysa dışına alt/üst dolap konulmasın
+  const activeSeq = amOrder.filter(k => ({ lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz })[k]);
+  const buzIdx = activeSeq.indexOf('buz');
+  const buzEdge = !hasBuz ? null : (buzIdx === 0 ? 'left' : (buzIdx === activeSeq.length - 1 ? 'right' : null));
+
+  // Alt ek dolaplar (m-alt-sol, m-alt-orta, m-alt-sag) için sıra belirle
+  const altIds = ['m-alt-sol-sira', 'm-alt-orta-sira', 'm-alt-sag-sira'];
+  const idMap = { lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' };
+  let slot = 1;
+  if (buzEdge === 'left') {
+    // Buzdolabı en solda: önce buzdolabı, sonra ek alt dolaplar, sonra diğer modüller
+    setV('m-buz-sira', slot++);
+    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
+    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
+    activeSeq.forEach(k => { if (k !== 'buz') setV(idMap[k], slot++); });
+  } else if (buzEdge === 'right') {
+    // Buzdolabı en sağda: önce ek alt dolaplar, sonra diğer modüller, en son buzdolabı
+    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
+    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
+    activeSeq.forEach(k => { if (k !== 'buz') setV(idMap[k], slot++); });
+    setV('m-buz-sira', slot++);
+  } else {
+    // Normal sıralama
+    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
+    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
+    activeSeq.forEach(k => setV(idMap[k], slot++));
+  }
+  Object.keys(idMap).forEach(k => { if (!activeSeq.includes(k)) setV(idMap[k], 0); });
 
   const upSpan = Math.max(ustN * 40, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
   const eachUst = ustN > 0 ? +(upSpan / ustN).toFixed(1) : 0;
