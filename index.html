@@ -895,7 +895,8 @@ function autoFillKitchen() {
 
   const fixedW = (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0);
   const equalCount = altN + (hasLav ? 1 : 0) + (hasCek ? 1 : 0);
-  const remW = Math.max(equalCount * 30, wall - fixedW);
+  if (wall <= 0) { toast('Lütfen önce duvar enini (cm) girin.'); return; }
+  const remW = Math.max(0, wall - fixedW);
   const eachAlt = equalCount > 0 ? +(remW / equalCount).toFixed(1) : 0;
 
   const setV = (id, val) => { const e = $(id); if (e) e.value = val; };
@@ -944,12 +945,18 @@ function autoFillKitchen() {
   }
   Object.keys(idMap).forEach(k => { if (!activeSeq.includes(k)) setV(idMap[k], 0); });
 
-  const upSpan = Math.max(ustN * 40, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
+  // Alt ve üst dolap sınırları her zaman eşit olsun:
+  // Üst dolap toplam alanı = duvar eni - (buzdolabı + ankastre/aspiratör alanı)
+  const upSpan = Math.max(0, wall - (hasBuz ? W.buz : 0) - (hasAnk ? W.ank : 0));
   const eachUst = ustN > 0 ? +(upSpan / ustN).toFixed(1) : 0;
+  let usedUst = 0;
   ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].forEach((k, i) => {
-    setV(k + '-en', i < ustN ? eachUst : 0);
+    const isLast = (i === ustN - 1);
+    const w = i < ustN ? (isLast ? +(upSpan - usedUst).toFixed(1) : eachUst) : 0;
+    if (i < ustN) usedUst += w;
+    setV(k + '-en', w);
     setV(k + '-boy', ustH); setV(k + '-der', ustD);
-    setV(k + '-kapak', eachUst >= 65 ? 2 : 1);
+    setV(k + '-kapak', w >= 65 ? 2 : 1);
   });
 
   $('f-room').value = 'mutfak';
