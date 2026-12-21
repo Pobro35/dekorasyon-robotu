@@ -364,7 +364,7 @@ function facadeSvg(room, o = {}) {
 
   const upBase = room === 'banyo' ? Math.max(125, refH + 45) : ustKot();
   const sum = l => l.reduce((a, x) => a + x.en, 0);
-  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
+  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || m.ank || (m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
   const uPos = (l, iv, maxSpan) => {
     if (room === 'banyo') { let bx = 0; if (lA[0]) { bx = lA[0].en / 2 - sum(l) / 2; if (bx < 0) bx = Math.max(0, (sum(lA) - sum(l)) / 2); } return l.map(m => { const p = bx; bx += m.en; return p; }); }
     if (room === 'mutfak' && S.amLayout && maxSpan > 0) {
@@ -372,11 +372,25 @@ function facadeSvg(room, o = {}) {
       const frW = fr ? fr.en : (S.amLayout.buzW || 74);
       const span = Math.max(0, maxSpan - (fr ? frW : 0));
       const side = S.amLayout.side;
-      let x = side === 'left' ? Math.max(0, maxSpan - span) : 0;
+      const minX = side === 'left' ? Math.max(0, maxSpan - span) : 0;
+      const rightLimit = side === 'left' ? maxSpan : span;
+      let x = minX;
       return l.map(m => {
-        const w = Math.min(m.en, Math.max(0, span));
-        const p = x;
-        x += m.en;
+        let mv = true;
+        while (mv) {
+          mv = false;
+          for (const v of iv) {
+            if (x < v.e - .01 && x + m.en > v.s + .01) {
+              x = v.e;
+              mv = true;
+            }
+          }
+        }
+        let p = x;
+        if (rightLimit > 0 && p + m.en > rightLimit) {
+          p = Math.max(minX, rightLimit - m.en);
+        }
+        x = p + m.en;
         return p;
       });
     }
