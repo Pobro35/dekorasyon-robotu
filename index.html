@@ -114,13 +114,6 @@ function askConfirm(title, body, onYes) {
     { label: 'Evet, Onayla', cls: 'px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold', onClick: onYes }
   ]);
 }
-function askPin(title, onSubmit) {
-  showModal(title, `<input id="pin-input" type="password" inputmode="numeric" placeholder="PIN girin" class="w-full px-3 py-2 rounded-lg border text-sm font-bold">`, [
-    { label: 'İptal', cls: 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold' },
-    { label: 'Devam', cls: 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold', onClick: () => { const v = $('pin-input')?.value || ''; onSubmit(v); } }
-  ]);
-  setTimeout(() => $('pin-input')?.focus(), 50);
-}
 </script>
 
 <script>
@@ -128,7 +121,7 @@ function askPin(title, onSubmit) {
 (function (root) {
   'use strict';
   const EPS = 1e-6;
-  const DEFAULTS = { sheetW: 366, sheetH: 183, kerf: 0.4, margin: 1, allowRotate: true, sheetFor: null, skipMats: ['Cam Kapak'] };
+  const DEFAULTS = { sheetW: 366, sheetH: 183, kerf: 0.3, margin: 1, allowRotate: true, sheetFor: null, skipMats: ['Cam Kapak'] };
   function expand(parts, skip) {
     const items = []; let id = 1;
     parts.forEach(p => { if (skip.includes(p.mat)) return; const n = Math.round(p.adet); for (let i = 0; i < n; i++) items.push({ id: id++, w: p.en, h: p.boy, area: p.en * p.boy, part: p }); });
@@ -315,6 +308,8 @@ function layout(room) {
       k, name: m.x ? ($(k + '-title')?.value || m.n) : m.n, en, boy, der: v('-der'),
       kp: en > 0 ? modKp(m, en) : 0, kulp: $(k + '-kulp')?.value || 'Otomatik', ac: $(k + '-ac')?.value || 'Yana', piston: v('-piston'), yer: $(k + '-yer')?.value || 'Otomatik', gen: !!m.gen, mirror: !!m.mirror, bm: !!m.bm, asp: m.ank ? ($(k + '-asp')?.value || 'Düz (60 cm)') : '', uc: (m.ank && $(k + '-uc')?.checked && v('-uc-en') > 0 && ($(k + '-asp')?.value || 'Düz (60 cm)') !== 'Yok') ? { en: v('-uc-en'), boy: v('-uc-boy'), kp: Math.round(v('-uc-kapak')) || 1, up: ($(k + '-uc-ac')?.value || 'Yukarı (piston)') === 'Yukarı (piston)', piston: v('-uc-piston') } : null, cust: !!(m.x && ($(k + '-title')?.value || '').trim() && !/^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(($(k + '-title')?.value || '').trim())),
       ra: Math.round(v('-raf-adet')),
+      rafYer: $(k + '-raf-yer')?.value || 'Sağ',
+      rafYan: (room === 'gardirop' || room === 'vestiyer') && Math.round(v('-raf-adet')) > 0 ? 1 : 0,
       aski: v('-aski'),
       dikme: Math.round(v('-dikme')),
       yatay: Math.round(v('-yatay')),
@@ -364,49 +359,19 @@ function facadeSvg(room, o = {}) {
 
   const upBase = room === 'banyo' ? Math.max(125, refH + 45) : ustKot();
   const sum = l => l.reduce((a, x) => a + x.en, 0);
-  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || m.ank || (m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
+  const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
   const uPos = (l, iv, maxSpan) => {
     if (room === 'banyo') { let bx = 0; if (lA[0]) { bx = lA[0].en / 2 - sum(l) / 2; if (bx < 0) bx = Math.max(0, (sum(lA) - sum(l)) / 2); } return l.map(m => { const p = bx; bx += m.en; return p; }); }
-    if (room === 'mutfak' && S.amLayout && maxSpan > 0) {
-      const fr = lA.find(m => m.fridge);
-      const frW = fr ? fr.en : (S.amLayout.buzW || 74);
-      const span = Math.max(0, maxSpan - (fr ? frW : 0));
-      const side = S.amLayout.side;
-      const minX = side === 'left' ? Math.max(0, maxSpan - span) : 0;
-      const rightLimit = side === 'left' ? maxSpan : span;
-      let x = minX;
-      return l.map(m => {
-        let mv = true;
-        while (mv) {
-          mv = false;
-          for (const v of iv) {
-            if (x < v.e - .01 && x + m.en > v.s + .01) {
-              x = v.e;
-              mv = true;
-            }
-          }
-        }
-        let p = x;
-        if (rightLimit > 0 && p + m.en > rightLimit) {
-          p = Math.max(minX, rightLimit - m.en);
-        }
-        x = p + m.en;
-        return p;
-      });
-    }
     let x = 0;
     return l.map(m => {
       let mv = true;
       while (mv) { mv = false; for (const v of iv) if (x < v.e - .01 && x + m.en > v.s + .01) { x = v.e; mv = true; } }
-      let p = x, w = m.en;
-      if (room === 'mutfak' && maxSpan > 0 && p + w > maxSpan) {
-        p = Math.max(0, maxSpan - w);
-      }
-      x = p + w;
+      const p = x;
+      x = p + m.en;
       return p;
     });
   };
-  const uEnd = (l, iv, maxSpan) => { const p = uPos(l, iv, maxSpan); return l.length ? Math.min(maxSpan || Infinity, p[p.length - 1] + l[l.length - 1].en) : 0; };
+  const uEnd = (l, iv) => { const p = uPos(l, iv); return l.length ? p[p.length - 1] + l[l.length - 1].en : 0; };
   const spanA = sum(lA), spanB = sum(lB);
   const ivA = tIv(lA), ivB = tIv(lB), wA = Math.max(spanA, uEnd(uA, ivA, spanA)), wB = Math.max(spanB, uEnd(uB, ivB, spanB)), two = wB > 0, gap = two ? 34 : 0;
   const lowH = Math.max(0, ...lA.concat(lB).map(x => x.tot)), ups = uA.concat(uB), upTop = ups.length ? upBase + Math.max(...ups.map(x => x.boy)) + (room === 'mutfak' ? 10 : 0) : (room === 'banyo' ? lowH + 55 : 0), H = Math.max(lowH, upTop);
@@ -416,28 +381,9 @@ function facadeSvg(room, o = {}) {
   const T = (x, y, t, sz, c, wt = 400, an = 'middle') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="${an}" font-size="${sz}" font-weight="${wt}" fill="${c}">${t}</text>`;
   const D = (x, y, w, h, e) => Kapak.door(x, y, w, h, { id: pid, st, model, kulp, s, ...e });
   const doors = (m, x, y, w, h, up, mid, kp, uo) => {
-    let q = ''; const kl = m.kulp || 'Otomatik', upward = !!uo || m.ac === 'Yukarı (piston)';
-    if (sl && !up && kp >= 2) {
-      // Sürgülü kapak: üst/alt ray ve bindirmeli kanatlar
-      const railH = Math.max(3, 3.5 * s);
-      q += R(x, y, w, railH, '#334155') + R(x, y + h - railH, w, railH, '#334155');
-      const overlap = Math.min(w * 0.08, 12 * s);
-      const dw = (w + overlap * (kp - 1)) / kp;
-      for (let i = 0; i < kp; i++) {
-        const dx = x + i * (dw - overlap);
-        const side = i % 2 === 0 ? 'l' : 'r';
-        const isFront = i % 2 === 1;
-        q += D(dx + (isFront ? 0 : 1), y + railH + (isFront ? 0 : 1.5), dw - (isFront ? 0 : 2), h - 2 * railH - (isFront ? 0 : 3), { glass: m.glass, side, pos: 'mid', hor: false, hb: false });
-        // Kayma yönü oku
-        const ax = dx + dw / 2, ay = y + h - railH - 10;
-        const dir = i === 0 ? 1 : (i === kp - 1 ? -1 : (i % 2 === 0 ? 1 : -1));
-        q += `<line x1="${f1(ax - dir * 10)}" y1="${f1(ay)}" x2="${f1(ax + dir * 10)}" y2="${f1(ay)}" stroke="#475569" stroke-width="1.4"/><path d="M${f1(ax + dir * 6)} ${f1(ay - 3)}L${f1(ax + dir * 10)} ${f1(ay)}L${f1(ax + dir * 6)} ${f1(ay + 3)}" fill="none" stroke="#475569" stroke-width="1.4"/>`;
-      }
-      return q;
-    }
-    const dw = w / kp;
+    let q = ''; const dw = w / kp, kl = m.kulp || 'Otomatik', upward = !!uo || m.ac === 'Yukarı (piston)';
     for (let i = 0; i < kp; i++) {
-      let side = (m.k === 'b-ust-sag' && kp === 1) ? 'l' : (kp === 1 ? 'r' : (i < kp / 2 ? 'r' : 'l')), hor = false;
+      let side = (m.k === 'b-ust-sag' && kp === 1) ? 'l' : (kp === 1 || i < kp / 2) ? 'r' : 'l', hor = false;
       if (kp === 1) { if (kl === 'Sağ') side = 'r'; else if (kl === 'Sol') side = 'l'; else if (kl === 'Alt') hor = true; }
       if (upward) hor = true;
       q += D(x + i * dw + 1, y + 1, dw - 2, h - 2, { glass: m.glass, side, pos: mid ? 'mid' : up ? 'bot' : 'top', hor, hb: hor });
@@ -466,10 +412,11 @@ function facadeSvg(room, o = {}) {
     const ih = bot - top;
     let sx = x + t, sw = w - 2 * t;
 
-    if (m.dikme > 0 || m.yatay > 0) {
-      const bayCount = m.dikme + 1;
-      const bw = (sw - m.dikme * t) / bayCount;
-      for (let d = 1; d <= m.dikme; d++) q += R(sx + d * bw + (d - 1) * t, top, t, ih, PC);
+    if (m.dikme > 0 || m.yatay > 0 || m.rafYan > 0) {
+      const divCount = m.dikme + (m.rafYan || 0);
+      const bayCount = divCount + 1;
+      const bw = (sw - divCount * t) / bayCount;
+      for (let d = 1; d <= divCount; d++) q += R(sx + d * bw + (d - 1) * t, top, t, ih, PC);
 
       if (m.aski > 0) {
         const ry = top + Math.min(ih * .1, 8 * s) + 2;
@@ -481,7 +428,8 @@ function facadeSvg(room, o = {}) {
         q += T(sx + bw / 2, top + 20, 'Askı', 8, '#64748b', 700);
       }
 
-      const lx = sx + (bayCount - 1) * (bw + t);
+      const shelfBay = m.rafYer === 'Sol' ? 0 : bayCount - 1;
+      const lx = sx + shelfBay * (bw + t);
       let topForShelf = top, botForShelf = bot;
 
       if (m.iccek > 0) {
@@ -500,21 +448,7 @@ function facadeSvg(room, o = {}) {
         q += T(lx + bw / 2, Math.max(top + 10, cyStart + blockH - 4), `${m.iccek} çek. (${m.iccekYer})`, 7, '#0f172a', 700);
       }
 
-      // Çekmece ve rafların bulunduğu bölmenin tersi (sol/diğer bölmeler) için yatay dikme yerleşimi
-      if (m.yatay > 0) {
-        for (let bIdx = 0; bIdx < bayCount - 1; bIdx++) {
-          const bx = sx + bIdx * (bw + t);
-          const yStart = (bIdx === 0 && m.aski > 0) ? top + Math.min(ih * 0.55, 110 * s) : top;
-          const shH2 = bot - yStart;
-          if (shH2 > 14) {
-            const gapCm2 = ((shH2 / s) - m.yatay * C.panel) / (m.yatay + 1);
-            for (let i = 1; i <= m.yatay; i++) q += R(bx, yStart + shH2 * i / (m.yatay + 1) - t / 2, bw, t, PC);
-            if (bw > 24 && shH2 / (m.yatay + 1) > 12) for (let i = 0; i <= m.yatay; i++) q += T(bx + bw / 2, yStart + shH2 * (i + .5) / (m.yatay + 1) + 3, f1(gapCm2), 8, '#0369a1', 700);
-          }
-        }
-      }
-
-      const totalHorz = m.ra;
+      const totalHorz = m.yatay + m.ra;
       if (totalHorz > 0 && !(m.iccek > 0 && m.iccekYer === 'Ortada')) {
         const shH = botForShelf - topForShelf, gapCm = ((shH / s) - totalHorz * C.panel) / (totalHorz + 1);
         for (let i = 1; i <= totalHorz; i++) q += R(lx, topForShelf + shH * i / (totalHorz + 1) - t / 2, bw, t, PC);
@@ -591,7 +525,7 @@ function facadeSvg(room, o = {}) {
     let x = x0; const maxSp = room === 'mutfak' ? (x0 === X0 ? spanA : spanB) : 0; const pos = up ? uPos(list, iv, maxSp) : [];
     list.forEach((m, mi) => {
       if (up) x = x0 + pos[mi] * s;
-      let w = m.en * s; if (up && room === 'mutfak' && maxSp > 0) { const rightLimit = x0 + maxSp * s; if (x + w > rightLimit) w = Math.max(0, rightLimit - x); } const h = m.boy * s, y = Y(base + (m.fridge ? m.nis : 0) + m.boy);
+      let w = m.en * s; const h = m.boy * s, y = Y(base + (m.fridge ? m.nis : 0) + m.boy);
       if (m.fridge) g += fridge(m, x, Y(m.nis), w, m.nis * s);
       if (m.mirror) g += mirrorSvg(x, y, w, h);
       else if (m.dw) g += dishwasher(m, x, y, w, h);
@@ -626,7 +560,11 @@ function facadeSvg(room, o = {}) {
       let xx = x0, run = null; const segs = []; lo.forEach(m => { const w = m.en * s; if (!m.notez) { if (run) run.w += w; else run = { x: xx, w }; } else if (run) { segs.push(run); run = null; } xx += w; }); if (run) segs.push(run);
       { let bx = x0, br = null; const bsegs = []; lo.forEach(m => { const w = m.en * s; if (!m.notez && !m.dw) { if (br) br.w += w; else br = { x: bx, w }; } else if (br) { bsegs.push(br); br = null; } bx += w; }); if (br) bsegs.push(br); bsegs.forEach(r => { g += R(r.x, fy - 10 * s, r.w, 10 * s, '#94a3b8', '#475569', 'opacity="0.72"'); }); }
       segs.forEach(r => { g += R(r.x - 2, Y(refH + 3), r.w + 4, 3 * s, TCOL[$('cfg-tez')?.value] || '#e7e5e4', '#78716c'); });
-      if (up.length) { const maxSp = x0 === X0 ? spanA : spanB; const uPositions = uPos(up, iv, maxSp), uStart = x0 + uPositions[0] * s, uEndX = Math.min(x0 + maxSp * s, x0 + (uPositions[uPositions.length - 1] + up[up.length - 1].en) * s), uWidth = Math.max(0, uEndX - uStart), uBotY = Y(upBase); g += R(uStart, uBotY, uWidth, 5 * s, st.c, '#475569', 'opacity="0.88"'); }
+      if (up.length) {
+        const up0 = uPos(up, iv), runs = [];
+        up.forEach((m, i) => { const last = runs[runs.length - 1]; if (last && up0[i] - last[1] < .5) last[1] = up0[i] + m.en; else runs.push([up0[i], up0[i] + m.en]); });
+        runs.forEach(([a, b]) => { g += R(x0 + a * s, Y(upBase), (b - a) * s, 5 * s, st.c, '#475569', 'opacity="0.88"'); });
+      }
     }
     hobs.splice(0).forEach(([hx, hw, ha, huc]) => { const ty = Y(refH + 3); if (ha && ha !== 'Yok') g += hood(hx, hw, ha, up, huc); g += R(hx + 4, ty - 3.2 * s, hw - 8, 3.2 * s, '#111827', '#000', 'rx="1.5"') + `<circle cx="${f1(hx + hw * .3)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/><circle cx="${f1(hx + hw * .7)}" cy="${f1(ty - 1.6 * s)}" r="${f1(Math.max(1.2, hw * .04))}" fill="#6b7280"/>` + T(hx + hw / 2, ty - 3.2 * s - 3, 'Ocak', 8, '#475569', 700); });
     sinks.splice(0).forEach(([sx, sw]) => { const ty = Y(refH + 3), cx = sx + sw / 2; g += R(sx + 6, ty - 2 * s, sw - 12, 2.2 * s, '#e2e8f0', '#475569') + `<path d="M${f1(cx)} ${f1(ty - 2 * s)} V${f1(ty - 14 * s)} Q${f1(cx)} ${f1(ty - 18 * s)} ${f1(cx + 8 * s)} ${f1(ty - 18 * s)} L${f1(cx + 10 * s)} ${f1(ty - 13 * s)}" fill="none" stroke="#334155" stroke-width="2" stroke-linecap="round"/>` + T(cx, ty - 20 * s, 'Eviye', 8, '#0284c7', 700); });
@@ -680,9 +618,12 @@ function faceDl(png) {
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const isoLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseISO = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); };
 const num = id => { const v = parseFloat($(id)?.value); return v > 0 ? v : 0; };
 const fmt0 = v => Math.round(+v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
-const fmt = v => (+v || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+const fmt = v => Math.round(+v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
+try { localStorage.removeItem('krl_pin'); } catch (_) {}
 const LS = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} } };
 const M = (k, n, b = 0, d = 0, o = {}) => ({ k, n, b, d, ...o });
 
@@ -841,7 +782,7 @@ const AM_MODS = {
   cek: { n: 'Çekmece', fixed: false, note: 'Modül eniyle eşit', hasCount: true },
   buz: { n: 'Buzdolabı', fixed: true, def: 74 }
 };
-let amOrder = ['lav', 'bul', 'ank', 'cek', 'buz'];
+let amOrder = ['cek', 'ank', 'lav', 'bul', 'buz'];
 const amOn = { lav: true, bul: false, ank: true, cek: false, buz: true };
 const amVals = { lav: 0, bul: 60, ank: 58, cek: 0, buz: 74, cekN: 3 };
 
@@ -966,7 +907,8 @@ function autoFillKitchen() {
   const fixedW = (hasBul ? W.bul : 0) + (hasAnk ? W.ank : 0) + (hasBuz ? W.buz : 0);
   const equalCount = altN + (hasLav ? 1 : 0) + (hasCek ? 1 : 0);
   if (wall <= 0) { toast('Lütfen önce duvar enini (cm) girin.'); return; }
-  const remW = Math.max(0, wall - fixedW);
+  const remW = wall - fixedW;
+  if (remW < 0 || (equalCount > 0 && remW / equalCount < 15)) { toast(`Duvar eni yetersiz: sabit modüller ${fixedW} cm. Duvarı büyütün veya modül azaltın.`); return; }
   const eachAlt = equalCount > 0 ? +(remW / equalCount).toFixed(1) : 0;
 
   const setV = (id, val) => { const e = $(id); if (e) e.value = val; };
@@ -983,78 +925,65 @@ function autoFillKitchen() {
   setV('m-ank-en', hasAnk ? W.ank : 0); setV('m-ank-boy', altH); setV('m-ank-der', altD);
   // Ankastre içi alt bölüm + fırın + üst kuşak toplamı dolap boyuna (altH) eşit olsun
   setV('m-ank-ust', 8.2); setV('m-ank-firin', 57.6); setV('m-ank-altb', +(Math.max(8, altH - 8.2 - 57.6)).toFixed(1));
-    setV('m-ank-en', hasAnk ? W.ank : 0); setV('m-ank-boy', altH); setV('m-ank-der', altD);
-  // Ankastre içi alt bölüm + fırın + üst kuşak toplamı dolap boyuna (altH) eşit olsun
-  setV('m-ank-ust', 8.2); setV('m-ank-firin', 57.6); setV('m-ank-altb', +(Math.max(8, altH - 8.2 - 57.6)).toFixed(1));
 
-  // Aspiratör üstü dolap otomatik eklensin (65 cm en x 33 cm boy)
-  const ucCheck = $('m-ank-uc');
-  if (ucCheck) ucCheck.checked = hasAnk;
-  const ocakCheck = $('m-ank-ocak');
-  if (ocakCheck) ocakCheck.checked = hasAnk;
+  // Aspiratör üstü dolap (65 cm en x 33 cm boy)
+  const ucCheck = $('m-ank-uc'); if (ucCheck) ucCheck.checked = hasAnk;
+  const ocakCheck = $('m-ank-ocak'); if (ocakCheck) ocakCheck.checked = hasAnk;
+  const UC_EN = 65;
   if (hasAnk) {
-    setV('m-ank-uc-en', 65);
-    setV('m-ank-uc-boy', 33);
-    setV('m-ank-uc-der', 33);
-    setV('m-ank-uc-kapak', 1);
-    setV('m-ank-uc-ac', 'Yukarı (piston)');
-    setV('m-ank-uc-piston', 2);
+    setV('m-ank-uc-en', UC_EN); setV('m-ank-uc-boy', 33); setV('m-ank-uc-der', 33);
+    setV('m-ank-uc-kapak', 1); setV('m-ank-uc-ac', 'Yukarı (piston)'); setV('m-ank-uc-piston', 2);
+    if ($('m-ank-asp')?.value === 'Yok') setV('m-ank-asp', 'Düz (60 cm)');
   }
   setV('m-buz-en', hasBuz ? W.buz : 0);
-  // Çekmeceler toplamda dolap boyuna (altH) eşit olsun
   setV('m-cek-adet', hasCek ? W.cekN : 0); setV('m-cek-en', hasCek ? eachAlt : 0); setV('m-cek-boy', hasCek ? +(altH / W.cekN).toFixed(1) : 0); setV('m-cek-der', Math.max(40, altD - 10));
-  // Dolap bütünlüğü: Buzdolabı aktifse ve en solda/en sağdaysa dışına alt/üst dolap konulmasın
-  const activeSeq = amOrder.filter(k => ({ lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz })[k]);
+
+  // Soldan sağa gerçek diziliş
+  const active = { lav: hasLav, bul: hasBul, ank: hasAnk, cek: hasCek, buz: hasBuz };
+  const activeSeq = amOrder.filter(k => active[k]);
+  const altKeys = ['alt0', 'alt1', 'alt2'].slice(0, altN);
   const buzIdx = activeSeq.indexOf('buz');
-  const buzEdge = !hasBuz ? null : (buzIdx === 0 ? 'left' : (buzIdx === activeSeq.length - 1 ? 'right' : null));
+  const others = activeSeq.filter(k => k !== 'buz');
+  const seq = hasBuz && buzIdx === 0 ? ['buz', ...altKeys, ...others]
+    : hasBuz && buzIdx === activeSeq.length - 1 ? [...altKeys, ...others, 'buz']
+      : [...altKeys, ...activeSeq];
+  const idMap = { alt0: 'm-alt-sol-sira', alt1: 'm-alt-orta-sira', alt2: 'm-alt-sag-sira', lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' };
+  Object.values(idMap).forEach(id => setV(id, 0));
+  seq.forEach((k, i) => setV(idMap[k], i + 1));
 
-  // Alt ek dolaplar (m-alt-sol, m-alt-orta, m-alt-sag) için sıra belirle
-  const altIds = ['m-alt-sol-sira', 'm-alt-orta-sira', 'm-alt-sag-sira'];
-  const idMap = { lav: 'm-lavabo-sira', bul: 'm-bulasik-sira', ank: 'm-ank-sira', cek: 'm-cek-sira', buz: 'm-buz-sira' };
-  let slot = 1;
-  if (buzEdge === 'left') {
-    // Buzdolabı en solda: önce buzdolabı, sonra ek alt dolaplar, sonra diğer modüller
-    setV('m-buz-sira', slot++);
-    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
-    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
-    activeSeq.forEach(k => { if (k !== 'buz') setV(idMap[k], slot++); });
-  } else if (buzEdge === 'right') {
-    // Buzdolabı en sağda: önce ek alt dolaplar, sonra diğer modüller, en son buzdolabı
-    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
-    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
-    activeSeq.forEach(k => { if (k !== 'buz') setV(idMap[k], slot++); });
-    setV('m-buz-sira', slot++);
-  } else {
-    // Normal sıralama
-    for (let i = 0; i < altN; i++) setV(altIds[i], slot++);
-    for (let i = altN; i < 3; i++) setV(altIds[i], 0);
-    activeSeq.forEach(k => setV(idMap[k], slot++));
-  }
-  Object.keys(idMap).forEach(k => { if (!activeSeq.includes(k)) setV(idMap[k], 0); });
+  // Üst dolaplara kapalı alanlar: buzdolabı ve aspiratör dolabı
+  const widths = { bul: W.bul, ank: W.ank, buz: W.buz };
+  const blocked = []; let pos = 0;
+  seq.forEach(k => {
+    const w = widths[k] ?? eachAlt;
+    if (k === 'buz') blocked.push([pos, pos + w]);
+    if (k === 'ank') { const z = Math.max(w, UC_EN); blocked.push([pos + w / 2 - z / 2, pos + w / 2 + z / 2]); }
+    pos += w;
+  });
+  const free = []; let from = 0;
+  blocked.sort((a, b) => a[0] - b[0]).forEach(([a, b]) => { if (a - from > .5) free.push({ len: a - from }); from = Math.max(from, b); });
+  if (pos - from > .5) free.push({ len: pos - from });
 
-  // Alt dolap tam ende (wall) hesaplanır.
-  // Üst dolap toplam alanı = duvar eni - buzdolabı (74 cm veya girilen değer)
-  const buzW = hasBuz ? (W.buz || 74) : 0;
-  const upSpan = Math.max(0, wall - buzW);
-  const eachUst = ustN > 0 ? +(upSpan / ustN).toFixed(1) : 0;
-  let usedUst = 0;
+  // Dolapları boş parçalara paylaştır (20 cm'den dar parça kullanılmaz)
+  let parts = free.filter(f => f.len >= 20);
+  if (parts.length > ustN) parts = [...parts].sort((a, b) => b.len - a.len).slice(0, ustN);
+  const total = parts.reduce((a, f) => a + f.len, 0);
+  parts.forEach(f => f.n = Math.max(1, Math.floor(ustN * f.len / total)));
+  const count = () => parts.reduce((a, f) => a + f.n, 0);
+  while (parts.length && count() < ustN) parts.reduce((a, f) => f.len / f.n > a.len / a.n ? f : a).n++;
+  while (count() > ustN) parts.filter(f => f.n > 1).reduce((a, f) => f.len / f.n < a.len / a.n ? f : a).n--;
+  const ustW = [];
+  free.filter(f => parts.includes(f)).forEach(f => {
+    const each = Math.floor(f.len / f.n * 100) / 100;
+    for (let i = 0; i < f.n; i++) ustW.push(+(i === f.n - 1 ? f.len - each * (f.n - 1) : each).toFixed(2));
+  });
   ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].forEach((k, i) => {
-    const isLast = (i === ustN - 1);
-    const w = i < ustN ? (isLast ? +(upSpan - usedUst).toFixed(1) : eachUst) : 0;
-    if (i < ustN) usedUst += w;
+    const w = ustW[i] || 0;
     setV(k + '-en', w);
     setV(k + '-boy', ustH); setV(k + '-der', ustD);
     setV(k + '-kapak', w >= 65 ? 2 : 1);
+    setV(k + '-sira', 0); setV(k + '-yer', 'Otomatik');
   });
-
-  // Buzdolabı sağdaysa üst dolap soldan başlar (0..upSpan); soldaysa sağa yaslanır (buzW..wall).
-  S.amLayout = {
-    wall,
-    buzW,
-    upSpan,
-    side: buzEdge === 'right' ? 'right' : (buzEdge === 'left' ? 'left' : 'auto'),
-    lockLeftAlt: true
-  };
 
   $('f-room').value = 'mutfak';
   recalc();
@@ -1089,6 +1018,7 @@ function card(m, r) {
       ${isUpFix ? hid(inp(k + '-der', 'Derinlik (cm)', m.d)) : inp(k + '-der', 'Derinlik (cm)', m.d)}
       ${!m.dw ? inp(k + '-kapak', 'Kapak (0=oto)') : ''}
       ${(!m.dw && !m.sink) ? inp(k + '-raf-adet', 'Raf Adedi') : ''}
+      ${(isWard || isVest) ? sel(k + '-raf-yer', 'Raf Bölgesi', ['Sağ', 'Sol']) : ''}
       ${m.aski ? inp(k + '-aski', 'Askı bölmesi (cm)') : ''}
       ${m.dw ? sel(k + '-dik', 'Yan dikme', ['Yok', 'Sol', 'Sağ', 'İkisi']) : ''}
       ${(!m.dw && !m.ank) ? sel(k + '-kulp', 'Kulp (tek kapak)', ['Otomatik', 'Sağ', 'Sol', 'Alt']) : ''}
@@ -1147,7 +1077,7 @@ function init() {
 
 /* ---------- Hesap motoru ---------- */
 function readCfg() { C = { kapak: $('cfg-kapak')?.value || 'MDFLAM', panel: parseFloat($('cfg-panel')?.value) || 1.8, derz: num('cfg-derz'), arkaKal: $('cfg-arka')?.value || '3mm', arkaTip: $('cfg-arkatip')?.value || 'kanal', sheet: ($('cfg-sheet')?.value || '366x183').split('x').map(Number), kerf: (num('cfg-kerf') || 3) / 10, model: $('f-model')?.value || 'Düz' }; }
-function ustKot() { const v = num('m-ust-kot'); if (v > 0) return v; const hs = ROOMS.mutfak[1].concat(S.extra.mutfak || []).filter(m => (m.alt || m.ank || m.sink || m.dw) && num(m.k + '-en') > 0).map(m => m.dw ? num(m.k + '-boy') : modBoy(m)).filter(h => h > 0); return hs.length ? Math.max(...hs) + 10 + 66 : 150; }
+function ustKot() { const v = num('m-ust-kot'); if (v > 0) return v; const hs = ROOMS.mutfak[1].concat(S.extra.mutfak || []).filter(m => (m.alt || m.ank || m.sink || m.dw) && num(m.k + '-en') > 0).map(m => m.dw ? num(m.k + '-boy') : modBoy(m)).filter(h => h > 0); return hs.length ? Math.max(...hs) + 3 + 60 : 140; }
 function activeMods(r) { let a = ROOMS[r][1]; if (r === 'banyo') { const ay = $('b-ust-tip')?.value === 'Ayna'; a = a.filter(m => ay ? m.k !== 'b-ust' : !m.bm); } return a.concat(S.extra[r] || []); }
 function bathMode() { const ay = $('b-ust-tip')?.value === 'Ayna'; ROOMS.banyo[1].forEach(m => { const c = $('card-' + m.k); if (c) c.classList.toggle('hidden', m.k === 'b-ust' ? ay : !!m.bm && !ay); }); }
 function warnAndTitles() {
@@ -1157,7 +1087,7 @@ function warnAndTitles() {
   if (warn.length) $('side').insertAdjacentHTML('afterbegin', `<div id="warn-box" class="p-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-bold">⚠ ${warn.map(esc).join('<br>⚠ ')}</div>`);
   Object.entries(S.nm || {}).forEach(([k, n]) => { const b = $(k + '-ttl'); if (b) b.textContent = n; const ti = $(k + '-title'); if (ti && /^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(ti.value.trim()) && ti.value !== n) ti.value = n; });
 }
-function upTop() { const b = ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].filter(k => num(k + '-en') > 0).map(k => num(k + '-boy')); return b.length ? ustKot() + Math.max(...b) : 250; }
+function upTop() { const b = ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].filter(k => num(k + '-en') > 0).map(k => num(k + '-boy')); return b.length ? ustKot() + Math.max(...b) : 240; }
 function modBoy(m) { const b = num(m.k + '-boy'); if (b > 0) return b; if (m.ank) return 85; if (m.fridge) return Math.max(0, upTop() - (num(m.k + '-nis') || 185)); return 0; }
 function modKp(m, en) { if (m.ank || m.dw || m.mirror) return 0; if ($(m.k + '-acik')?.checked) return 0; const k = Math.round(num(m.k + '-kapak')); return k > 0 ? k : Math.max(1, Math.ceil(en / 60)); }
 function ucMod(m) { if (activeMods('mutfak').some(mm => mm.k.startsWith('m-ust') && $(mm.k + '-yer')?.value === 'Aspiratör üstü' && num(mm.k + '-en') > 0)) return null; if (!m.ank || !$(m.k + '-uc')?.checked || !$(m.k + '-ocak')?.checked || ($(m.k + '-asp')?.value || 'Düz (60 cm)') === 'Yok' || !(num(m.k + '-en') > 0) || !(num(m.k + '-uc-en') > 0)) return null; return { k: m.k + '-uc', n: 'Aspiratör Üstü Dolap', b: 0, d: 33, up: 1 }; }
@@ -1167,6 +1097,8 @@ function calcMod(room, label, m, tip) {
   const kp = en > 0 ? modKp(m, en) : 0;
   const ra = (m.dw || m.sink) ? 0 : Math.round(g('-raf-adet'));
   const dikme = Math.round(g('-dikme'));
+  const rafYan = (room === 'gardirop' || room === 'vestiyer') && ra > 0 ? 1 : 0;
+  const bolmeAdet = dikme + rafYan;
   const yatay = Math.round(g('-yatay'));
   const iccek = Math.round(g('-iccek'));
   const vestUst = room === 'vestiyer' && $(k + '-ust-aktif')?.checked;
@@ -1210,13 +1142,13 @@ function calcMod(room, label, m, tip) {
       add('Üst Dolap Yatay Dikme', 'MDFLAM', 'body', ie, Math.max(1, der - 1), 1, ie);
       icYuk = Math.max(1, icYuk - vestUstBoy - t);
     }
-    if (dikme > 0) add('İç Ara Dikme', 'MDFLAM', 'body', Math.max(1, der - 2), icYuk, dikme, icYuk);
+    if (bolmeAdet > 0) add('İç Ara Dikme', 'MDFLAM', 'body', Math.max(1, der - 2), icYuk, bolmeAdet, icYuk);
     if (yatay > 0) {
-      const bayW = dikme > 0 ? Math.max(1, (ie - dikme * t) / (dikme + 1)) : ie;
+      const bayW = bolmeAdet > 0 ? Math.max(1, (ie - bolmeAdet * t) / (bolmeAdet + 1)) : ie;
       add('Yatay Bölme', 'MDFLAM', 'body', bayW, Math.max(1, der - 1), yatay, bayW);
     }
     if (iccek > 0) {
-      const bayW = dikme > 0 ? Math.max(1, (ie - dikme * t) / (dikme + 1)) : ie;
+      const bayW = bolmeAdet > 0 ? Math.max(1, (ie - bolmeAdet * t) / (bolmeAdet + 1)) : ie;
       parts.push(...calcDrawerV(iccek, bayW, 16, Math.max(10, der - 4), label, `İç Çekmece (${$(k + '-iccek-yer')?.value || 'Altta'})`));
     }
     if (!m.sink) {
@@ -1228,7 +1160,7 @@ function calcMod(room, label, m, tip) {
 
   const infoEl = $(k + '-raf-info');
   if (ra > 0 && en > 0 && der > 0 && boy > 0) {
-    const bayW = dikme > 0 ? Math.max(1, (ie - dikme * t) / (dikme + 1)) : ie;
+    const bayW = bolmeAdet > 0 ? Math.max(1, (ie - bolmeAdet * t) / (bolmeAdet + 1)) : ie;
     const rafEn = Math.max(1, bayW), rafDer = Math.max(1, der - 1), rafAralik = (icYuk - ra * t) / (ra + 1);
     add('İç Raf (oto)', 'MDFLAM', 'body', rafEn, rafDer, ra, rafEn);
     if (infoEl) { infoEl.classList.remove('hidden'); infoEl.textContent = `Otomatik Raf: ${rafEn.toFixed(1)} × ${rafDer.toFixed(1)} cm • ${ra} raf için eşit aralık: ${rafAralik.toFixed(1)} cm`; }
@@ -1329,28 +1261,38 @@ function buildSet() {
 }
 
 const EXP = () => LS.get('krl_exp', []);
-function addExp() { const n = $('e-n').value.trim(), a = parseFloat($('e-a').value) || 0; if (!n || a <= 0) return; LS.set('krl_exp', [...EXP(), { id: Date.now(), n, a, d: $('e-d').value || new Date().toISOString().slice(0, 10), paid: true }]); renderAcc(); }
+function addExp() { const n = $('e-n').value.trim(), a = parseFloat($('e-a').value) || 0; if (!n || a <= 0) return; LS.set('krl_exp', [...EXP(), { id: Date.now(), n, a, d: $('e-d').value || isoLocal(), paid: true }]); renderAcc(); }
 function delExp(id) { LS.set('krl_exp', EXP().filter(e => e.id !== id)); renderAcc(); }
 function toggleExpPaid(id) { LS.set('krl_exp', EXP().map(e => e.id === id ? { ...e, paid: !e.paid } : e)); renderAcc(); }
 function updateProjFin(pid, fn) { const list = LS.get('krl_projects', []), p = list.find(x => x.id === pid); if (!p) return; if (!p.fin) p.fin = { kapora: Math.round(p.total * S.prices.kapora / 100), kaporaPaid: false, kaporaDate: p.date, taksitAdet: 2, taksitGun: 15, taksitler: [] }; fn(p); LS.set('krl_projects', list); renderAcc(); }
-function genTaksit(pid) { updateProjFin(pid, p => { const f = p.fin, rem = Math.max(0, p.total - (f.kapora || 0)), n = Math.max(1, parseInt(f.taksitAdet) || 1), each = rem / n, base = new Date(p.date || Date.now()); f.taksitler = Array.from({ length: n }, (_, i) => { const dt = new Date(base.getFullYear(), base.getMonth() + i + 1, Math.min(28, parseInt(f.taksitGun) || 15)); return { no: i + 1, tutar: +each.toFixed(2), tarih: dt.toISOString().slice(0, 10), paid: false }; }); }); }
+function genTaksit(pid) {
+  updateProjFin(pid, p => {
+    const f = p.fin, remK = Math.max(0, Math.round((p.total - (f.kapora || 0)) * 100)), n = Math.max(1, Math.min(60, parseInt(f.taksitAdet) || 1));
+    const eachK = Math.floor(remK / n), base = parseISO(p.date), day = Math.min(28, Math.max(1, parseInt(f.taksitGun) || 15));
+    f.taksitler = Array.from({ length: n }, (_, i) => {
+      const dt = new Date(base.getFullYear(), base.getMonth() + i + 1, day);
+      const k = i === n - 1 ? remK - eachK * (n - 1) : eachK; // kuruş farkı son taksitte
+      return { no: i + 1, tutar: k / 100, tarih: isoLocal(dt), paid: false };
+    });
+  });
+}
 function renderAcc() {
   if (S.mode !== 'account') { $('t-acc').innerHTML = ''; return; }
   const projects = LS.get('krl_projects', []).filter(p => p.status === 'Onaylı'), expenses = EXP();
   let totalGelir = 0, totalGider = 0, cariBorc = 0; const monthly = {};
-  const addM = (d, gel, gid) => { const ym = (d || new Date().toISOString().slice(0, 10)).slice(0, 7); if (!monthly[ym]) monthly[ym] = { g: 0, e: 0 }; monthly[ym].g += gel; monthly[ym].e += gid; };
+  const addM = (d, gel, gid) => { const ym = (d || isoLocal()).slice(0, 7); if (!monthly[ym]) monthly[ym] = { g: 0, e: 0 }; monthly[ym].g += gel; monthly[ym].e += gid; };
   projects.forEach(p => { if (p.fin) { if (p.fin.kaporaPaid && p.fin.kapora > 0) { totalGelir += p.fin.kapora; addM(p.fin.kaporaDate || p.date, p.fin.kapora, 0); } (p.fin.taksitler || []).forEach(t => { if (t.paid && t.tutar > 0) { totalGelir += t.tutar; addM(t.tarih, t.tutar, 0); } }); } });
   expenses.forEach(e => { totalGider += e.a; addM(e.d, 0, e.a); if (e.paid === false) cariBorc += e.a; });
   $('t-acc').innerHTML = `<h2 class="font-bold text-lg border-b pb-2">Muhasebe & Cari Hesap</h2>
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"><div class="p-2.5 rounded-xl bg-emerald-50 border"><div class="text-[11px]">Tahsil Edilen</div><b class="text-emerald-700">${fmt(totalGelir)}</b></div><div class="p-2.5 rounded-xl bg-rose-50 border"><div class="text-[11px]">Toplam Gider</div><b class="text-rose-700">${fmt(totalGider)}</b></div><div class="p-2.5 rounded-xl bg-amber-50 border"><div class="text-[11px]">Cari (Borç)</div><b class="text-amber-700">${fmt(cariBorc)}</b></div><div class="p-2.5 rounded-xl bg-slate-100 border"><div class="text-[11px]">Net Fark</div><b>${fmt(totalGelir - totalGider)}</b></div></div>
   <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 items-end">${txt('e-n', 'Gider adı')}${inp('e-a', 'Tutar (₺)')}<div><label class="block text-[11px] font-semibold mb-1">Tarih</label><input id="e-d" type="date" class="w-full px-2 py-1.5 rounded-lg border text-sm"></div><button onclick="addExp()" class="px-3 py-2 rounded-lg bg-rose-700 text-white text-xs font-bold">+ Gider</button></div>
-  <div class="space-y-1 text-xs">${expenses.map(e => `<div class="flex justify-between items-center p-2 border rounded-lg"><span><b>${esc(e.n)}</b> (${esc(e.d)})</span><span class="flex items-center gap-2"><button onclick="toggleExpPaid(${e.id})" class="px-2 py-0.5 rounded font-bold ${e.paid === false ? 'bg-amber-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${e.paid === false ? 'Borç' : 'Ödendi'}</button><b class="text-rose-700">${fmt(e.a)}</b><button onclick="delExp(${e.id})" class="text-rose-600 font-bold">Sil</button></span></div>`).join('')}</div>`;
+  <div class="space-y-1 text-xs">${expenses.map(e => `<div class="flex justify-between items-center p-2 border rounded-lg"><span><b>${esc(e.n)}</b> (${esc(e.d)})</span><span class="flex items-center gap-2"><button onclick="toggleExpPaid(${+e.id || 0})" class="px-2 py-0.5 rounded font-bold ${e.paid === false ? 'bg-amber-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${e.paid === false ? 'Borç' : 'Ödendi'}</button><b class="text-rose-700">${fmt(e.a)}</b><button onclick="delExp(${+e.id || 0})" class="text-rose-600 font-bold">Sil</button></span></div>`).join('')}</div>`;
 }
 
 function vals() { const v = {}; document.querySelectorAll('#app input[id],#app select[id]').forEach(e => { if (/^(e-|hw|pr-|pin-|am-)/.test(e.id) || e.type === 'file') return; v[e.id] = e.type === 'checkbox' ? e.checked : e.value; }); return v; }
 function setVals(v) { Object.entries(v || {}).forEach(([id, x]) => { const e = $(id); if (e) { if (e.type === 'checkbox') e.checked = !!x; else e.value = x; } }); }
 function snap() { return { ver: 3, extra: S.extra, hw: S.hw, hwP: S.hwP, prices: S.prices, vals: vals() }; }
-function restore(d) { S.extra = d.extra || {}; S.hw = { ...S.hw, ...(d.hw || {}) }; if (d.prices) S.prices = { ...S.prices, ...d.prices }; if (d.hwP) S.hwP = { ...S.hwP, ...d.hwP }; buildRooms(); setVals(d.vals); recalc(); }
+function restore(d) { d = sanitizeData(d); S.extra = d.extra || {}; S.hw = { ...S.hw, ...(d.hw || {}) }; if (d.prices) S.prices = { ...S.prices, ...d.prices }; if (d.hwP) S.hwP = { ...S.hwP, ...d.hwP }; buildRooms(); setVals(d.vals); recalc(); }
 
 function addMod(r) {
   if (r === 'banyo') { pushMod('banyo', 'banyo-x', 'Alt Modül', 0, 48, { ba: 1 }); return; }
@@ -1369,18 +1311,18 @@ function resetAll() { askConfirm('Ölçüleri Sıfırla', 'Tüm ölçüler sıf�
 function saveProject() {
   const name = ($('d-name').value || '').trim(); if (!name) { toast('Teklif & Sözleşme sekmesinden müşteri adını girin.'); return; }
   const list = LS.get('krl_projects', []), i = list.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
-  const e = { id: i >= 0 ? list[i].id : Date.now(), name, status: i >= 0 ? list[i].status : 'Onay Bekleyen', date: new Date().toISOString().slice(0, 10), m2: +S.calc.m2.toFixed(2), total: S.calc.total, plateCost: S.calc.plateCost || 0, hwCost: S.calc.hwCost || 0, data: snap(), fin: i >= 0 ? list[i].fin : null };
+  const e = { id: i >= 0 ? list[i].id : Date.now(), name, status: i >= 0 ? list[i].status : 'Onay Bekleyen', date: isoLocal(), m2: +S.calc.m2.toFixed(2), total: S.calc.total, plateCost: S.calc.plateCost || 0, hwCost: S.calc.hwCost || 0, data: snap(), fin: i >= 0 ? list[i].fin : null };
   i >= 0 ? list[i] = e : list.unshift(e); LS.set('krl_projects', list); toast('Proje kaydedildi.'); if (S.tab === 'proj') renderProj(); if (S.tab === 'home') renderHome();
 }
 function renderProj() {
   const acc = S.mode === 'account', list = LS.get('krl_projects', []);
-  $('proj-list').innerHTML = list.map(p => `<div class="flex flex-wrap justify-between items-center gap-2 p-2.5 border rounded-xl ${p.status === 'Onaylı' ? 'bg-emerald-50' : 'bg-white'}"><div class="text-xs"><b>${esc(p.name)}</b> <span class="text-slate-500">${esc(p.date)} • ${p.m2} m² • ${esc(p.status)}${acc ? ' • ' + fmt(p.total) : ''}</span></div><div class="flex gap-1.5 text-xs font-bold"><button onclick="openProj(${p.id})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Aç</button>${acc && p.status !== 'Onaylı' ? `<button onclick="approveProj(${p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Onayla</button>` : ''}<button onclick="delProj(${p.id})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700">Sil</button></div></div>`).join('') || '<div class="text-xs text-slate-400">Kayıtlı proje yok.</div>';
+  $('proj-list').innerHTML = list.map(p => `<div class="flex flex-wrap justify-between items-center gap-2 p-2.5 border rounded-xl ${p.status === 'Onaylı' ? 'bg-emerald-50' : 'bg-white'}"><div class="text-xs"><b>${esc(p.name)}</b> <span class="text-slate-500">${esc(p.date)} • ${+p.m2 || 0} m² • ${esc(p.status)}${acc ? ' • ' + fmt(p.total) : ''}</span></div><div class="flex gap-1.5 text-xs font-bold"><button onclick="openProj(${+p.id})" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white">Aç</button>${acc && p.status !== 'Onaylı' ? `<button onclick="approveProj(${+p.id})" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white">Onayla</button>` : ''}<button onclick="delProj(${+p.id})" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700">Sil</button></div></div>`).join('') || '<div class="text-xs text-slate-400">Kayıtlı proje yok.</div>';
 }
 function openProj(id) { const p = LS.get('krl_projects', []).find(x => x.id === id); if (!p) return; restore(p.data); goTab('doc'); }
 function approveProj(id) {
   const l = LS.get('krl_projects', []), p = l.find(x => x.id === id); if (!p) return; p.status = 'Onaylı';
   if (!p.fin) p.fin = { kapora: Math.round(p.total * S.prices.kapora / 100), kaporaPaid: false, kaporaDate: p.date, taksitAdet: 2, taksitGun: 15, taksitler: [] };
-  const ex = EXP(), today = new Date().toISOString().slice(0, 10);
+  const ex = EXP(), today = isoLocal();
   if (p.plateCost > 0) ex.push({ id: Date.now() + 1, n: `${p.name} — Plaka/Malzeme`, a: +p.plateCost.toFixed(2), d: today, paid: false });
   if (p.hwCost > 0) ex.push({ id: Date.now() + 2, n: `${p.name} — Hırdavat`, a: +p.hwCost.toFixed(2), d: today, paid: false });
   LS.set('krl_exp', ex); LS.set('krl_projects', l); renderProj(); toast('Proje onaylandı.');
@@ -1389,17 +1331,73 @@ function delProj(id) { askConfirm('Proje Sil', 'Bu proje kalıcı olarak silinsi
 function dl(name, text, type = 'text/csv;charset=utf-8') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 function partsCsv() { return '\uFEFF' + [['Bolum', 'Modul', 'Parca', 'Malzeme', 'En_cm', 'Boy_cm', 'Adet', 'PVC_m', 'm2'], ...S.calc.parts.map(p => [p.sec, p.mod, p.part, p.mat, p.en, p.boy, p.adet, p.pvcM, (p.en * p.boy * p.adet / 1e4).toFixed(2)])].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'); }
 function exportAll() { dl('kirlangic-projeler.json', JSON.stringify({ ver: 3, projects: LS.get('krl_projects', []), expenses: EXP() }, null, 1), 'application/json'); }
-function importAll(el) { const f = el.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.projects)) throw 0; const cur = LS.get('krl_projects', []), ids = new Set(cur.map(p => p.id)); LS.set('krl_projects', [...cur, ...d.projects.filter(p => !ids.has(p.id))]); if (Array.isArray(d.expenses) && !EXP().length) LS.set('krl_exp', d.expenses); renderProj(); toast('İçe aktarıldı.'); } catch (_) { toast('Geçersiz dosya.'); } }; r.readAsText(f); el.value = ''; }
-
-async function sha(s) { try { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('krl:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); } catch (_) { return btoa('krl:' + s); } }
-async function setMode(m) {
-  if (m === 'account') {
-    const h = LS.get('krl_pin', null);
-    if (!h) { askPin('Hesap modu için yeni PIN belirleyin:', async p => { if (!p) return; LS.set('krl_pin', await sha(p)); applyMode(m); }); return; }
-    askPin('Hesap modu PIN:', async p => { if (!p || await sha(p) !== h) { toast('Hatalı PIN'); return; } applyMode(m); }); return;
-  }
-  applyMode(m);
+const BAD_KEYS = ['__proto__', 'constructor', 'prototype'];
+const cNum = (v, d = 0) => { v = +v; return Number.isFinite(v) ? v : d; };
+const cStr = (v, max = 200) => String(v ?? '').slice(0, max);
+const cDate = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : isoLocal();
+function sanitizeData(d) {
+  const o = { ver: 3, extra: {}, hw: {}, hwP: {}, prices: {}, vals: {} };
+  if (!d || typeof d !== 'object') return o;
+  const FLAGS = ['x', 'alt', 'gen', 'glass', 'ba', 'ward', 'vest', 'aski', 'cust', 'mirror', 'bm'];
+  Object.keys(ROOMS).forEach(r => {
+    const a = d.extra && d.extra[r]; if (!Array.isArray(a)) return;
+    o.extra[r] = a.slice(0, 50).map(m => {
+      if (!m || typeof m !== 'object' || !/^[A-Za-z0-9_-]{1,60}$/.test(String(m.k))) return null;
+      const c = { k: m.k, n: cStr(m.n, 40).replace(/[<>&"'`]/g, ''), b: cNum(m.b), d: cNum(m.d) };
+      FLAGS.forEach(f => { if (m[f]) c[f] = 1; });
+      return c;
+    }).filter(Boolean);
+  });
+  HW.forEach(h => { if (d.hw && Number.isFinite(+d.hw[h])) o.hw[h] = +d.hw[h]; if (d.hwP && Number.isFinite(+d.hwP[h])) o.hwP[h] = +d.hwP[h]; });
+  Object.keys(S.prices).forEach(k => { if (d.prices && Number.isFinite(+d.prices[k])) o.prices[k] = +d.prices[k]; });
+  Object.entries(d.vals && typeof d.vals === 'object' ? d.vals : {}).forEach(([k, x]) => {
+    if (BAD_KEYS.includes(k) || !/^[\w-]{1,80}$/.test(k)) return;
+    o.vals[k] = typeof x === 'boolean' ? x : cStr(x, 300);
+  });
+  return o;
 }
+function sanitizeProject(p) {
+  if (!p || typeof p !== 'object') return null;
+  const name = cStr(p.name, 80).trim(); if (!name) return null;
+  const e = {
+    id: Number.isFinite(+p.id) && +p.id > 0 ? Math.floor(+p.id) : Date.now() + Math.floor(Math.random() * 1000),
+    name, status: p.status === 'Onaylı' ? 'Onaylı' : 'Onay Bekleyen', date: cDate(p.date),
+    m2: cNum(p.m2), total: cNum(p.total), plateCost: cNum(p.plateCost), hwCost: cNum(p.hwCost),
+    data: sanitizeData(p.data), fin: null
+  };
+  if (p.fin && typeof p.fin === 'object') {
+    const f = p.fin;
+    e.fin = {
+      kapora: cNum(f.kapora), kaporaPaid: !!f.kaporaPaid, kaporaDate: cDate(f.kaporaDate || e.date),
+      taksitAdet: Math.max(1, Math.min(60, Math.round(cNum(f.taksitAdet, 2)))), taksitGun: Math.max(1, Math.min(28, Math.round(cNum(f.taksitGun, 15)))),
+      taksitler: (Array.isArray(f.taksitler) ? f.taksitler : []).slice(0, 60).map((t, i) => (t && typeof t === 'object') ? { no: i + 1, tutar: cNum(t.tutar), tarih: cDate(t.tarih), paid: !!t.paid } : null).filter(Boolean)
+    };
+  }
+  return e;
+}
+function sanitizeExpense(x) {
+  if (!x || typeof x !== 'object') return null;
+  const n = cStr(x.n, 120).trim(), a = cNum(x.a); if (!n || a <= 0) return null;
+  return { id: Number.isFinite(+x.id) && +x.id > 0 ? Math.floor(+x.id) : Date.now() + Math.floor(Math.random() * 1e6), n, a, d: cDate(x.d), paid: x.paid !== false };
+}
+function importAll(el) {
+  const f = el.files[0]; if (!f) return;
+  if (f.size > 20 * 1024 * 1024) { toast('Dosya çok büyük (en fazla 20 MB).'); el.value = ''; return; }
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result); if (!d || !Array.isArray(d.projects)) throw 0;
+      const cur = LS.get('krl_projects', []), ids = new Set(cur.map(p => p.id)), add = [];
+      d.projects.slice(0, 2000).forEach(x => { const p = sanitizeProject(x); if (p && !ids.has(p.id)) { ids.add(p.id); add.push(p); } });
+      LS.set('krl_projects', [...cur, ...add]);
+      if (Array.isArray(d.expenses) && !EXP().length) LS.set('krl_exp', d.expenses.slice(0, 5000).map(sanitizeExpense).filter(Boolean));
+      renderProj(); toast(`${add.length} proje içe aktarıldı.`);
+    } catch (_) { toast('Geçersiz dosya.'); }
+  };
+  r.readAsText(f); el.value = '';
+}
+
+function setMode(m) { applyMode(m); }
 function applyMode(m) { S.mode = m; if (m !== 'account' && ['set', 'acc', 'hw'].includes(S.tab)) S.tab = 'home'; buildTabs(); buildSet(); renderAcc(); renderHw(); recalc(); }
 
 document.addEventListener('input', e => { if (e.target.closest('#app') && !e.target.closest('#t-hw,#t-set,#t-acc,#t-proj,#t-auto')) sched(); });
