@@ -303,7 +303,7 @@ const TCOL = { 'Çimstone': '#e7e5e4', 'Granit': '#44403c', 'Mermerit': '#d6d3d1
 function layout(room) {
   const all = activeMods(room).map(m => {
     const k = m.k, v = s => num(k + s), fr = !!m.fridge, nis = fr ? (v('-nis') || 185) : 0, boy = modBoy(m), en = v('-en');
-    const isUp = (room === 'mutfak' && k.startsWith('m-ust')) || (room === 'banyo' && (k === 'b-ust' || m.bm));
+    const isUp = (room === 'mutfak' && k.startsWith('m-ust')) || (room === 'banyo' && (k === 'b-ust' || m.bm)) || (room === 'kahve' && k === 'k-ust');
     return {
       k, name: m.x ? ($(k + '-title')?.value || m.n) : m.n, en, boy, der: v('-der'),
       kp: en > 0 ? modKp(m, en) : 0, kulp: $(k + '-kulp')?.value || 'Otomatik', ac: $(k + '-ac')?.value || 'Yana', piston: v('-piston'), yer: $(k + '-yer')?.value || 'Otomatik', gen: !!m.gen, mirror: !!m.mirror, bm: !!m.bm, asp: m.ank ? ($(k + '-asp')?.value || 'Düz (60 cm)') : '', uc: (m.ank && $(k + '-uc')?.checked && v('-uc-en') > 0 && ($(k + '-asp')?.value || 'Düz (60 cm)') !== 'Yok') ? { en: v('-uc-en'), boy: v('-uc-boy'), kp: Math.round(v('-uc-kapak')) || 1, up: ($(k + '-uc-ac')?.value || 'Yukarı (piston)') === 'Yukarı (piston)', piston: v('-uc-piston') } : null, cust: !!(m.x && ($(k + '-title')?.value || '').trim() && !/^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(($(k + '-title')?.value || '').trim())),
@@ -358,10 +358,13 @@ function facadeSvg(room, o = {}) {
   const { lA, lB, uA, uB, refH } = layout(room);
   if (!(lA.length + lB.length + uA.length + uB.length)) return '';
 
-  const upBase = room === 'banyo' ? Math.max(125, refH + 45) : ustKot();
+  const kAlt = lA.find(x => x.k === 'k-alt'), kYan = lA.find(x => x.k === 'k-yan'), kUst = uA.find(x => x.k === 'k-ust');
+  const kMin = kAlt ? kAlt.boy : 0, kLow = !!(room === 'kahve' && kYan && kUst && kYan.boy - kUst.boy < kMin);
+  const upBase = room === 'banyo' ? Math.max(125, refH + 45) : room === 'kahve' ? (kYan && kUst ? Math.max(kMin, kYan.boy - kUst.boy) : (kMin || 85) + 63) : ustKot();
   const sum = l => l.reduce((a, x) => a + x.en, 0);
   const tIv = l => { let x = 0; const r = []; l.forEach(m => { if (m.fridge || m.boy > 140 || (m.ank && m.ocak && m.asp !== 'Yok')) { const w2 = (m.ank && m.uc) ? Math.max(m.en, m.uc.en) : m.en, s2 = x + m.en / 2 - w2 / 2; r.push({ s: s2, e: s2 + w2 }); } x += m.en; }); return r; };
   const uPos = (l, iv, maxSpan) => {
+    if (room === 'kahve') iv = [];
     if (room === 'banyo') { let bx = 0; if (lA[0]) { bx = lA[0].en / 2 - sum(l) / 2; if (bx < 0) bx = Math.max(0, (sum(lA) - sum(l)) / 2); } return l.map(m => { const p = bx; bx += m.en; return p; }); }
     let x = 0;
     return l.map(m => {
@@ -569,6 +572,7 @@ function facadeSvg(room, o = {}) {
           if (o.xray && m.ra > 0) for (let i = 1; i <= m.ra; i++) { const ry = y + h * i / (m.ra + 1); g += `<line x1="${f1(x + 2)}" y1="${f1(ry)}" x2="${f1(x + w - 2)}" y2="${f1(ry)}" stroke="#0ea5e9" stroke-width="1.5" stroke-dasharray="4 3"/>`; }
         } else if (m.ra > 0) for (let i = 1; i <= m.ra; i++) { const ry = y + h * i / (m.ra + 1); g += `<line x1="${f1(x + 1)}" y1="${f1(ry)}" x2="${f1(x + w - 1)}" y2="${f1(ry)}" stroke="#475569" stroke-width="3"/>`; }
       }
+      if (room === 'kahve' && m.glass) for (let i = 0; i <= m.ra; i++) { const ly = y + h * i / (m.ra + 1) + 4; g += `<line x1="${f1(x + 4)}" y1="${f1(ly)}" x2="${f1(x + w - 4)}" y2="${f1(ly)}" stroke="#facc15" stroke-width="6" opacity=".35"/><line x1="${f1(x + 4)}" y1="${f1(ly)}" x2="${f1(x + w - 4)}" y2="${f1(ly)}" stroke="#eab308" stroke-width="2"/>`; }
       if (m.fridge) g += fdik(m, x, w);
       if (m.sink && room === 'mutfak') sinks.push([x, w]);
       if (room === 'banyo' && !up && mi === 0) g += bathSink(x, y, w);
@@ -597,6 +601,7 @@ function facadeSvg(room, o = {}) {
   };
 
   if (room === 'mutfak' && (wA > sum(lA) + 0.5 || (two && wB > sum(lB) + 0.5))) g += T(VW - pR, 28, '⚠ Üst dolap alt sıranın dışına taştı', 8.5, '#b45309', 700, 'end');
+  if (kLow) g += T(VW - pR, 28, '⚠ Yan dolap kısa: üst dolap üstü hizalanamıyor', 8.5, '#b45309', 700, 'end');
   wall(lA, uA, X0, two ? 'A: ' : '', ivA);
   if (two) { const xB = X0 + wA * s + gap; g += `<line x1="${f1(xB - gap / 2)}" y1="34" x2="${f1(xB - gap / 2)}" y2="${fy}" stroke="#6366f1" stroke-dasharray="5 4"/>` + T(xB - gap / 2, fy + 12, 'KÖŞE', 8, '#6366f1', 700); wall(lB, uB, xB, 'B: ', ivB); }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${VW}" height="${VH}" viewBox="0 0 ${VW} ${VH}" font-family="sans-serif" class="w-full h-auto rounded-xl border">${Kapak.defs(pid, st)}<rect width="${VW}" height="${VH}" fill="#f1f5f9"/>${g}</svg>`;
@@ -677,7 +682,7 @@ const ROOMS = {
   tv: ['TV Ünitesi', [M('tv-ana', 'Ana Gövde', 0, 35, { lam: 1 })]]
 };
 
-const HW = ['Kulp', 'Menteşe', 'Deve Menteşe', 'Frenli Ray', 'Piston', 'Ayak', 'Askı Borusu', 'Sürgü Mekanizma', 'Askı elemanı ( L Demir )', 'Kaşıklık'];
+const HW = ['Kulp', 'Menteşe', 'Deve Menteşe', 'Frenli Ray', 'Piston', 'Ayak', 'Askı Borusu', 'Sürgü Mekanizma', 'Askı elemanı ( L Demir )', 'Kaşıklık', 'LED Şerit (m)'];
 const PDEF = { govde: 1550, kapak: 2650, arka: 350, cam: 3000, ayna: 2500, lambri: 1800, pvc: 25, tezgah: 5400, nakliye: 0, isc: 38, kdv: 20, gecerlilik: 15, kapora: 40 };
 const PLAB = { govde: 'Gövde m² (₺)', kapak: 'Kapak m² (₺)', arka: 'Arkalık m² (₺)', cam: 'Cam kapak m² (₺)', ayna: 'Ayna m² (₺)', lambri: 'Lambri panel m² (₺)', pvc: 'PVC bant metre (₺)', tezgah: 'Tezgah m² (₺)', nakliye: 'Nakliye ve Taşıma Ücreti (₺)', isc: 'İşçilik + Kâr (%)', kdv: 'KDV (%)', gecerlilik: 'Teklif geçerlilik (gün)', kapora: 'Kapora (%)' };
 const S = { mode: 'customer', tab: 'home', extra: {}, hw: {}, hwP: {}, prices: { ...PDEF, ...LS.get('krl_prices', {}) }, calc: null };
@@ -1235,6 +1240,11 @@ function recalc() {
   const A = c => parts.filter(p => p.cat === c).reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0);
   const body = A('body'), door = A('door'), glass = A('glass'), back = A('back'), mirror = A('mirror'), pvc = parts.reduce((s, p) => s + p.pvcM, 0), tez = num('t-m2'), lam = A('lambri');
   const auto = { 'Menteşe': hinged * 2, 'Kulp': doors, 'Piston': mLay.lA.concat(mLay.lB).reduce((s, x) => s + ((x.ank && x.uc && x.uc.up) ? x.uc.piston : 0), 0) + mLay.uA.concat(mLay.uB).reduce((s, x) => s + (x.ac === 'Yukarı (piston)' ? x.piston : 0), 0), 'Ayak': 4 * mLay.lA.concat(mLay.lB).filter(x => (x.alt || x.ank || x.drawer) && !x.fridge).length };
+  { const has = k => num(k + '-en') > 0 && num(k + '-boy') > 0;
+    auto['Ayak'] += 4 * ['k-alt', 'k-yan'].filter(has).length;
+    if (has('k-ust')) auto['Askı elemanı ( L Demir )'] = 4;
+    const led = ['k-ust', 'k-yan'].filter(k => has(k) && $(k + '-cam')?.checked).reduce((t, k) => t + (Math.round(num(k + '-raf-adet')) + 1) * Math.max(0, num(k + '-en') - 2 * C.panel) / 100, 0);
+    if (led > 0) auto['LED Şerit (m)'] = +led.toFixed(2); }
   const hwQ = h => (auto[h] || 0) + (S.hw[h] || 0), hwCost = HW.reduce((s, h) => s + hwQ(h) * (S.hwP[h] || 0), 0);
   const plateCost = body * P.govde + door * P.kapak + back * P.arka + glass * P.cam + pvc * P.pvc, nakliye = +P.nakliye || 0;
   const lines = [[`Gövde (${body.toFixed(2)} m²)`, body * P.govde], [`Kapak (${door.toFixed(2)} m²)`, door * P.kapak], [`Arkalık (${back.toFixed(2)} m²)`, back * P.arka], [`Cam kapak (${glass.toFixed(2)} m²)`, glass * P.cam], [`Ayna (${mirror.toFixed(2)} m²)`, mirror * (P.ayna || 0)], [`PVC kenar bandı (${pvc.toFixed(1)} m)`, pvc * P.pvc], [`Lambri duvar paneli (${lam.toFixed(2)} m²)`, lam * (P.lambri || 0)], ['Hırdavat & aksesuar', hwCost], ['Nakliye ve Taşıma Ücreti', nakliye]].filter(l => l[1] > 0);
