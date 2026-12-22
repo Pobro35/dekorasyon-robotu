@@ -313,6 +313,7 @@ function layout(room) {
       aski: v('-aski'),
       dikme: Math.round(v('-dikme')),
       yatay: Math.round(v('-yatay')),
+      yatayH: v('-yatay-h'),
       iccek: Math.round(v('-iccek')),
       iccekYer: $(k + '-iccek-yer')?.value || 'Altta',
       ustAktif: !!(room === 'vestiyer' && $(k + '-ust-aktif')?.checked),
@@ -418,17 +419,40 @@ function facadeSvg(room, o = {}) {
       const bw = (sw - divCount * t) / bayCount;
       for (let d = 1; d <= divCount; d++) q += R(sx + d * bw + (d - 1) * t, top, t, ih, PC);
 
-      if (m.aski > 0) {
-        const ry = top + Math.min(ih * .1, 8 * s) + 2;
-        q += `<line x1="${f1(sx + 2)}" y1="${f1(ry)}" x2="${f1(sx + bw - 2)}" y2="${f1(ry)}" stroke="#64748b" stroke-width="3"/>`;
-        for (let i = 0; i < Math.max(2, Math.floor(bw / 16)); i++) {
-          const cx = sx + 8 + i * 16; if (cx > sx + bw - 6) break;
-          q += `<path d="M${f1(cx)} ${f1(ry + 1)}l-5 9h10z" fill="#94a3b8" opacity=".8"/>`;
+      const shelfBay = m.rafYer === 'Sol' ? 0 : bayCount - 1;
+      const yatayBay = shelfBay === 0 ? bayCount - 1 : 0; // raf bölmesinin karşı tarafı
+      const askBay = (m.ra > 0 && shelfBay === 0 && bayCount > 1) ? 1 : 0;
+      const divs = []; // yatay dikmelerin üst kenarı (ilk eleman en alttaki)
+      if (m.yatay > 0) {
+        if (m.yatayH > 0) {
+          const first = Math.max(top, bot - m.yatayH * s - t);
+          divs.push(first);
+          for (let j = 1; j < m.yatay; j++) divs.push(first - (first - top) * j / m.yatay);
+        } else {
+          for (let i = m.yatay; i >= 1; i--) {
+            let dy = top + ih * i / (m.yatay + 1) - t / 2;
+            for (let r = 1; r <= m.ra; r++) if (Math.abs(top + ih * r / (m.ra + 1) - t / 2 - dy) < 5 * s) { dy -= 10 * s; break; }
+            divs.push(dy);
+          }
         }
-        q += T(sx + bw / 2, top + 20, 'Askı', 8, '#64748b', 700);
+        const yx = sx + yatayBay * (bw + t);
+        divs.forEach(dy => { q += R(yx, dy, bw, t, PC, '#475569'); });
+        if (bw > 24) q += T(yx + bw / 2, divs[0] + t + 10, `↕ ${f1((bot - divs[0] - t) / s)} cm`, 8, '#b45309', 700);
       }
 
-      const shelfBay = m.rafYer === 'Sol' ? 0 : bayCount - 1;
+      if (m.aski > 0) {
+        const ax = sx + askBay * (bw + t);
+        // Askı, yerden en az 100 cm yukarıdaki dikme varsa onun altına asılır
+        const over = askBay === yatayBay ? divs.filter(dy => (bot - dy - t) / s >= 100) : [];
+        const ry = over.length ? Math.max(...over) + t + 4 : top + Math.min(ih * .1, 8 * s) + 2;
+        q += `<line x1="${f1(ax + 2)}" y1="${f1(ry)}" x2="${f1(ax + bw - 2)}" y2="${f1(ry)}" stroke="#64748b" stroke-width="3"/>`;
+        for (let i = 0; i < Math.max(2, Math.floor(bw / 16)); i++) {
+          const cx = ax + 8 + i * 16; if (cx > ax + bw - 6) break;
+          q += `<path d="M${f1(cx)} ${f1(ry + 1)}l-5 9h10z" fill="#94a3b8" opacity=".8"/>`;
+        }
+        q += T(ax + bw / 2, ry + 18, 'Askı', 8, '#64748b', 700);
+      }
+
       const lx = sx + shelfBay * (bw + t);
       let topForShelf = top, botForShelf = bot;
 
@@ -448,7 +472,7 @@ function facadeSvg(room, o = {}) {
         q += T(lx + bw / 2, Math.max(top + 10, cyStart + blockH - 4), `${m.iccek} çek. (${m.iccekYer})`, 7, '#0f172a', 700);
       }
 
-      const totalHorz = m.yatay + m.ra;
+      const totalHorz = m.ra;
       if (totalHorz > 0 && !(m.iccek > 0 && m.iccekYer === 'Ortada')) {
         const shH = botForShelf - topForShelf, gapCm = ((shH / s) - totalHorz * C.panel) / (totalHorz + 1);
         for (let i = 1; i <= totalHorz; i++) q += R(lx, topForShelf + shH * i / (totalHorz + 1) - t / 2, bw, t, PC);
@@ -1027,12 +1051,14 @@ function card(m, r) {
     ${isWard ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200">
       ${inp(k + '-dikme', 'Dik Bölme (Ara Dikme)')}
       ${inp(k + '-yatay', 'Yatay Bölme Adedi')}
+      ${inp(k + '-yatay-h', 'Yatay dikme yerden (cm, 0=oto)')}
       ${inp(k + '-iccek', 'İç Çekmece Adedi')}
       ${sel(k + '-iccek-yer', 'Çekmece Yeri', ['Altta', 'Ortada', 'Üstte'])}
     </div>` : ''}
     ${isVest ? `<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 p-2.5 rounded-lg bg-indigo-50/70 border border-indigo-200 items-end">
       ${inp(k + '-dikme', 'Dik Bölme (Ara Dikme)')}
       ${inp(k + '-yatay', 'Yatay Bölme Adedi')}
+      ${inp(k + '-yatay-h', 'Yatay dikme yerden (cm, 0=oto)')}
       <label class="text-xs font-bold flex items-center gap-1 pb-2"><input id="${k}-ust-aktif" type="checkbox"> Üst Kapaklı Dolap</label>
       ${inp(k + '-ust-boy', 'Üst Dolap Boy (cm)', 45)}
       ${inp(k + '-ust-kapak', 'Üst Kapak Adedi', 2)}
@@ -1052,7 +1078,7 @@ function buildRooms() {
   Object.entries(ROOMS).forEach(([r, [label, mods]]) => {
     $('t-' + r).innerHTML = `<div class="flex justify-between items-center border-b pb-2"><h2 class="font-bold text-lg">${label}</h2><div class="flex gap-2 items-center text-xs">${(r === 'vestiyer' || r === 'gardirop') ? `<select id="tip-${r}" class="border rounded px-2 py-1 font-bold"><option>Menteşeli</option><option>Sürgülü</option></select>` : ''}${r === 'banyo' ? `<span class="font-bold text-slate-600">Üst:</span><select id="b-ust-tip" onchange="bathMode();recalc()" class="border rounded px-2 py-1 font-bold"><option>Dolap</option><option>Ayna</option></select>` : ''}<button onclick="addMod('${r}')" class="no-print px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">${r === 'banyo' ? '+ Alt Modül' : '+ Modül'}</button></div></div>`
       + mods.concat(S.extra[r] || []).map(m => card(m, r)).join('')
-      + (r === 'mutfak' ? drw('m-cek', 'Mutfak') + `<div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200"><b class="text-sm">Mutfak tezgahı</b><div class="grid grid-cols-2 gap-2 mt-2">${inp('t-m2', 'Tezgah toplam m²')}</div></div><div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><b class="text-sm">Mutfak planı</b><div class="grid grid-cols-3 gap-2 mt-2">${sel('m-plan', 'Plan', ['Düz', 'L'])}${inp('m-l-alt', 'Dönüş duvarı: alt modül sayısı')}${inp('m-l-ust', 'Dönüş duvarı: üst modül sayısı')}${inp('m-ust-kot', 'Üst dolap alt kotu (cm, 0=oto)')}</div></div>` : '')
+      + (r === 'mutfak' ? drw('m-cek', 'Mutfak') + `<div class="p-3 rounded-xl bg-cyan-50 border border-cyan-200"><b class="text-sm">Mutfak tezgahı</b><div class="grid grid-cols-2 gap-2 mt-2">${inp('t-m2', 'Tezgah toplam m²')}</div></div><div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><b class="text-sm">Mutfak planı</b><div class="grid grid-cols-3 gap-2 mt-2">${sel('m-plan', 'Plan', ['Düz', 'L'])}${inp('m-l-alt', 'Dönüş duvarı: alt modül sayısı')}${inp('m-l-ust', 'Dönüş duvarı: üst modül sayısı')}<div class="text-[11px] font-semibold self-end pb-2">Tezgah–üst dolap arası: 66 cm (sabit)</div></div></div>` : '')
       + (r === 'kahve' ? drw('k-cek', 'Kahve Köşesi') : '');
   });
   bathMode();
@@ -1077,7 +1103,7 @@ function init() {
 
 /* ---------- Hesap motoru ---------- */
 function readCfg() { C = { kapak: $('cfg-kapak')?.value || 'MDFLAM', panel: parseFloat($('cfg-panel')?.value) || 1.8, derz: num('cfg-derz'), arkaKal: $('cfg-arka')?.value || '3mm', arkaTip: $('cfg-arkatip')?.value || 'kanal', sheet: ($('cfg-sheet')?.value || '366x183').split('x').map(Number), kerf: (num('cfg-kerf') || 3) / 10, model: $('f-model')?.value || 'Düz' }; }
-function ustKot() { const v = num('m-ust-kot'); if (v > 0) return v; const hs = ROOMS.mutfak[1].concat(S.extra.mutfak || []).filter(m => (m.alt || m.ank || m.sink || m.dw) && num(m.k + '-en') > 0).map(m => m.dw ? num(m.k + '-boy') : modBoy(m)).filter(h => h > 0); return hs.length ? Math.max(...hs) + 3 + 60 : 140; }
+function ustKot() { const hs = ROOMS.mutfak[1].concat(S.extra.mutfak || []).filter(m => (m.alt || m.ank || m.sink || m.dw) && num(m.k + '-en') > 0).map(m => m.dw ? num(m.k + '-boy') : modBoy(m)).filter(h => h > 0); return hs.length ? Math.max(...hs) + 3 + 66 : 143; }
 function activeMods(r) { let a = ROOMS[r][1]; if (r === 'banyo') { const ay = $('b-ust-tip')?.value === 'Ayna'; a = a.filter(m => ay ? m.k !== 'b-ust' : !m.bm); } return a.concat(S.extra[r] || []); }
 function bathMode() { const ay = $('b-ust-tip')?.value === 'Ayna'; ROOMS.banyo[1].forEach(m => { const c = $('card-' + m.k); if (c) c.classList.toggle('hidden', m.k === 'b-ust' ? ay : !!m.bm && !ay); }); }
 function warnAndTitles() {
