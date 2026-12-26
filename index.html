@@ -340,7 +340,7 @@ function layout(room) {
       yatayH: v('-yatay-h'),
       iccek: Math.round(v('-iccek')),
       iccekYer: $(k + '-iccek-yer')?.value || 'Altta',
-      ward: !!(m.ward || room === 'gardirop'), wm: !!m.wm, kur: !!m.kur,
+      ward: !!(m.ward || room === 'gardirop'), wm: !!m.wm, kur: !!m.kur, mk: !!m.mk,
       ustAktif: !!(room === 'vestiyer' && $(k + '-ust-aktif')?.checked),
       ustBoy: (room === 'vestiyer' && $(k + '-ust-aktif')?.checked) ? (40) : 0,
       ustKp: (room === 'vestiyer' && $(k + '-ust-aktif')?.checked) ? Math.max(1, Math.ceil(v('-en') / 60)) : 0,
@@ -645,6 +645,10 @@ function facadeSvg(room, o = {}) {
       if (m.fridge) g += fridge(m, x, Y(m.nis), w, m.nis * s);
       if (m.mirror) g += mirrorSvg(x, y, w, h);
       else if (m.dw) g += dishwasher(m, x, y, w, h);
+      else if (m.mk) { const pw = w / 4, dh = 15 * s, av = num(m.k + '-ayna-boy') * s, aw = num(m.k + '-ayna-en') * s;
+        g += R(x, y, w, 2.5 * s, PC, '#475569') + R(x, y, 2, h, '#475569') + R(x + w - 2, y, 2, h, '#475569');
+        [x, x + w - pw].forEach(px => [0, 1].forEach(i => g += R(px + 1, y + 3 * s + i * dh, pw - 2, dh - 2, st.c, '#475569') + R(px + pw / 2 - 6, y + 3 * s + i * dh + dh / 2 - 1, 12, 2.5, '#475569')));
+        if (aw && av) g += R(x + (w - aw) / 2, y - av - 6, aw, av, '#dbeafe', '#64748b', 'stroke-width="3" rx="6"'); }
       else if (m.wm) { const t = Math.max(1.6, C.panel * s), rr = Math.min(w, h) * .26; g += R(x, y, w, h, '#f8fafc', '#475569') + R(x, y, t, h, PC, '#475569') + R(x + w - t, y, t, h, PC, '#475569') + R(x, y, w, t, PC, '#475569') + R(x + t + 3, y + t + 4, w - 2 * t - 6, h - t - 4, '#e5e7eb', '#64748b', 'rx="3"') + `<circle cx="${f1(x + w / 2)}" cy="${f1(y + h * .6)}" r="${f1(rr)}" fill="#bae6fd" stroke="#475569" stroke-width="3"/>` + T(x + w / 2, y + h * .22, m.kur ? 'Kurutma Mak.' : 'Çamaşır Mak.', 8, '#334155', 700); }
       else if (o.detail && !m.drawer) g += m.ank ? ankDet(m, x, y, w, h) : det(m, x, y, w, h);
       else {
@@ -729,7 +733,7 @@ function loadSample() {
 function renderFace() {
   const r = $('f-room').value, svg = facadeSvg(r, { detail: $('f-view').value === 'detail', xray: $('f-int').checked });
   $('face-gal').innerHTML = Kapak.gallery(C.kapak || 'MDFLAM', $('f-renk').value, $('f-kulp').value, $('f-model').value);
-  $('face-svg').innerHTML = (svg || '<div class="p-6 text-center text-xs text-slate-500 border border-dashed rounded-xl">Bu bölüm için en, boy ve kapak ölçüsü girin; çizim otomatik oluşur.<br><button onclick="loadSample()" class="mt-3 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Örnek mutfak ölçülerini yükle</button></div>') + (r === 'mutfak' ? planSvg() : '') + (svg ? '<div class="text-[11px] text-slate-500 mt-1">Ölçüsünü değiştirmek için çizimde modüle dokunun.</div><button id="face-go" class="hidden mt-2 w-full px-3 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold"></button>' : '');
+  $('face-svg').innerHTML = (svg || '<div class="p-6 text-center text-xs text-slate-500 border border-dashed rounded-xl">Bu bölüm için en, boy ve kapak ölçüsü girin; çizim otomatik oluşur.<br><button onclick="loadSample()" class="mt-3 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold">Örnek mutfak ölçülerini yükle</button></div>') + (r === 'mutfak' ? planSvg() : '') + (r === 'yatak' ? facadeSvg('gardirop', { detail: $('f-view').value === 'detail' }) : '') + (svg ? '<div class="text-[11px] text-slate-500 mt-1">Ölçüsünü değiştirmek için çizimde modüle dokunun.</div><button id="face-go" class="hidden mt-2 w-full px-3 py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold"></button>' : '');
   $('face-svg').onclick = pickMod;
 }
 function pickMod(e) {
@@ -785,6 +789,20 @@ function build3DTab() {
       ${[['pw', 'Pencere eni'], ['ph', 'boyu'], ['py', 'yerden']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="0" max="500" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
       <label>Duvar <select id="r3d-pwall" onchange="set3D('pwall',this.value)" class="border rounded px-1 py-1">${['Arka', 'Sol', 'Sağ', 'Ön'].map(x => `<option>${x}</option>`).join('')}</select></label>
     </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
+      <label>Kapı tipi <select id="r3d-kapiTip" onchange="set3D('kapiTip',this.value)" class="border rounded px-1 py-1"><option>Standart</option><option>Sürgülü</option></select></label>
+      ${[['kw', 'Kapı eni'], ['kh', 'Kapı boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="50" max="300" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
+    </div>
+    <div data-r3d="yatak" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
+      ${[['gard', 'Gardırop'], ['yatak', 'Yatak (baza + başlık)'], ['komodin', 'Komodin']].map(([k, l]) => `<label class="flex items-center gap-1"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)"> ${l}</label>`).join('')}
+      ${[['yw', 'Yatak eni'], ['yl', 'Yatak boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="80" max="250" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
+    </div>
+    <div data-r3d="yatak" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-rose-50 border p-2"><span>Makyaj masası (cm):</span>
+      ${[['en', 'En'], ['boy', 'Boy'], ['der', 'Derinlik'], ['ayna-en', 'Ayna eni'], ['ayna-boy', 'Ayna boyu']].map(([k, l]) => `<label>${l} <input id="r3d-mk-${k}" type="number" min="0" max="300" onchange="$('y-makyaj-${k}').value=this.value;recalc()" class="w-16 border rounded px-1 py-1"></label>`).join('')}
+    </div>
+    <div data-r3d="banyo" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
+      ${[['dus', 'Duşakabin'], ['klozet', 'Klozet']].map(([k, l]) => `<label class="flex items-center gap-1"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)"> ${l}</label>`).join('')}
+    </div>
     <div id="r3d-clear" class="text-xs font-bold text-indigo-700"></div>
     <div id="r3d-wrap" class="w-full rounded-2xl overflow-hidden border bg-slate-900" style="height:460px"></div><div id="r3d-info" class="text-[11px] text-slate-500"></div>`;
 }
@@ -805,7 +823,7 @@ function init3DEngine() {
   return true;
 }
 const PARKE = { 'Parke yok': null, 'Meşe': '#c9a46a', 'Ceviz': '#7b5a3c', 'Açık': '#e3cfa8', 'Gri': '#9ca3af' };
-const cfg3D = () => ({ w: 500, d: 400, floor: 'Meşe', kapi: true, petek: true, kahve: true, balkon: false, pencere: false, pw: 120, ph: 120, py: 100, pwall: 'Sağ', masa: false, hali: false, mw: 140, md: 80, sandalye: 4, hw: 200, hd: 140, pos: {}, ...LS.get('krl_3d', {}) });
+const cfg3D = () => ({ w: 500, d: 400, floor: 'Meşe', kapi: true, petek: true, kahve: true, kapiTip: 'Standart', kw: 90, kh: 210, gard: true, yatak: true, yw: 160, yl: 200, komodin: true, dus: false, klozet: false, balkon: false, pencere: false, pw: 120, ph: 120, py: 100, pwall: 'Sağ', masa: false, hali: false, mw: 140, md: 80, sandalye: 4, hw: 200, hd: 140, pos: {}, ...LS.get('krl_3d', {}) });
 function set3D(k, v) { const c = cfg3D(); c[k] = v; if (k === 'pwall') delete c.pos['oda:Pencere']; LS.set('krl_3d', c); render3D(); }
 function save3D(g) { const c = cfg3D(); c.pos[g.userData.id] = { x: g.position.x, z: g.position.z, r: g.rotation.y }; LS.set('krl_3d', c); }
 function fit3D(g) { // odanın içinde tut
@@ -913,12 +931,18 @@ function render3D() {
   if (!init3DEngine()) { $('r3d-info').textContent = '3D açılamadı: internet bağlantınızı ve tarayıcının WebGL desteğini kontrol edin.'; return; }
   R3D.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); R3D.group.clear(); R3D.tgt = null; $('r3d-clear').textContent = '';
   const c3 = cfg3D(); R3D.W = Math.max(150, c3.w); R3D.D = Math.max(150, c3.d);
-  ['w', 'd', 'floor', 'mw', 'md', 'sandalye', 'hw', 'hd', 'pw', 'ph', 'py', 'pwall'].forEach(k => $('r3d-' + k).value = c3[k]); ['kapi', 'petek', 'kahve', 'masa', 'hali', 'balkon', 'pencere'].forEach(k => $('r3d-' + k).checked = c3[k]);
+  ['w', 'd', 'floor', 'mw', 'md', 'sandalye', 'hw', 'hd', 'pw', 'ph', 'py', 'pwall', 'kapiTip', 'kw', 'kh', 'yw', 'yl'].forEach(k => $('r3d-' + k).value = c3[k]); ['kapi', 'petek', 'kahve', 'masa', 'hali', 'balkon', 'pencere', 'gard', 'yatak', 'komodin', 'dus', 'klozet'].forEach(k => $('r3d-' + k).checked = c3[k]);
+  ['en', 'boy', 'der', 'ayna-en', 'ayna-boy'].forEach(k => $('r3d-mk-' + k).value = $('y-makyaj-' + k)?.value || 0);
   const room = $('r3d-room').value, walls = $('r3d-walls').checked, doors = $('r3d-doors').checked;
   const hex = c => new THREE.Color(c).getHex(), st = Kapak.style(C.kapak || 'MDFLAM', $('f-renk')?.value), doorCol = hex(st.c), body = 0xe2e8f0, dark = 0x64748b;
   room3D(c3);
   const back = x => ({ x, z: -R3D.D / 2, r: 0 });
-  if (c3.kapi) { item3D('oda:Kapı', { x: -R3D.W / 2, z: R3D.D / 4, r: Math.PI / 2 }, 90, 6); r3dBox(90, 210, 5, 0x8b5e34, 0, 105, 3); r3dBox(70, 80, 1, 0xa16207, 0, 150, 6); r3dBox(70, 80, 1, 0xa16207, 0, 55, 6); r3dBox(10, 3, 4, 0xe5e7eb, 32, 105, 8, { metal: .8 }); }
+  if (c3.kapi) {
+    const w = Math.max(50, Math.min(300, +c3.kw || 90)), h = Math.max(150, Math.min(270, +c3.kh || 210)), slide = c3.kapiTip === 'Sürgülü';
+    item3D('oda:Kapı', { x: -R3D.W / 2, z: R3D.D / 4, r: Math.PI / 2 }, w, 8);
+    if (slide) { r3dBox(w * 1.15, 5, 8, 0x475569, 0, h + 4, 5); r3dBox(w, h, 4, 0x8b5e34, w * .12, h / 2, 6); r3dBox(2.5, 50, 3, 0xe5e7eb, w * .12 - w / 2 + 8, h * .5, 10, { metal: .7 }); }
+    else { r3dBox(w, h, 5, 0x8b5e34, 0, h / 2, 3); [h * .72, h * .27].forEach(y => r3dBox(w - 20, h * .38, 1, 0xa16207, 0, y, 6)); r3dBox(10, 3, 4, 0xe5e7eb, w / 2 - 13, h / 2, 8, { metal: .8 }); }
+  }
   if (c3.petek) { item3D('oda:Petek', { x: R3D.W / 2, z: R3D.D / 4, r: -Math.PI / 2 }, 100, 12); for (let i = 0; i < 12; i++) r3dBox(6.5, 60, 8, 0xf8fafc, -45.7 + i * 8.3, 45, 7); r3dBox(100, 3, 10, 0xe2e8f0, 0, 76, 7); }
   const glass = { alpha: .45, rough: .05, metal: .3 };
   if (c3.balkon) { item3D('oda:Balkon kapısı', { x: -R3D.W / 2, z: -R3D.D / 6, r: Math.PI / 2 }, 160, 8);
@@ -932,6 +956,27 @@ function render3D() {
   }
   R3D.tgt = null;
 
+  document.querySelectorAll('[data-r3d]').forEach(e => e.classList.toggle('hidden', e.dataset.r3d !== room));
+  R3D.tgt = null;
+  if (room === 'banyo') {
+    if (c3.dus) { item3D('banyo:Duşakabin', { x: R3D.W / 2 - 45, z: -R3D.D / 2, r: 0 }, 90, 90); const gl = { alpha: .28, rough: .05, metal: .3 };
+      r3dBox(90, 8, 90, 0xf8fafc, 0, 4, 45); r3dBox(90, 190, 1.5, 0x93c5fd, 0, 103, 89, gl); [-44, 44].forEach(x => { r3dBox(1.5, 190, 88, 0x93c5fd, x, 103, 45, gl); r3dBox(3, 192, 3, 0x9ca3af, x, 104, 88, { metal: .7 }); });
+      r3dBox(2, 100, 2, 0x9ca3af, 0, 140, 3, { metal: .8 }); r3dRound(10, 3, 0x9ca3af, 0, 190, 10, { metal: .8 }); }
+    if (c3.klozet) { item3D('banyo:Klozet', { x: -R3D.W / 2, z: -R3D.D / 4, r: Math.PI / 2 }, 40, 68);
+      r3dBox(38, 38, 16, 0xf8fafc, 0, 60, 9); r3dBox(8, 2, 4, 0x9ca3af, 0, 80, 9, { metal: .8 }); r3dBox(26, 36, 34, 0xf1f5f9, 0, 18, 32);
+      const bowl = r3dRound(19, 8, 0xf8fafc, 0, 40, 43); bowl.rotation.x = 0; bowl.scale.z = 1.3; const seat = r3dRound(14, 0, 0xcbd5e1, 0, 45, 45, { tube: 3 }); seat.rotation.x = Math.PI / 2; seat.scale.y = 1.3; }
+  }
+  if (room === 'yatak') {
+    const yw = Math.max(80, +c3.yw || 160), yl = Math.max(150, +c3.yl || 200);
+    if (c3.yatak || c3.komodin) item3D('yatak:Yatak', { x: 0, z: -R3D.D / 2, r: 0 }, c3.komodin ? yw + 118 : yw + 8, yl + 12);
+    if (c3.yatak) {
+      const lw = num('y-lam-en'), lh = num('y-lam-boy');
+      if (lw && lh) { const col = new THREE.Color(Kapak.RENK[$('y-lam-renk')?.value] || '#c9a46a').getHex(); r3dBox(lw, lh, 1, col, 0, lh / 2, .5, { edge: false }); for (let x = -lw / 2 + 3; x < lw / 2; x += 6) r3dBox(2.5, lh, 1, col, x, lh / 2, 1.5); }
+      r3dBox(yw + 8, 110, 10, 0x475569, 0, 55, 7); r3dBox(yw, 30, yl, 0x64748b, 0, 17, 12 + yl / 2); r3dBox(yw - 4, 20, yl - 4, 0xf8fafc, 0, 42, 12 + yl / 2);
+      r3dBox(yw - 2, 4, yl * .6, 0x7c9cbf, 0, 53, 12 + yl * .7); [-1, 1].forEach(a => r3dBox(yw * .4, 10, 34, 0xffffff, a * yw * .24, 57, 34)); }
+    if (c3.komodin) [-1, 1].forEach(a => { const cx = a * (yw / 2 + 34); r3dBox(50, 45, 40, 0xc9a46a, cx, 28, 21); [18, 38].forEach(y => { r3dBox(46, 18, 1, 0xd2b894, cx, y, 42); r3dBox(12, 2, 2, 0x475569, cx, y, 43); }); [-20, 20].forEach(x => r3dBox(4, 6, 4, 0x1f2937, cx + x, 3, 36)); });
+  }
+  R3D.tgt = null;
   if (room === 'tv') {
     const mods = activeMods('tv').map(m => ({ en: num(m.k + '-en'), boy: num(m.k + '-boy'), der: num(m.k + '-der') || 35 })).filter(u => u.en && u.boy);
     const dw = num('tv-ana-duv-en'), dh = num('tv-ana-duv-boy'), pw = num('tv-ana-pano-en'), ph = num('tv-ana-pano-boy'), sum = mods.reduce((a, u) => a + u.en, 0);
@@ -944,7 +989,7 @@ function render3D() {
   }
 
   const { lA, lB, uA, uB, isL, refH } = layout(room);
-  if (!(lA.length + lB.length + uA.length + uB.length)) { $('r3d-info').textContent = 'Bu bölümde henüz ölçü yok.'; return; }
+  if (!(lA.length + lB.length + uA.length + uB.length) && room !== 'yatak' && room !== 'banyo') { $('r3d-info').textContent = 'Bu bölümde henüz ölçü yok.'; return; }
   const kYan = lA.find(m => m.k === 'k-yan'), kUst = uA.find(m => m.k === 'k-ust');
   const upBase = room === 'banyo' ? Math.max(125, refH + 60) : room === 'kahve' ? (kYan && kUst ? Math.max(lA.find(m => m.k === 'k-alt')?.boy || 0, kYan.boy - kUst.boy) : (refH || 85) + 63) : ustKot();
   const len = l => l.reduce((a, m) => a + m.en, 0), lenA = len(lA), maxD = Math.max(60, ...lA.concat(lB).map(m => m.der || 0));
@@ -956,7 +1001,7 @@ function render3D() {
     // u: modül içinde soldan, v: yukarı, f: arka duvardan öne
     let off = 0;
     if (grp) off = a - gLen / 2 + w / 2;
-    else item3D(room + ':' + (m.name || m.k || 'Aspiratör dolabı'), side ? { x: R3D.W / 2, z: oz + a + w / 2, r: -Math.PI / 2 } : back(ox + a + w / 2), w, d);
+    else item3D(room + ':' + (m.name || m.k || 'Aspiratör dolabı'), m.mk ? { x: R3D.W / 2, z: -R3D.D / 4, r: -Math.PI / 2 } : side ? { x: R3D.W / 2, z: oz + a + w / 2, r: -Math.PI / 2 } : back(ox + a + w / 2), w, d);
     const box = (bw, bh, bd, col, u, v, f, o) => r3dBox(bw, bh, bd, col, u - w / 2 + off, v, f, o);
     const round = (r, t, col, u, v, f, o) => r3dRound(r, t, col, u - w / 2 + off, v, f, o);
     const steel = { metal: .25, rough: .35 }, flat = { edge: false, metal: .5, rough: .3 };
@@ -971,6 +1016,11 @@ function render3D() {
       box(w * .16, 3, 1, 0x38bdf8, w * .66, n * .73, d - 2, { edge: false, glow: 0x0ea5e9 });
       box(fw - 6, 3, d - 10, 0x1f2937, w / 2, 1.5, (d - 10) / 2);
       if (h > 0) box(w, h, d, body, w / 2, m.nis + h / 2, d / 2); return; }
+    if (m.mk) { const pw = w / 4;
+      box(w, 3, d, 0xc9a46a, w / 2, h - 1.5, d / 2); [1, w - 1].forEach(u => box(2, h - 3, d, body, u, (h - 3) / 2, d / 2));
+      [pw / 2, w - pw / 2].forEach(u => { box(pw, 33, d - 2, body, u, h - 20, (d - 2) / 2); [h - 11, h - 27].forEach(v => { box(pw - 2, 14, 1.5, doorCol, u, v, d); box(9, 1.6, 2, 0x475569, u, v, d + 1.5); }); });
+      const aw = num(m.k + '-ayna-en'), ab = num(m.k + '-ayna-boy'); if (aw && ab) { box(aw + 6, ab + 6, 2, 0x8a5a34, w / 2, h + 8 + ab / 2, 2); box(aw, ab, 1, 0xdbeafe, w / 2, h + 8 + ab / 2, 3.5, { metal: .8, rough: .05 }); }
+      return; }
     if (m.mirror) { box(w, h, 2, 0xbae6fd, w / 2, y + h / 2, 1, { metal: .85, rough: .08 }); return; }
     if (m.dw) { // bulaşık makinesi: kontrol paneli, kulp, baza
       box(w - 2, h - 10, d - 4, 0xd1d5db, w / 2, y + 10 + (h - 10) / 2, (d - 4) / 2, steel);
@@ -1026,10 +1076,26 @@ function render3D() {
     if (m.k === 'k-alt') { const L = kahveLambri(); if (L) { box(w, L.boy, 1.2, hex(L.color), w / 2, h + L.boy / 2, .6, { edge: false }); for (let c = 3; c < w; c += 6) box(2.5, L.boy, .8, hex(L.color), c, h + L.boy / 2, 1.6); } }
     if (m.glass && (room === 'kahve' || grp)) for (let i = 0; i <= m.ra; i++) box(w - 6, 1, 1.5, 0xfacc15, w / 2, y + h * (i + 1) / (m.ra + 1) - 3, d - 4, { glow: 0xeab308, edge: false });
     if (m.ank) box(w - 4, m.firin || 57.6, 2.5, 0x111827, w / 2, y + (m.altb || 17.3) + (m.firin || 57.6) / 2, d + 2.5, { metal: .6 });
+
+const tez = hex(TCOL[$('cfg-tez')?.value] || '#d6d3d1');
+  const lift = m => room === 'banyo' && !m.wm ? 15 : 0;
+  // Üst dolaplar: cephe çizimindeki gibi buzdolabı ve aspiratör alanını atla
+  const upper = (lo, up, start, side) => {
+    const iv = []; let x = 0;
+    lo.forEach(m => { if (room !== 'kahve' && (m.fridge || m.boy > 140 || m.ank)) { const w = m.uc ? Math.max(m.en, m.uc.en) : m.en, s = x + m.en / 2 - w / 2; iv.push([s, s + w]); } if (m.ank && m.uc) mod({ en: m.uc.en, boy: m.uc.boy, der: 33, kp: m.uc.kp, ra: 0 }, start + x + m.en / 2 - m.uc.en / 2, upBase + Math.max(0, ...up.map(u => u.boy)) - m.uc.boy, side, true); x += m.en; });
+    x = room === 'banyo' && lo[0] ? Math.max(0, lo[0].en / 2 - len(up) / 2) : 0;
+    up.forEach(m => { let moved = true; while (moved) { moved = false; for (const [a, b] of iv) if (x < b - .01 && x + m.en > a + .01) { x = b; moved = true; } } mod(m, start + x, upBase, side, true); x += m.en; });
   };
   const lower = (lo, start, side) => { let a = start; lo.forEach(m => { mod(m, a, lift(m), side, false); if (room === 'mutfak' && !m.notez) { const d = Math.max(...lo.filter(u => !u.notez).map(u => u.der || 60)) + 5; r3dBox(m.en, 3, d, tez, 0, m.boy + 1.5, d / 2); } a += m.en; }); };
   lower(lA, 0, false); upper(lA, uA, 0, false);
   if (isL) { lower(lB, maxD, true); upper(lB, uB, maxD, true); }
+  if (room === 'yatak' && c3.gard) {
+    const std = !(num('g-ana-en') > 0), keys = ['g-ana-en', 'g-ana-boy', 'g-ana-der'], old = keys.map(k => $(k).value);
+    if (std) [250, 240, 70].forEach((v, i) => $(keys[i]).value = v);
+    const G = layout('gardirop');
+    if (G.lA.length) { gLen = len(G.lA); grp = item3D('yatak:Gardırop', { x: -R3D.W / 2, z: -R3D.D / 2 + gLen / 2 + 5, r: Math.PI / 2 }, gLen, Math.max(...G.lA.map(m => m.der || 70))); let a = 0; G.lA.forEach(m => { mod(m, a, 0, false, false); a += m.en; }); grp = null; }
+    if (std) keys.forEach((k, i) => $(k).value = old[i]);
+  }
   if (c3.kahve && room === 'mutfak') {
     const k = layout('kahve');
     if (k.lA.length) {
@@ -1088,6 +1154,7 @@ const ROOMS = {
   gardirop: ['Gardırop', [M('g-ana', 'Ana Gövde', 0, 70, { aski: 1, ward: 1 })]],
   kahve: ['Kahve Köşesi', [M('k-alt', 'Alt Dolap', 0, 50), M('k-ust', 'Üst Dolap', 0, 33, { glass: 1 }), M('k-yan', 'Yan Dolap', 0, 45, { glass: 1 })]],
   vestiyer: ['Vestiyer', [M('v-ana', 'Ana Gövde', 0, 45, { aski: 1, vest: 1 })]],
+  yatak: ['Yatak Odası', [M('y-makyaj', 'Makyaj Masası Dolabı', 75, 45, { mk: 1 })]],
   tv: ['TV Ünitesi', [M('tv-ana', 'Ana Gövde', 0, 35, { lam: 1 })]]
 };
 
@@ -1438,6 +1505,8 @@ function autoFillKitchen() {
 function card(m, r) {
   const k = m.k;
   const isWard = !!(m.ward || r === 'gardirop');
+  if (m.mk) return `<div id="card-${k}" class="p-3 rounded-xl bg-rose-50/60 border border-rose-200 space-y-2"><div class="flex justify-between"><b class="text-sm">${m.n}</b><span id="${k}-m2" class="text-xs font-extrabold text-indigo-700">0.00 m²</span></div><div class="grid grid-cols-3 gap-2">${inp(k + '-en', 'En (cm)')}${inp(k + '-boy', 'Boy (cm)', m.b)}${inp(k + '-der', 'Derinlik (cm)', m.d)}${inp(k + '-ayna-en', 'Ayna eni (0=yok)')}${inp(k + '-ayna-boy', 'Ayna boyu')}</div><p class="text-[11px] text-slate-500">İki yanda ikişer çekmeceli.</p></div>
+    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-2"><b class="text-sm">Yatak arkası lambri panel</b><div class="grid grid-cols-3 gap-2">${inp('y-lam-en', 'En (cm)')}${inp('y-lam-boy', 'Boy (cm)')}${sel('y-lam-renk', 'Renk', Object.keys(Kapak.RENK).slice(1))}</div></div>`;
   if (m.wm) return `<div id="card-${k}" class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2"><div class="flex justify-between"><b class="text-sm">${m.n}</b><span id="${k}-m2" class="text-xs font-extrabold text-indigo-700">0.00 m²</span></div><div class="grid grid-cols-3 gap-2">${inp(k + '-en', 'En (cm, öneri 65)')}${inp(k + '-boy', 'Boy (cm)', m.b)}${inp(k + '-der', 'Derinlik (cm)', m.d)}</div></div>`;
   const isVest = !!(m.vest || r === 'vestiyer');
   const isKitchenAlt = r === 'mutfak' && (m.alt || m.sink || m.dw || m.ank || m.fridge);
@@ -1537,7 +1606,7 @@ function warnAndTitles() {
 }
 function upTop() { const b = ['m-ust-sol', 'm-ust-orta', 'm-ust-sag'].filter(k => num(k + '-en') > 0).map(k => num(k + '-boy')); return b.length ? ustKot() + Math.max(...b) : 240; }
 function modBoy(m) { const b = num(m.k + '-boy'); if (b > 0) return b; if (m.ank) return 85; if (m.fridge) return Math.max(0, upTop() - (num(m.k + '-nis') || 185)); return 0; }
-function modKp(m, en) { if (m.ank || m.dw || m.mirror || m.wm) return 0; if ($(m.k + '-acik')?.checked) return 0; const k = Math.round(num(m.k + '-kapak')); if (!(k > 0) && m.ward && $('tip-gardirop')?.value === 'Sürgülü') return wardCfg(m.k).n; if (!(k > 0) && (m.alt || m.sink || m.k.startsWith('m-ust'))) return 2; return k > 0 ? k : Math.max(1, Math.ceil(en / 60)); }
+function modKp(m, en) { if (m.ank || m.dw || m.mirror || m.wm || m.mk) return 0; if ($(m.k + '-acik')?.checked) return 0; const k = Math.round(num(m.k + '-kapak')); if (!(k > 0) && m.ward && $('tip-gardirop')?.value === 'Sürgülü') return wardCfg(m.k).n; if (!(k > 0) && (m.alt || m.sink || m.k.startsWith('m-ust'))) return 2; return k > 0 ? k : Math.max(1, Math.ceil(en / 60)); }
 function ucMod(m) { if (activeMods('mutfak').some(mm => mm.k.startsWith('m-ust') && $(mm.k + '-yer')?.value === 'Aspiratör üstü' && num(mm.k + '-en') > 0)) return null; if (!m.ank || !$(m.k + '-uc')?.checked || !$(m.k + '-ocak')?.checked || ($(m.k + '-asp')?.value || 'Düz (60 cm)') === 'Yok' || !(num(m.k + '-en') > 0) || !(num(m.k + '-uc-en') > 0)) return null; return { k: m.k + '-uc', n: 'Aspiratör Üstü Dolap', b: 0, d: 33, up: 1 }; }
 
 function calcMod(room, label, m, tip) {
@@ -1564,6 +1633,17 @@ function calcMod(room, label, m, tip) {
     const m2 = parts.reduce((s, p) => s + p.en * p.boy * p.adet / 10000, 0); const b = $(k + '-m2'); if (b) b.textContent = m2.toFixed(2) + ' m²'; return { parts, m2, doors: 0, hinged: 0 };
   }
 
+  if (m.mk) {
+    add('Yatak Arkası Lambri', 'Lambri', 'lambri', num('y-lam-en'), num('y-lam-boy'), 1, 0);
+    if (en > 0 && boy > 0 && der > 0) {
+      const pw = en / 4;
+      add('Makyaj Dolabı Dış Yan', 'MDFLAM', 'body', der, boy, 2, boy); add('Makyaj Dolabı İç Yan', 'MDFLAM', 'body', der, 35, 2, 35);
+      add('Makyaj Masası Tablası', 'MDFLAM', 'body', en, der, 1, 2 * (en + der)); add('Çekmece Altı Tabla', 'MDFLAM', 'body', pw, der, 2, pw);
+      parts.push(...calcDrawerV(4, pw, 15, der, label, 'Makyaj Çekmecesi'));
+      add('Ayna', 'Ayna', 'mirror', g('-ayna-en'), g('-ayna-boy'), 1, 0);
+    }
+    const m2 = parts.reduce((a, p) => a + p.en * p.boy * p.adet / 10000, 0); const b = $(k + '-m2'); if (b) b.textContent = m2.toFixed(2) + ' m²'; return { parts, m2, doors: 4, hinged: 0 };
+  }
   if (m.wm) {
     if (en > 0 && boy > 0 && der > 0) { add('Kabin Yan Dikme', 'MDFLAM', 'body', der, boy, 2, boy); add('Kabin Üst Tabla', 'MDFLAM', 'body', en - 2 * t, der, 1, en - 2 * t); }
     const m2 = parts.reduce((a, p) => a + p.en * p.boy * p.adet / 10000, 0); const b = $(k + '-m2'); if (b) b.textContent = m2.toFixed(2) + ' m²'; return { parts, m2, doors: 0, hinged: 0 };
