@@ -96,6 +96,11 @@ function goTab(t) {
   if (t === 'proj') renderProj();
   if (t === 'set') buildSet();
   if (t === 'acc') renderAcc();
+    const is3d = t === '3d';
+  $('main')?.classList.toggle('lg:col-span-3', is3d);
+  $('main')?.classList.toggle('lg:col-span-2', !is3d);
+  $('side')?.classList.toggle('lg:hidden', is3d);
+  if (is3d) setTimeout(() => { if (R3D.inited) size3D(); }, 50);
 }
 
 /* ---------- Ana Sayfa (Dashboard & Tanıtım Hero) ---------- */
