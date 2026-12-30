@@ -17,7 +17,7 @@ function build3DTab() {
     </details>`;
 
   el.innerHTML = `
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2">
     <div>
       <h2 class="font-bold text-lg text-slate-900">3D Oda Görünümü</h2>
       <p class="text-[11px] text-slate-500">Fare/parmakla döndürün, yakınlaşın. Parçayı tutup sürükleyince duvara yapışır.</p>
@@ -31,10 +31,19 @@ function build3DTab() {
     </div>
   </div>
 
-  <!-- Sol Kontrol Paneli + Sağ Geniş 3D Sahne -->
+  <!-- Solda Büyük 3D Sahne + Sağda Üstte Menü (Altta mevcut #side Özet durur) -->
   <div class="flex flex-col lg:flex-row gap-3 items-stretch">
-    <!-- Sol Kenar: Gruplanmış Ayarlar -->
-    <aside class="w-full lg:w-72 shrink-0 space-y-2 lg:max-h-[640px] lg:overflow-y-auto pr-0.5">
+    <!-- Sol: Geniş ve Yüksek 3D Sahne -->
+    <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+      <div id="r3d-wrap" class="w-full rounded-2xl overflow-hidden border shadow-inner bg-slate-900" style="min-height:600px;height:74vh;max-height:840px;"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div id="r3d-info" class="text-[11px] text-slate-500"></div>
+        <div id="r3d-clear" class="text-xs font-bold text-indigo-700"></div>
+      </div>
+    </div>
+
+    <!-- Sağ: Üstte Gruplanmış Ayarlar Menüsü -->
+    <aside class="w-full lg:w-72 shrink-0 space-y-2 lg:max-h-[74vh] lg:overflow-y-auto pr-0.5">
       ${grp('Oda & Görünüm', `
         <div class="flex flex-wrap gap-3 pb-1 border-b">
           ${chk('r3d-walls', 'Duvar/Zemin')}
@@ -154,15 +163,6 @@ function build3DTab() {
         </div>
       `, false, 'data-r3d="banyo"')}
     </aside>
-
-    <!-- Sağ Alan: Öne Çıkarılmış Geniş 3D Sahne -->
-    <div class="flex-1 min-w-0 flex flex-col gap-2">
-      <div id="r3d-wrap" class="w-full rounded-2xl overflow-hidden border shadow-inner bg-slate-900 flex-1" style="min-height:540px;height:66vh;max-height:760px;"></div>
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div id="r3d-info" class="text-[11px] text-slate-500"></div>
-        <div id="r3d-clear" class="text-xs font-bold text-indigo-700"></div>
-      </div>
-    </div>
   </div>`;
 }
 function size3D() {
