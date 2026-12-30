@@ -2,52 +2,175 @@
 let R3D = { inited: false };
 function build3DTab() {
   const el = $('t-3d'); if (!el || el.dataset.built) return; el.dataset.built = '1';
-  const chk = (id, l) => `<label class="flex items-center gap-1 px-2 py-1.5 rounded-lg border bg-slate-50"><input id="${id}" type="checkbox" checked onchange="render3D()"> ${l}</label>`;
-  el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><div><h2 class="font-bold text-lg">3D Oda Görünümü</h2><p class="text-[11px] text-slate-500">Parmakla/fareyle döndürün, yakınlaşın. Kapakları kapatınca iç yapı görünür.</p></div>
-    <div class="flex flex-wrap gap-2 text-xs font-bold"><select id="r3d-room" onchange="render3D();reset3DCam()" class="border rounded-lg px-2 py-1.5">${Object.entries(ROOMS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select>${chk('r3d-walls', 'Duvar/Zemin')}${chk('r3d-doors', 'Kapaklar')}<button onclick="reset3DCam()" class="px-2.5 py-1.5 rounded-lg bg-slate-200">Kamera Sıfırla</button><button onclick="snap3D()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white">PNG İndir</button></div></div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-      <label>Oda eni <input id="r3d-w" type="number" min="150" max="1500" onchange="set3D('w',+this.value)" class="w-20 border rounded px-1 py-1"></label>
-      <label>Oda derinliği <input id="r3d-d" type="number" min="150" max="1500" onchange="set3D('d',+this.value)" class="w-20 border rounded px-1 py-1"></label>
-      <label>Parke <select id="r3d-floor" onchange="set3D('floor',this.value)" class="border rounded px-1 py-1">${Object.keys(PARKE).map(k => `<option>${k}</option>`).join('')}</select></label>
-      ${[['kapi', 'Kapı'], ['petek', 'Petek'], ['kahve', 'Mutfakta kahve köşesi']].map(([k, l]) => `<label ${k === 'kahve' ? 'data-r3d="mutfak" ' : ''}class="flex items-center gap-1"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)"> ${l}</label>`).join('')}
-      <button onclick="turn3D()" class="px-2 py-1.5 rounded-lg bg-indigo-600 text-white">Seçileni 90° döndür</button>
-      <button onclick="set3D('pos',{})" class="px-2 py-1.5 rounded-lg bg-slate-200">Yerleşimi sıfırla</button>
+  const chk = (id, l, fn = 'render3D()') =>
+    `<label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer"><input id="${id}" type="checkbox" checked onchange="${fn}" class="accent-indigo-600"> ${l}</label>`;
+  const chkCfg = (k, l, attr = '') =>
+    `<label ${attr} class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)" class="accent-indigo-600"> ${l}</label>`;
+  const numCfg = (k, l, min = 0, max = 1500) =>
+    `<label class="block text-[11px] font-semibold text-slate-600">${l}<input id="r3d-${k}" type="number" min="${min}" max="${max}" onchange="set3D('${k}',+this.value)" class="mt-0.5 w-full border rounded-lg px-2 py-1 text-xs bg-white font-bold"></label>`;
+  const grp = (title, body, open = false, extraAttr = '') =>
+    `<details ${open ? 'open' : ''} ${extraAttr} class="group rounded-xl border bg-slate-50/80 overflow-hidden">
+      <summary class="cursor-pointer select-none px-3 py-2 text-xs font-extrabold text-slate-800 bg-slate-100/80 hover:bg-slate-200/70 flex items-center justify-between">
+        <span>${title}</span><span class="text-[10px] text-slate-400 transition group-open:rotate-180">▼</span>
+      </summary>
+      <div class="p-2.5 space-y-2 border-t bg-white">${body}</div>
+    </details>`;
+
+  el.innerHTML = `
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+    <div>
+      <h2 class="font-bold text-lg text-slate-900">3D Oda Görünümü</h2>
+      <p class="text-[11px] text-slate-500">Fare/parmakla döndürün, yakınlaşın. Parçayı tutup sürükleyince duvara yapışır.</p>
     </div>
-    <div data-r3d="mutfak" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2"><span>Yalnızca görsel (mutfak):</span>
-      <label class="flex items-center gap-1"><input id="r3d-masa" type="checkbox" onchange="set3D('masa',this.checked)"> Yemek masası</label>
-      ${[['mw', 'Masa eni'], ['md', 'Masa derinliği']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="50" max="300" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-      <label>Sandalye <select id="r3d-sandalye" onchange="set3D('sandalye',+this.value)" class="border rounded px-1 py-1">${[0, 2, 4, 6].map(n => `<option>${n}</option>`).join('')}</select></label>
-      <label class="flex items-center gap-1"><input id="r3d-hali" type="checkbox" onchange="set3D('hali',this.checked)"> Halı</label>
-      ${[['hw', 'Halı eni'], ['hd', 'Halı boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="50" max="500" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
+    <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+      <select id="r3d-room" onchange="render3D();reset3DCam()" class="border rounded-lg px-2.5 py-1.5 bg-white text-slate-800">
+        ${Object.entries(ROOMS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}
+      </select>
+      <button onclick="reset3DCam()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800">Kamera Sıfırla</button>
+      <button onclick="snap3D()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">PNG İndir</button>
     </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
-      <label class="flex items-center gap-1"><input id="r3d-balkon" type="checkbox" onchange="set3D('balkon',this.checked)"> Balkon / bahçe kapısı</label>
-      ${[['bkw', 'Balkon kapısı eni'], ['bkh', 'boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="60" max="400" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-      <label>duvarı <select id="r3d-bwall" onchange="set3D('bwall',this.value)" class="border rounded px-1 py-1">${['Arka', 'Sol', 'Sağ', 'Ön'].map(x => `<option>${x}</option>`).join('')}</select></label>
-      <label class="flex items-center gap-1"><input id="r3d-pencere" type="checkbox" onchange="set3D('pencere',this.checked)"> Pencere</label>
-      ${[['pw', 'Pencere eni'], ['ph', 'boyu'], ['py', 'yerden']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="0" max="500" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-      <label>Duvar <select id="r3d-pwall" onchange="set3D('pwall',this.value)" class="border rounded px-1 py-1">${['Arka', 'Sol', 'Sağ', 'Ön'].map(x => `<option>${x}</option>`).join('')}</select></label>
+  </div>
+
+  <!-- Sol Kontrol Paneli + Sağ Geniş 3D Sahne -->
+  <div class="flex flex-col lg:flex-row gap-3 items-stretch">
+    <!-- Sol Kenar: Gruplanmış Ayarlar -->
+    <aside class="w-full lg:w-72 shrink-0 space-y-2 lg:max-h-[640px] lg:overflow-y-auto pr-0.5">
+      ${grp('Oda & Görünüm', `
+        <div class="flex flex-wrap gap-3 pb-1 border-b">
+          ${chk('r3d-walls', 'Duvar/Zemin')}
+          ${chk('r3d-doors', 'Kapaklar')}
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          ${numCfg('w', 'Oda eni (cm)', 150, 1500)}
+          ${numCfg('d', 'Oda der. (cm)', 150, 1500)}
+        </div>
+        <label class="block text-[11px] font-semibold text-slate-600">Parke
+          <select id="r3d-floor" onchange="set3D('floor',this.value)" class="mt-0.5 w-full border rounded-lg px-2 py-1 text-xs bg-white font-bold">
+            ${Object.keys(PARKE).map(k => `<option>${k}</option>`).join('')}
+          </select>
+        </label>
+        <div class="flex flex-wrap gap-3 pt-1">
+          ${chkCfg('kapi', 'Kapı')}
+          ${chkCfg('petek', 'Petek')}
+          ${chkCfg('kahve', 'Kahve köşesi', 'data-r3d="mutfak"')}
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button onclick="turn3D()" class="px-2 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold">90° Döndür</button>
+          <button onclick="set3D('pos',{})" class="px-2 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-bold">Yerleşimi Sıfırla</button>
+        </div>
+      `, true)}
+
+      ${grp('Modül Detayı (Patlatma)', `
+        <select id="r3d-mod" onchange="render3D();if(R3D.ex)camEx()" class="w-full border rounded-lg px-2 py-1.5 text-xs bg-white font-semibold"></select>
+        <button id="r3d-exbtn" onclick="explode3D()" class="w-full px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Patlat</button>
+        <div id="r3d-parts" class="text-[11px] overflow-x-auto"></div>
+      `, false)}
+
+      ${grp('Kapı, Balkon & Pencere', `
+        <div class="space-y-2 pb-2 border-b">
+          <label data-r3d="mutfak" class="block text-[11px] font-semibold text-slate-600">Mutfak kapı tipi
+            <select id="r3d-kapiTip" onchange="set3D('kapiTip',this.value)" class="mt-0.5 w-full border rounded-lg px-2 py-1 text-xs bg-white font-bold">
+              <option>Standart</option><option>Sürgülü</option>
+            </select>
+          </label>
+          <div class="grid grid-cols-2 gap-2">
+            ${numCfg('kw', 'Kapı eni', 50, 300)}
+            ${numCfg('kh', 'Kapı boyu', 150, 270)}
+          </div>
+        </div>
+        <div class="space-y-1.5 pb-2 border-b">
+          ${chkCfg('balkon', 'Balkon / bahçe kapısı')}
+          <div class="grid grid-cols-3 gap-1.5">
+            ${numCfg('bkw', 'En', 60, 400)}
+            ${numCfg('bkh', 'Boy', 150, 270)}
+            <label class="block text-[11px] font-semibold text-slate-600">Duvar
+              <select id="r3d-bwall" onchange="set3D('bwall',this.value)" class="mt-0.5 w-full border rounded-lg px-1 py-1 text-xs bg-white font-bold">
+                ${['Arka', 'Sol', 'Sağ', 'Ön'].map(x => `<option>${x}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          ${chkCfg('pencere', 'Pencere')}
+          <div class="grid grid-cols-2 gap-1.5">
+            ${numCfg('pw', 'En', 30, 500)}
+            ${numCfg('ph', 'Boy', 30, 250)}
+            ${numCfg('py', 'Yerden', 0, 500)}
+            <label class="block text-[11px] font-semibold text-slate-600">Duvar
+              <select id="r3d-pwall" onchange="set3D('pwall',this.value)" class="mt-0.5 w-full border rounded-lg px-1 py-1 text-xs bg-white font-bold">
+                ${['Arka', 'Sol', 'Sağ', 'Ön'].map(x => `<option>${x}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+        </div>
+      `, false)}
+
+      ${grp('Mutfak: Masa & Halı (Görsel)', `
+        <div class="space-y-2 pb-2 border-b">
+          ${chkCfg('masa', 'Yemek masası')}
+          <div class="grid grid-cols-3 gap-1.5">
+            ${numCfg('mw', 'En', 50, 300)}
+            ${numCfg('md', 'Der.', 50, 300)}
+            <label class="block text-[11px] font-semibold text-slate-600">Sandalye
+              <select id="r3d-sandalye" onchange="set3D('sandalye',+this.value)" class="mt-0.5 w-full border rounded-lg px-1 py-1 text-xs bg-white font-bold">
+                ${[0, 2, 4, 6].map(n => `<option>${n}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          ${chkCfg('hali', 'Halı')}
+          <div class="grid grid-cols-2 gap-1.5">
+            ${numCfg('hw', 'En', 50, 500)}
+            ${numCfg('hd', 'Boy', 50, 500)}
+          </div>
+        </div>
+      `, false, 'data-r3d="mutfak"')}
+
+      ${grp('Yatak Odası Eşyaları', `
+        <div class="flex flex-wrap gap-3">
+          ${chkCfg('gard', 'Gardırop')}
+          ${chkCfg('yatak', 'Yatak')}
+          ${chkCfg('komodin', 'Komodin')}
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          ${numCfg('yw', 'Yatak eni', 80, 250)}
+          ${numCfg('yl', 'Yatak boyu', 150, 250)}
+        </div>
+      `, false, 'data-r3d="yatak"')}
+
+      ${grp('Makyaj Masası (cm)', `
+        <div class="grid grid-cols-2 gap-1.5">
+          ${[['en', 'En'], ['boy', 'Boy'], ['der', 'Derinlik'], ['ayna-en', 'Ayna eni'], ['ayna-boy', 'Ayna boyu']].map(([k, l]) =>
+            `<label class="block text-[11px] font-semibold text-slate-600">${l}<input id="r3d-mk-${k}" type="number" min="0" max="300" onchange="$('y-makyaj-${k}').value=this.value;recalc()" class="mt-0.5 w-full border rounded-lg px-2 py-1 text-xs bg-white font-bold"></label>`
+          ).join('')}
+        </div>
+      `, false, 'data-r3d="yatak"')}
+
+      ${grp('Banyo Ekipmanları', `
+        <div class="flex flex-wrap gap-3">
+          ${chkCfg('dus', 'Duşakabin')}
+          ${chkCfg('klozet', 'Klozet')}
+        </div>
+      `, false, 'data-r3d="banyo"')}
+    </aside>
+
+    <!-- Sağ Alan: Öne Çıkarılmış Geniş 3D Sahne -->
+    <div class="flex-1 min-w-0 flex flex-col gap-2">
+      <div id="r3d-wrap" class="w-full rounded-2xl overflow-hidden border shadow-inner bg-slate-900 flex-1" style="min-height:540px;height:66vh;max-height:760px;"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div id="r3d-info" class="text-[11px] text-slate-500"></div>
+        <div id="r3d-clear" class="text-xs font-bold text-indigo-700"></div>
+      </div>
     </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
-      <label data-r3d="mutfak">Mutfak kapı tipi <select id="r3d-kapiTip" onchange="set3D('kapiTip',this.value)" class="border rounded px-1 py-1"><option>Standart</option><option>Sürgülü</option></select></label>
-      ${[['kw', 'Kapı eni'], ['kh', 'Kapı boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="50" max="300" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-    </div>
-    <div data-r3d="yatak" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
-      ${[['gard', 'Gardırop'], ['yatak', 'Yatak (baza + başlık)'], ['komodin', 'Komodin']].map(([k, l]) => `<label class="flex items-center gap-1"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)"> ${l}</label>`).join('')}
-      ${[['yw', 'Yatak eni'], ['yl', 'Yatak boyu']].map(([k, l]) => `<label>${l} <input id="r3d-${k}" type="number" min="80" max="250" onchange="set3D('${k}',+this.value)" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-    </div>
-    <div data-r3d="yatak" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-rose-50 border p-2"><span>Makyaj masası (cm):</span>
-      ${[['en', 'En'], ['boy', 'Boy'], ['der', 'Derinlik'], ['ayna-en', 'Ayna eni'], ['ayna-boy', 'Ayna boyu']].map(([k, l]) => `<label>${l} <input id="r3d-mk-${k}" type="number" min="0" max="300" onchange="$('y-makyaj-${k}').value=this.value;recalc()" class="w-16 border rounded px-1 py-1"></label>`).join('')}
-    </div>
-    <div data-r3d="banyo" class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-slate-50 border p-2">
-      ${[['dus', 'Duşakabin'], ['klozet', 'Klozet']].map(([k, l]) => `<label class="flex items-center gap-1"><input id="r3d-${k}" type="checkbox" onchange="set3D('${k}',this.checked)"> ${l}</label>`).join('')}
-    </div>
-    <div class="flex flex-wrap items-center gap-2 text-xs font-bold rounded-lg bg-indigo-50 border border-indigo-200 p-2"><span>Modül detayı:</span><select id="r3d-mod" onchange="render3D();if(R3D.ex)camEx()" class="border rounded px-1 py-1"></select><button id="r3d-exbtn" onclick="explode3D()" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Patlat</button></div>
-    <div id="r3d-parts" class="text-xs"></div>
-    <div id="r3d-clear" class="text-xs font-bold text-indigo-700"></div>
-    <div id="r3d-wrap" class="w-full rounded-2xl overflow-hidden border bg-slate-900" style="height:460px"></div><div id="r3d-info" class="text-[11px] text-slate-500"></div>`;
+  </div>`;
 }
-function size3D() { const w = $('r3d-wrap').clientWidth || 720, h = $('r3d-wrap').clientHeight || 460; R3D.renderer.setSize(w, h); R3D.camera.aspect = w / h; R3D.camera.updateProjectionMatrix(); }
+function size3D() {
+  const w = $('r3d-wrap').clientWidth || 720, h = $('r3d-wrap').clientHeight || 540;
+  R3D.renderer.setSize(w, h);
+  R3D.camera.aspect = w / h;
+  R3D.camera.updateProjectionMatrix();
+}
 function init3DEngine() {
   if (typeof THREE === 'undefined' || !THREE.OrbitControls) return false;
   if (R3D.inited) { size3D(); return true; }
