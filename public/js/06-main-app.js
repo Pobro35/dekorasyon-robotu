@@ -83,7 +83,17 @@ function buildTabs() {
   document.querySelectorAll('.tab').forEach(e => e.classList.toggle('hidden', e.id !== 't-' + S.tab));
 }
 
+function kusakSor() {
+  const el = $('cfg-kusak'); if (!el || el.value !== 'Sorulsun') return;
+  const L = layout('mutfak'); if (!(L.lA.length + L.lB.length + L.uA.length + L.uB.length)) return;
+  const sec = v => () => { el.value = v; recalc(); };
+  askChoice('Kuşaklar eklensin mi?', 'Alt baza kuşağı (10 cm) ve üst dolap alt kuşağı (5 cm) kesim listesine ve fiyata eklensin mi?', [
+    { label: 'Ekle', cls: 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold', onClick: sec('Eklensin') },
+    { label: 'Ekleme', cls: 'px-3 py-1.5 rounded-lg bg-slate-700 text-white text-xs font-bold', onClick: sec('Eklenmesin') }
+  ]);
+}
 function goTab(t) {
+  if (['cut', 'doc', 'et'].includes(t)) setTimeout(kusakSor, 0);
   const ic = ICINDE[t] ? t : null; if (ic) { t = ICINDE[ic]; setTimeout(() => $('t-' + ic).scrollIntoView({ block: 'start' }), 0); }
   S.tab = t;
   const dm = $('room-dropdown'); if (dm) dm.classList.add('hidden');
@@ -474,7 +484,7 @@ function init() {
   buildRooms();
   buildAutoKitchen();
   $('t-cut').innerHTML = `<div class="flex flex-wrap justify-between gap-2 border-b pb-2"><h2 class="font-bold text-lg">Kesim Listesi & Plaka Yerleşimi</h2><div class="flex gap-2 text-xs font-bold no-print"><button onclick="dl('kesim-listesi.csv',partsCsv())" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">Parça CSV</button><button onclick="dl('plaka-yerlesim.csv',Nesting.toCsv(S.calc.res))" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white">Yerleşim CSV</button></div></div>
-  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${sel('cfg-kapak', 'Kapak türü', ['MDFLAM', 'Lake', 'Akrilik', 'Membran', 'High Gloss'])}${sel('cfg-panel', 'Panel (cm)', ['1.8', '1.6', '2.5'])}${inp('cfg-derz', 'Derz payı (cm)', 0.3)}${sel('cfg-arka', 'Arkalık', ['3mm', '8mm'])}${sel('cfg-arkatip', 'Arkalık tipi', ['cakma', 'kanal'])}${sel('cfg-sheet', 'Plaka (cm)', ['366x183', '280x210'])}${inp('cfg-kerf', 'Testere payı (mm)', 3)}${sel('cfg-tez', 'Tezgah türü', ['Çimstone', 'Granit', 'Mermerit', 'Lambri/Tezgah'])}</div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${sel('cfg-kapak', 'Kapak türü', ['MDFLAM', 'Lake', 'Akrilik', 'Membran', 'High Gloss'])}${sel('cfg-panel', 'Panel (cm)', ['1.8', '1.6', '2.5'])}${inp('cfg-derz', 'Derz payı (cm)', 0.3)}${sel('cfg-arka', 'Arkalık', ['3mm', '8mm'])}${sel('cfg-arkatip', 'Arkalık tipi', ['cakma', 'kanal'])}${sel('cfg-sheet', 'Plaka (cm)', ['366x183', '280x210'])}${inp('cfg-kerf', 'Testere payı (mm)', 3)}${sel('cfg-kusak', 'Baza / üst dolap alt kuşağı', ['Sorulsun', 'Eklensin', 'Eklenmesin'])}${sel('cfg-tez', 'Tezgah türü', ['Çimstone', 'Granit', 'Mermerit', 'Lambri/Tezgah'])}</div>
   <div id="plates" class="bg-slate-900 text-white rounded-xl p-3"></div><div id="cut-table" class="overflow-x-auto border rounded-xl"></div>`;
   $('t-face').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 border-b pb-2"><h2 class="font-bold text-lg">Cephe Çizimi</h2><div class="flex flex-wrap items-center gap-2 text-xs font-bold no-print"><select id="f-room" class="border rounded-lg px-2 py-1.5">${Object.entries(ROOMS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('')}</select><select id="f-model" class="border rounded-lg px-2 py-1.5">${Kapak.MODELS.map(x => `<option>${x}</option>`).join('')}</select><select id="f-renk" class="border rounded-lg px-2 py-1.5">${Object.keys(Kapak.RENK).map(x => `<option>${x}</option>`).join('')}</select><select id="f-kulp" class="border rounded-lg px-2 py-1.5">${Kapak.KULP.map(x => `<option>${x}</option>`).join('')}</select><select id="f-view" class="border rounded-lg px-2 py-1.5"><option value="front">Cephe</option><option value="detail">İç Detay</option></select><label class="flex items-center gap-1"><input id="f-int" type="checkbox"> Raflar saydam</label><button onclick="faceDl(1)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white">PNG</button><button onclick="faceDl(0)" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white">SVG</button></div></div><div class="text-[11px] font-bold text-slate-600">Kapak modelleri (dokunarak seçin — yalnızca <b>Düz</b> modelde kapak PVC bandı hesaplanır)</div><div id="face-gal"></div><div id="face-svg"></div>`;
   $('t-doc').innerHTML = `<div class="no-print grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border">${txt('d-name', 'Müşteri adı')}${txt('d-tel', 'Telefon')}${txt('d-adr', 'Adres', '', 'sm:col-span-2')}${txt('d-no', 'Belge no', 'SZL-' + new Date().getFullYear() + '-001')}${txt('d-firma', 'Firma adı', 'KIRLANGIÇ')}<button onclick="window.print()" class="self-end px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">PDF / Yazdır</button></div><div id="doc-prev" class="bg-white p-5 border rounded-xl text-xs leading-relaxed space-y-3"></div>`;
@@ -504,7 +514,7 @@ function dimensionIssues(r, m) {
   };
   check(en, 'En');
   if (!(m.ank || m.fridge) && !boy.entered) out.push(`${label} • ${name}: Boy ölçüsü girilmedi`);
-  else if (boy.entered) check(boy, 'Boy');
+  else if (boy.entered && !((m.ank || m.fridge) && boy.value === 0)) check(boy, 'Boy');
   if (!m.mirror && !(m.dw && !['İkisi','Sol','Sağ'].includes($(k + '-dik')?.value || 'Yok'))) {
     if (!der.entered) out.push(`${label} • ${name}: Derinlik ölçüsü girilmedi`);
     else check(der, 'Derinlik');
@@ -525,7 +535,8 @@ function warnAndTitles() {
   Object.entries(S.nm || {}).forEach(([k, n]) => { const b = $(k + '-ttl'); if (b) b.textContent = n; const ti = $(k + '-title'); if (ti && /^(Ek )?(Alt|Üst)( Modül)?( \d+)?$/i.test(ti.value.trim()) && ti.value !== n) ti.value = n; });
 }
 function upTop() { const b = activeMods('mutfak').filter(m => m.k.startsWith('m-ust') && num(m.k + '-en') > 0).map(m => num(m.k + '-boy')); return b.length ? ustKot() + Math.max(...b) : 240; }
-function modBoy(m) { const b = num(m.k + '-boy'); if (b > 0) return b; if (m.ank) return 85; if (m.fridge) return Math.max(0, upTop() - (num(m.k + '-nis') || 185)); return 0; }
+function modBoy(m) { const b = num(m.k + '-boy'); if (b > 0) return b; if (m.ank) return 85; if (m.fridge) return Math.max(0, upTop() - nisDis(m.k)); return 0; }
+function nisDis(k) { return (num(k + '-nis') || 185) + 10 + 2 * Math.max(.3, num(k + '-nis-panel') || 1.8); } // niş dış yüksekliği
 function modKp(m, en) { if (m.ank || m.dw || m.mirror || m.wm || m.mk) return 0; if ($(m.k + '-acik')?.checked) return 0; const k = Math.round(num(m.k + '-kapak')); if (!(k > 0) && m.ward && $('tip-gardirop')?.value === 'Sürgülü') return wardCfg(m.k).n; if (!(k > 0) && (m.alt || m.sink || m.k.startsWith('m-ust'))) return 2; return k > 0 ? k : Math.max(1, Math.ceil(en / 60)); }
 function ucMod(m) { if (activeMods('mutfak').some(mm => mm.k.startsWith('m-ust') && $(mm.k + '-yer')?.value === 'Aspiratör üstü' && num(mm.k + '-en') > 0)) return null; if (!m.ank || !$(m.k + '-uc')?.checked || !$(m.k + '-ocak')?.checked || ($(m.k + '-asp')?.value || 'Düz (60 cm)') === 'Yok' || !(num(m.k + '-en') > 0) || !(num(m.k + '-uc-en') > 0)) return null; return { k: m.k + '-uc', n: 'Aspiratör Üstü Dolap', b: 0, d: 33, up: 1 }; }
 
@@ -641,6 +652,7 @@ function calcMod(room, label, m, tip) {
       const ustAltEn = Math.max(1, en - (solVar ? panelKal : 0) - (sagVar ? panelKal : 0));
       add('Buzdolabı Nişi Üst Panel', 'MDFLAM', 'body', ustAltEn, panelDer, 1, ustAltEn);
       add('Buzdolabı Nişi Alt Panel', 'MDFLAM', 'body', ustAltEn, panelDer, 1, ustAltEn);
+      add('Buzdolabı Üstü Dolap Yan Dikme', 'MDFLAM', 'body', der, boy, 2, boy);
     }
     else add('Yan Dikme', 'MDFLAM', 'body', der, Math.max(1, boy - baza), 2, Math.max(1, boy - baza));
 
@@ -730,9 +742,10 @@ function recalc() {
   }
   const mLay = layout('mutfak'), altEn = mLay.lA.concat(mLay.lB).filter(x => !x.notez && !x.dw).reduce((s, x) => s + x.en, 0), ustEn = mLay.uA.concat(mLay.uB).reduce((s, x) => s + x.en, 0);
   const addKusak = (part, e, b) => { if (e > 0) { const nP = Math.max(1, Math.ceil(e / (Math.max(C.sheet[0], C.sheet[1]) - 2))); parts.push({ sec: 'Mutfak', mod: 'Boydan Boya Kuşak', part: part + (nP > 1 ? ` (${nP} parça)` : ''), mat: C.kapak, cat: 'door', en: +(e / nP).toFixed(1), boy: b, adet: nP, pvcM: +(C.model === 'Düz' ? e / 100 : 0).toFixed(2) }); rm.mutfak += e * b / 10000; } };
-  if (altEn > 0) addKusak('Alt Baza Kuşağı (10 cm)', altEn, 10);
+  const kusakVar = $('cfg-kusak')?.value === 'Eklensin';
+  if (kusakVar && altEn > 0) addKusak('Alt Baza Kuşağı (10 cm)', altEn, 10);
   // Dekoratif alt kuşak, tek boydan boya şerit değil; her üst modülün alt tablasına içeriden bağlanan ayrı parçadır.
-  mLay.uA.concat(mLay.uB).filter(x => x.en > 0).forEach((u, i) => {
+  mLay.uA.concat(mLay.uB).filter(x => kusakVar && x.en > 0).forEach((u, i) => {
     const w = Math.max(1, u.en);
     parts.push({ sec: 'Mutfak', mod: u.name || 'Üst Dolap', part: `Üst Dolap Alt Dekor Kuşağı ${i + 1} (5 cm • dış genişlikle sıfır • içten gizli montaj)`, mat: C.kapak, cat: 'door', en: +w.toFixed(1), boy: 5, adet: 1, pvcM: +(C.model === 'Düz' ? (w + 5) / 100 : 0).toFixed(2) });
     rm.mutfak += w * 5 / 10000;
