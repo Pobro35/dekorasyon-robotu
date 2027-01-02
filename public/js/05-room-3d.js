@@ -268,8 +268,8 @@ function render3D() {
       const hasLeft = sideChoice === 'İkisi' || sideChoice === 'Sol';
       const hasRight = sideChoice === 'İkisi' || sideChoice === 'Sağ';
       const innerW = w - (hasLeft ? pt : 0) - (hasRight ? pt : 0);
-      if (hasLeft) box(pt, nicheH, pd, body, pt / 2, nicheH / 2, pd / 2);
-      if (hasRight) box(pt, nicheH, pd, body, w - pt / 2, nicheH / 2, pd / 2);
+      if (hasLeft) box(pt, nicheH, pd, doorCol, pt / 2, nicheH / 2, pd / 2);
+      if (hasRight) box(pt, nicheH, pd, doorCol, w - pt / 2, nicheH / 2, pd / 2);
       box(innerW, pt, pd, body, (hasLeft ? pt : 0) + innerW / 2, pt / 2, pd / 2);
       box(innerW, pt, pd, body, (hasLeft ? pt : 0) + innerW / 2, nicheH - pt / 2, pd / 2);
       box(fw, n - 3, d - 8, 0x9ca3af, w / 2, n / 2 + 1.5, (d - 8) / 2, steel);
@@ -280,7 +280,11 @@ function render3D() {
       box(w * .26, n * .17, 1, 0x111827, w * .66, n * .68, d - 2.6, { metal: .4 });
       box(w * .16, 3, 1, 0x38bdf8, w * .66, n * .73, d - 2, { edge: false, glow: 0x0ea5e9 });
       box(fw - 6, 3, d - 10, 0x1f2937, w / 2, 1.5, (d - 10) / 2);
-      if (h > 0) box(w, h, d, body, w / 2, nicheH + h / 2, d / 2); return; }
+      if (h > 0) { // üst dolap: diğer mutfak dolaplarıyla aynı gövde ve kapak
+        box(w, h, d, body, w / 2, nicheH + h / 2, d / 2);
+        for (let i = 0; doors && i < m.kp; i++) box(w / m.kp - .5, h - .5, 2, doorCol, w / m.kp * (i + .5), nicheH + h / 2, d + 1);
+      }
+      return; }
     if (m.mk) { const pw = w / 4;
       box(w, 3, d, 0xc9a46a, w / 2, h - 1.5, d / 2); [1, w - 1].forEach(u => box(2, h - 3, d, body, u, (h - 3) / 2, d / 2));
       [pw / 2, w - pw / 2].forEach(u => { box(pw, 33, d - 2, body, u, h - 20, (d - 2) / 2); [h - 11, h - 27].forEach(v => { box(pw - 2, 14, 1.5, doorCol, u, v, d); box(9, 1.6, 2, 0x475569, u, v, d + 1.5); }); });
