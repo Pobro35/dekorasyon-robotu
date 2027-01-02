@@ -31,10 +31,10 @@ function layout(room) {
       ustKp: (room === 'vestiyer' && $(k + '-ust-aktif')?.checked) ? Math.max(1, Math.ceil(v('-en') / 60)) : 0,
       glass: m.glass && $(k + '-cam')?.checked,
       up: isUp, alt: !!m.alt, ba: !!m.ba,
-      fridge: fr, nis, dik: (fr || m.dw) ? ($(k + '-dik')?.value || (m.dw ? 'Yok' : 'İkisi')) : '',
+      fridge: fr, nis, niche: fr ? nisDis(k) : 0, dik: (fr || m.dw) ? ($(k + '-dik')?.value || (m.dw ? 'Yok' : 'İkisi')) : '',
       dw: !!m.dw, sink: !!m.sink,
       ank: !!m.ank, ust: m.ank ? (v('-ust') || 8.2) : 0, firin: m.ank ? (v('-firin') || 57.6) : 0, altb: m.ank ? (v('-altb') || 17.3) : 0, atip: m.ank ? ($(k + '-atip')?.value || 'Sabit panel') : '', ocak: !!(m.ank && $(k + '-ocak')?.checked),
-      sira: Math.round(v('-sira')), tot: boy + nis, tall: !!(fr || boy > 100), notez: !!(fr || boy > 100)
+      sira: Math.round(v('-sira')), tot: boy + (fr ? nisDis(k) : 0), tall: !!(fr || boy > 100), notez: !!(fr || boy > 100)
     };
   }).filter(x => x.en > 0 && x.boy > 0);
 
@@ -223,7 +223,7 @@ function facadeSvg(room, o = {}) {
     return R(ax + 1, y, aw - 2, h, '#d4d8de', dash ? '#64748b' : '#6b7280', dash ? 'stroke-dasharray="4 3"' : 'rx="2"') + R(ax + 3, y + 3, aw - 6, fh - 4, '#e5e7eb', '#9ca3af') + R(ax + 3, y + fh + 1, aw - 6, h - fh - 4, '#e5e7eb', '#9ca3af') + R(ax + aw - 10, y + fh * .3, 2.6, fh * .35, '#475569') + R(ax + aw - 10, y + fh + 8, 2.6, Math.max(8, (h - fh) * .35), '#475569') + T(ax + aw / 2, y + fh / 2, 'Buzdolabı', 9, '#64748b', 700);
   };
   const fdik = (m, x, w) => {
-    const t = Math.max(1.6, C.panel * s), tot = (m.nis + m.boy) * s, yt = Y(m.nis + m.boy), fl = o.detail ? PC : st.c, l = m.dik === 'İkisi' || m.dik === 'Sol', r = m.dik === 'İkisi' || m.dik === 'Sağ';
+    const t = Math.max(1.6, C.panel * s), tot = (m.niche + m.boy) * s, yt = Y(m.niche + m.boy), fl = o.detail ? PC : st.c, l = m.dik === 'İkisi' || m.dik === 'Sol', r = m.dik === 'İkisi' || m.dik === 'Sağ';
     return (l ? R(x, yt, t, tot, fl, '#475569') : '') + (r ? R(x + w - t, yt, t, tot, fl, '#475569') : '');
   };
   const oven = (x, y, w, fh) => R(x + 2, y + 1, w - 4, fh - 2, '#374151', '#111827', 'rx="2"') + R(x + 5, y + 4, w - 10, Math.max(3, fh * .16), '#111827') + R(x + 6, y + fh * .3, w - 12, fh * .55, '#0b1220', '#475569', 'rx="2"') + `<path d="M${f1(x + 8)} ${f1(y + fh * .85)}L${f1(x + w * .5)} ${f1(y + fh * .3)}L${f1(x + w * .7)} ${f1(y + fh * .3)}L${f1(x + w * .3)} ${f1(y + fh * .85)}Z" fill="#fff" opacity=".14"/><line x1="${f1(x + w * .2)}" y1="${f1(y + fh * .24)}" x2="${f1(x + w * .8)}" y2="${f1(y + fh * .24)}" stroke="#d1d5db" stroke-width="2.5" stroke-linecap="round"/>` + T(x + w / 2, y + fh * .62, 'Fırın', 8, '#94a3b8', 700);
@@ -259,7 +259,7 @@ function facadeSvg(room, o = {}) {
     let x = x0; const pos = up ? uPos(list, iv) : [];
     list.forEach((m, mi) => {
       if (up) x = x0 + pos[mi] * s;
-      let w = m.en * s; const h = m.boy * s, y = Y(base + (up ? 0 : lift(m)) + (m.fridge ? m.nis : 0) + m.boy);
+      let w = m.en * s; const h = m.boy * s, y = Y(base + (up ? 0 : lift(m)) + (m.fridge ? m.niche : 0) + m.boy);
       if (m.fridge) g += fridge(m, x, Y(m.nis), w, m.nis * s);
       if (m.mirror) g += mirrorSvg(x, y, w, h);
       else if (m.dw) g += dishwasher(m, x, y, w, h);
